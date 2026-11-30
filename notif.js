@@ -1,19 +1,19 @@
 /* Notifikasi: lonceng + badge di kepala halaman (ui.head) dan menu atas landing (ui.navbar); daftar dibuka di drawer (d.sidePanel).
-   Tidak ada data baru: pemberitahuan dihitung dari dataset.js lewat beranda.model.dokumen.
+   Tidak ada data baru: pemberitahuan dihitung dari dataset lewat beranda.model.dokumen.
    Yang sudah dibaca disimpan di localStorage (kunci tabel:id:status, jadi perubahan status memunculkan pemberitahuan baru).
    Komponen bersama: lihat ui di app.js. */
 var notif = {
     KUNCI: appInfo.prefix + '.notif',
 
     model: {
-        // pemberitahuan yang perlu tindakan: dokumen Diajukan (sama dengan beranda.model.tunggu); draf bukan pemberitahuan. Aturan lain = satu forEach lagi yang mengisi o
+        // pemberitahuan yang perlu tindakan: baris berstatus appBeranda.tunggu (sama dengan beranda.model.tunggu). Aturan lain = satu forEach lagi yang mengisi o
         daftar: function() {
             var o = [], dibaca = notif.model.dibaca(), m = beranda.model;
             m.dokumen().forEach(function(x) {
-                if (x.r.status !== 'Diajukan') { return; }
+                if (x.r.status !== appBeranda.tunggu) { return; }
                 var k = m.modul(x.tb);
                 o.push({ key: x.tb + ':' + x.r.id + ':' + x.r.status, modul: k, warna: ui.warna(x.r.status), urut: 0,
-                    judul: (k && appModul[k] ? appModul[k].judul : ui.judul(x.tb)) + ' menunggu persetujuan', teks: x.r.nomor || x.r.nama || '#' + x.r.id });
+                    judul: (k && appModul[k] ? appModul[k].judul : ui.judul(x.tb)) + ' ' + appBeranda.tungguTeks, teks: x.r.nomor || x.r.nama || '#' + x.r.id });
             });
             o.forEach(function(n) { n.baca = dibaca.indexOf(n.key) >= 0; });
             return o.sort(function(a, b) { return (a.baca - b.baca) || (a.urut - b.urut); });

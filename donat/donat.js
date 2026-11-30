@@ -677,8 +677,9 @@ offline:true, // true = pakai dataset.js (tanpa server), false = pakai API host
 loaded:false,
 init:function(){
 if(d.service.loaded){return;}
-if(typeof datasetVersi!=='undefined' && localStorage.getItem('datasetVersi')!==datasetVersi){localStorage.removeItem('dataset'); localStorage.setItem('datasetVersi',datasetVersi);}
-var s=d.getls('dataset');
+var p=(window.appInfo&&appInfo.prefix)?appInfo.prefix+'.':'';
+if(typeof datasetVersi!=='undefined' && localStorage.getItem(p+'datasetVersi')!==datasetVersi){localStorage.removeItem(p+'dataset'); localStorage.setItem(p+'datasetVersi',datasetVersi);}
+var s=d.getls(p+'dataset');
 if(s){var old=JSON.parse(s); for(var k in dataset){if(!old[k]){old[k]=dataset[k];}} dataset=old;}
 d.service.loaded=true;
 },
@@ -697,7 +698,7 @@ if(mod=='update'){for(var n=0;n<tbl.data.length;n++){
 if(String(tbl.data[n].id)==String(id)){data=cast(data); data.id=tbl.data[n].id; tbl.data[n]=data;}}}
 if(mod=='delete'){var ids=String(id).split(',');
 tbl.data=tbl.data.filter(function(e){return ids.indexOf(String(e.id))<0;});}
-if(mod!='table'){d.setls('dataset',dataset);}
+if(mod!='table'){d.setls((window.appInfo&&appInfo.prefix?appInfo.prefix+'.':'')+'dataset',dataset);}
 return JSON.stringify({status:true,tb:tb,tipe:tbl.tipe,data:tbl.data});
 },
 

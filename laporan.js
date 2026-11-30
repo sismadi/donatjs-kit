@@ -1,8 +1,20 @@
-/* Laporan (tabel baca-saja + Cetak). Data dari dataset.js (barang, kategori, dokumen); hitungan dari hitung.js.
-   Pola: model = hitung.js, tampilan = ui.laporan (app.js), pilihan variasi laporan = chip (lap.view.pilih), menu kiri dari menu.subnav. Rute: lap/<laporan>/<param>.
-   Laporan baru = satu fungsi di lap.controller + satu entri menu.data.js (url + rute). Komponen bersama: lihat ui di app.js. */
+/* Laporan (tabel baca-saja + Cetak), generik: setiap laporan dibaca dari appLaporan di config.js, tidak ada laporan domain di kode ini.
+   Entri appLaporan[id] = { judul, sub, tb: tabel sumber, per: kolom pengelompok (ref | date | option), pJudul?: judul kolom pengelompok, kolom: [[judul, kolom?]], chip: kolom option penyaring? }
+   kolom tanpa nama kolom = banyak baris; dengan nama kolom atau "#hitungan" = jumlahnya (hitung.js). chip = pilihan variasi lewat param rute (huruf kecil).
+   Rute: lap/<id>/<param>. Menu kiri dari menu.subnav; Cetak dan Ekspor CSV dari ui.laporan. Komponen bersama: lihat ui di app.js. */
 var lap = {
     st: {},
+
+    model: {
+        // baris laporan: [{l: label kelompok, rows}] setelah disaring param p (nilai chip huruf kecil)
+        data: function(c, p) {
+            var rows = hitung.baris(c.tb);
+            if (c.chip && p !== 'semua') { rows = rows.filter(function(r) { return String(r[c.chip]).toLowerCase() === p; }); }
+            return hitung.kelompok(c.tb, c.per, rows);
+        },
+        // nilai chip yang sah (huruf kecil) untuk param rute
+        opsi: function(c) { return String(ui.tipe(c.tb, c.chip).arr).split(','); }
+    },
 
     view: {
         // chip pilihan satu laporan (param rute): pasangan [param, teks]
@@ -12,25 +24,19 @@ var lap = {
     },
 
     controller: {
-        // jumlah barang, total stok, dan nilai (stok x harga) per kategori
-        rekap: function() {
-            var rows = ui.baris('kategori').map(function(k) {
-                var l = ui.baris('barang').filter(function(b) { return b.kategori_id == k.id; });
-                return { k: ui.label(k), j: String(l.length), s: String(l.reduce(function(n, b) { return n + Number(b.stok); }, 0)), v: ui.uang(l.reduce(function(n, b) { return n + b.stok * b.harga; }, 0)) };
+        // tampilkan laporan id; param p memilih variasi chip
+        tampil: function(id, p) {
+            var c = appLaporan[id], opsi = c.chip ? lap.model.opsi(c) : [];
+            p = String(p || '').toLowerCase(); p = opsi.some(function(o) { return o.toLowerCase() === p; }) ? p : 'semua';
+            var rows = lap.model.data(c, p).map(function(g) {
+                var o = { b: g.l };
+                c.kolom.forEach(function(k, i) { o['k' + i] = k[1] ? hitung.tampil(c.tb, k[1], hitung.jumlah(g.rows, k[1])) : String(g.rows.length); });
+                return o;
             });
-            ui.laporan('Rekap Barang', 'Jumlah, stok, dan nilai per kategori', [['Kategori', 'k'], ['Jumlah', 'j', 1], ['Stok', 's', 1], ['Nilai', 'v', 1]], rows);
+            var cols = [[c.pJudul || ui.judul(c.per), 'b']].concat(c.kolom.map(function(k, i) { return [k[0], 'k' + i, 1]; }));
+            ui.laporan(c.judul, c.sub, cols, rows, c.chip ? lap.view.pilih(id, [['semua', 'Semua']].concat(opsi.map(function(o) { return [o.toLowerCase(), o]; })), p) : '');
         },
-        // param: semua | masuk | keluar (jenis dokumen); chip memilih variasi, bukan menu baru
-        bulanan: function(p) {
-            p = /^(masuk|keluar)$/.test(p) ? p : 'semua';
-            var g = {};
-            ui.baris('dokumen').filter(function(r) { return p === 'semua' || r.jenis.toLowerCase() === p; }).forEach(function(r) {
-                var k = String(r.tgl).slice(0, 7); g[k] = g[k] || { n: 0, v: 0 }; g[k].n++; g[k].v += hitung.dokumen(r.id);
-            });
-            var rows = Object.keys(g).sort().map(function(k) { return { b: k.slice(5) + '/' + k.slice(0, 4), n: String(g[k].n), v: ui.uang(g[k].v) }; });
-            ui.laporan('Laporan Bulanan', 'Dokumen per bulan', [['Bulan', 'b'], ['Dokumen', 'n', 1], ['Total', 'v', 1]], rows,
-                lap.view.pilih('bulanan', [['semua', 'Semua'], ['masuk', 'Masuk'], ['keluar', 'Keluar']], p));
-        },
-        view: function() { lap.controller.rekap(); }
+        view: function() { lap.controller[Object.keys(appLaporan)[0]](); }
     }
 };
+Object.keys(appLaporan).forEach(function(k) { lap.controller[k] = function(p) { lap.controller.tampil(k, p); }; });
