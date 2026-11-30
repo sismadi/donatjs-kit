@@ -1,5 +1,6 @@
 log=console.log.bind(window.console);
-log('donat');
+var kitVersi = '2026-11-30b'; // naikkan tiap kit diunggah; muncul di Console agar mudah memastikan versi kit yang termuat
+log('donat', kitVersi);
 
 url=function(id){
     var slug = window.location.search.replace("?", "").toLowerCase();

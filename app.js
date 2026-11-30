@@ -381,7 +381,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { ui.
 
 /* ===== komponen berbasis dataset (dipakai crud.js, laporan.js, beranda.js, hitung.js) =====
    Semua dibaca dari dataset[tb].tipe: tipe rp, date, ref, option diformat otomatis, sehingga tabel atau kolom baru tidak perlu kode baru. */
-ui.data = function(tb) { d.service.init(); return dataset[tb]; };
+ui.data = function(tb) { d.service.init(); if (!dataset[tb]) { throw new Error('Tabel "' + tb + '" tidak ada di dataset (cek *.data.js, atau hapus localStorage aplikasi lalu naikkan datasetVersi)'); } return dataset[tb]; };
 ui.baris = function(tb) { return ui.data(tb).data; };
 ui.rec = function(tb, id) { return ui.baris(tb).find(function(r) { return r.id == id; }); };
 ui.tipe = function(tb, k) { return ui.data(tb).tipe.find(function(t) { return t.id === k; }) || {}; };
@@ -393,7 +393,7 @@ ui.judul = function(k) { k = String(k).replace(/_id$/, '').replace(/_/g, ' '); r
 // teks satu baris untuk pilihan dan ringkasan: "kode/nomor - nama"
 ui.label = function(r) { return r ? [r.kode || r.nomor, r.nama].filter(Boolean).join(' - ') : ''; };
 ui.warna = function(v) {
-    var m = { Draft: '#8a8f98', Nonaktif: '#8a8f98', Diajukan: '#e0a100', Rusak: '#d64545' };
+    var m = Object.assign({ Draft: '#8a8f98', Nonaktif: '#8a8f98', Diajukan: '#e0a100', Rusak: '#d64545' }, window.appInfo && appInfo.warna);
     return m[v] || (/^(Aktif|Final|Selesai|Baik)$/.test(v) ? '#2e9e5b' : '#2b9fc9');
 };
 
@@ -437,7 +437,7 @@ ui.cariDasar = function(tb) {
 // kolom ui.table/ui.list; kunci '#nama' = kolom hitung dari hit (lihat hitung.js)
 ui.kolom = function(tb, keys, hit) {
     return keys.map(function(k) {
-        if (k.charAt(0) === '#') { var h = hit[k.slice(1)]; return { t: h.t, s: h.s, v: h.f }; }
+        if (k.charAt(0) === '#') { var h = hit && hit[k.slice(1)]; if (!h) { throw new Error('Kolom hitung "' + k + '" untuk tabel "' + tb + '" tidak ada di appHitung (config.js), atau hitung.js lama/ter-cache'); } return { t: h.t, s: h.s, v: h.f }; }
         return { t: ui.judul(k), s: ui.tipe(tb, k).nama === 'rp' ? 'text-align:right' : '', v: function(r) { return ui.nilai(tb, k, r[k]); } };
     });
 };
