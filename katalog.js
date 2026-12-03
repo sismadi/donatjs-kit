@@ -1,6 +1,8 @@
 /* Katalog kasir (generik): kartu produk, keranjang di drawer, pembayaran Tunai atau QRIS. Semua dibaca dari appKatalog di config.js; tidak ada teks atau tabel domain di kode ini.
+   Tanpa CSS baru: kartu memakai .card.shadow + .card-container (donat.css; ikon latar = aturan .card > svg), keranjang memakai ui.table, ui.detail, ui.chip, ui.btn.
    Aktif hanya bila appKatalog ada, jadi aplikasi lain tidak terpengaruh.
-   appKatalog = { judul, sub, tb: tabel produk, harga: kolom harga, stok: kolom stok (opsional), chip: kolom ref kategori (opsional), ikon: ikon svg/ kartu,
+   appKatalog = { judul, sub, tb: tabel produk, harga: kolom harga, stok: kolom stok (opsional), chip: kolom ref kategori (opsional),
+     ikon: ikon svg/ kartu, teks, atau peta {nama kategori: ikon, "*": ikon bawaan} (bawaan "cart"),
      keranjang: { induk: tabel transaksi, item: tabel rincian, metode: [pilihan option metode; "Tunai" = input uang diterima, "QRIS" = layar QR], status: status awal,
                   awalan: awalan nomor ("JL-" -> JL-001/2026), nama: isi kolom nama, cetak: kunci appCetak untuk tombol cetak setelah bayar } }.
    Tabel item wajib punya kolom ref ke induk dan ke produk, serta kolom jumlah dan harga. Induk wajib punya kolom nomor, tgl, nama, metode, bayar, status.
@@ -14,6 +16,16 @@ if (window.appKatalog) {
 
     M.model = {
         stok: function(r) { return K.stok ? Number(r[K.stok] || 0) : Infinity; },
+        // ikon kartu: teks, atau peta menurut nama kategori (kolom chip) dengan "*" sebagai bawaan
+        ikon: function(r) {
+            var i = K.ikon;
+            if (i && typeof i === 'object') {
+                var t = K.chip ? ui.tipe(K.tb, K.chip) : {}, k = r[K.chip];
+                if (t.nama === 'ref') { var x = ui.rec(t.arr, k); k = x ? x.nama : k; }
+                i = i[k] || i['*'];
+            }
+            return i || 'cart';
+        },
         // produk yang tampil: aktif, sesuai chip kategori dan pencarian
         produk: function() {
             var q = M.st.q.toLowerCase(), cari = ui.cariDasar(K.tb);
@@ -27,9 +39,9 @@ if (window.appKatalog) {
         dalam: function(id) { return M.st.cart.filter(function(c) { return c.id == id; })[0]; },
         jumlah: function(id) { var c = M.model.dalam(id); return c ? c.n : 0; },
         banyak: function() { return M.st.cart.reduce(function(s, c) { return s + c.n; }, 0); },
-        // isi keranjang: [{r: produk, n, sub}]; produk yang sudah dihapus dari dataset dilewati
+        // isi keranjang: [{id, r: produk, n, sub}]; produk yang sudah dihapus dari dataset dilewati
         baris: function() {
-            return M.st.cart.map(function(c) { var r = ui.rec(K.tb, c.id); return r ? { r: r, n: c.n, sub: Math.round(Number(r[K.harga]) * c.n) } : null; }).filter(Boolean);
+            return M.st.cart.map(function(c) { var r = ui.rec(K.tb, c.id); return r ? { id: r.id, r: r, n: c.n, sub: Math.round(Number(r[K.harga]) * c.n) } : null; }).filter(Boolean);
         },
         total: function() { return M.model.baris().reduce(function(s, x) { return s + x.sub; }, 0); },
         // tambah (d = +1) atau kurangi (d = -1); false bila melewati stok
@@ -57,11 +69,13 @@ if (window.appKatalog) {
     };
 
     M.view = {
+        // kartu produk: pola sama dengan ui.renderKpi (ikon jadi gambar latar lewat .card > svg di donat.css)
         kartu: function(r) {
             var s = M.model.stok(r), n = M.model.jumlah(r.id), habis = s <= 0;
-            return '<button type="button" class="kt-card"' + (habis ? ' disabled' : '') + ' onclick="katalog.controller.tambah(' + r.id + ')"><img data-src="?' + e(K.ikon || 'cart') + '/32x32" alt="">' +
-                (n ? '<span class="badge kt-n">' + n + '</span>' : '') + '<b>' + e(r.nama) + '</b><small>' + e(r.kode || '') + '</small><span class="kt-harga">' + ui.uang(r[K.harga]) + '</span>' +
-                (s === Infinity ? '' : '<small>' + (habis ? 'Stok habis' : 'Stok ' + s) + '</small>') + '</button>';
+            return '<div class="col-1-4"><div class="card shadow' + (habis ? ' redup' : '') + '"' + (habis ? '' : ' style="cursor:pointer" onclick="katalog.controller.tambah(' + r.id + ')"') + '>' +
+                '<img data-src="?' + e(M.model.ikon(r)) + '/150x150" alt=""><strong>' + e(r.nama) + '</strong>' +
+                '<div class="artikel"><b>' + ui.uang(r[K.harga]) + '</b><small>' + e(r.kode || '') + (s === Infinity ? '' : (r.kode ? ' | ' : '') + (habis ? 'Stok habis' : 'Stok ' + s)) + '</small>' +
+                (n ? '<div><span class="badge">Di keranjang: ' + n + '</span></div>' : '') + '</div></div></div>';
         },
         chip: function() {
             if (!K.chip || ui.tipe(K.tb, K.chip).nama !== 'ref') { return ''; }
@@ -78,44 +92,47 @@ if (window.appKatalog) {
             var k = Number(M.st.terima || 0) - M.model.total();
             return k >= 0 ? 'Kembalian: <b>' + ui.uang(k) + '</b>' : 'Kurang: <b>' + ui.uang(-k) + '</b>';
         },
-        qris: function(tot) {
+        qris: function() {
             var q = window.appInfo && appInfo.qris;
             return '<p>Minta pembeli memindai QRIS, lalu pastikan dana masuk sebelum menyimpan.</p>' +
-                (q ? '<img class="kt-qris" src="' + e(q) + '" alt="QRIS">' : '<div class="kt-qris-kosong">Gambar QRIS belum dipasang. Isi <b>appInfo.qris</b> di config.js.</div>') +
-                '<p class="kt-kembali">Nominal: <b>' + ui.uang(tot) + '</b></p>';
+                (q ? '<img class="img" style="max-width:240px;display:block;margin:8px auto" src="' + e(q) + '" alt="QRIS">' : '<div class="shadow" style="text-align:center">Gambar QRIS belum dipasang. Isi <b>appInfo.qris</b> di config.js.</div>');
+        },
+        // tombol kecil di sel jumlah: d = +1 / -1, 0 = hapus
+        qbtn: function(id, d, ikon, label) {
+            return '<button type="button" class="button" aria-label="' + label + '" onclick="katalog.controller.' + (d ? 'ubah(' + id + ',' + d + ')' : 'hapus(' + id + ')') + '"><img data-src="?' + ikon + '/32x32" alt=""></button>';
         },
         // isi drawer keranjang
         keranjang: function() {
-            var rows = M.model.baris(), tot = M.model.total(), tunai = M.st.metode === 'Tunai', qris = M.st.metode === 'QRIS';
-            if (!rows.length) { return '<div id="kt-keranjang" class="kt-keranjang"><p>Keranjang kosong. Klik produk di katalog untuk menambahkannya.</p></div>'; }
-            var q = function(id, d, ikon, label) { return '<button type="button" class="kt-q" aria-label="' + label + '" onclick="katalog.controller.' + (d ? 'ubah(' + id + ',' + d + ')' : 'hapus(' + id + ')') + '"><img data-src="?' + ikon + '/32x32" alt=""></button>'; };
-            var item = rows.map(function(x) {
-                return '<div class="kt-item"><div><b>' + e(x.r.nama) + '</b><small>' + ui.uang(x.r[K.harga]) + ' x ' + x.n + '</small></div>' +
-                    '<div class="kt-qty">' + q(x.r.id, -1, 'minus', 'Kurang') + '<b>' + x.n + '</b>' + q(x.r.id, 1, 'plus', 'Tambah') + q(x.r.id, 0, 'trush', 'Hapus') + '</div><b>' + ui.uang(x.sub) + '</b></div>';
-            }).join('');
+            var rows = M.model.baris(), tot = M.model.total(), tunai = M.st.metode === 'Tunai', qris = M.st.metode === 'QRIS', v = M.view;
+            if (!rows.length) { return '<div id="kt-keranjang"><p>Keranjang kosong. Klik produk di katalog untuk menambahkannya.</p></div>'; }
+            var tabel = ui.table([
+                { t: 'Produk', v: function(x) { return e(x.r.nama) + '<br><small>' + ui.uang(x.r[K.harga]) + '</small>'; } },
+                { t: 'Jumlah', v: function(x) { return '<div class="gButton">' + v.qbtn(x.id, -1, 'minus', 'Kurang') + '<b>' + x.n + '</b>' + v.qbtn(x.id, 1, 'plus', 'Tambah') + v.qbtn(x.id, 0, 'trush', 'Hapus') + '</div>'; } },
+                { t: 'Subtotal', s: 'text-align:right', v: function(x) { return ui.uang(x.sub); } }
+            ], rows);
             var metode = '<div class="aksi-bar">' + KR.metode.map(function(m) { return ui.chip(e(m), m === M.st.metode, "katalog.controller.metode('" + e(m) + "')"); }).join('') + '</div>';
             var bayar = '';
             if (tunai) {
                 bayar = '<label for="kt-terima"><small>Uang diterima</small></label><input id="kt-terima" class="input" type="number" min="0" step="1" value="' + e(M.st.terima) + '" oninput="katalog.controller.terima(this.value)">' +
                     '<div class="aksi-bar">' + ui.chip('Uang pas', false, 'katalog.controller.nominal(0)') + ui.chip(ui.uang(50000), false, 'katalog.controller.nominal(50000)') + ui.chip(ui.uang(100000), false, 'katalog.controller.nominal(100000)') + '</div>' +
-                    '<p id="kt-kembali" class="kt-kembali">' + M.view.kembali() + '</p>';
-            } else if (qris) { bayar = M.view.qris(tot); }
-            return '<div id="kt-keranjang" class="kt-keranjang">' + item + '<div class="kt-total"><span>Total</span><span>' + ui.uang(tot) + '</span></div>' + metode + bayar +
+                    '<p id="kt-kembali">' + v.kembali() + '</p>';
+            } else if (qris) { bayar = v.qris(); }
+            return '<div id="kt-keranjang">' + tabel + '<h3>Total: ' + ui.uang(tot) + '</h3>' + metode + bayar +
                 '<div class="aksi-bar">' + ui.btn(tunai ? 'Bayar tunai' : 'Sudah dibayar, simpan', 'check', 'katalog.controller.bayar()', true, 'Add') + ui.btn('Kosongkan', 'trush', 'katalog.controller.kosong()', true, 'Delete') + '</div></div>';
         },
         sukses: function(p, tot, dit) {
             var cj = KR.cetak && appCetak[KR.cetak] ? ui.btn('Cetak ' + appCetak[KR.cetak].judul, 'printer', "navigate('cetak/dok/" + KR.cetak + '.' + p.id + "')", true, 'Info') : '';
-            return '<div id="kt-sukses" class="kt-keranjang"><p>Nomor <b>' + e(p.nomor) + '</b> tersimpan (' + e(p.metode) + ').</p><div class="kt-total"><span>Total</span><span>' + ui.uang(tot) + '</span></div>' +
-                (p.metode === 'Tunai' ? '<p>Diterima ' + ui.uang(dit) + ', kembalian <b>' + ui.uang(dit - tot) + '</b></p>' : '') +
-                '<div class="aksi-bar">' + cj + ui.btn('Transaksi baru', 'plus', 'd.closePanel()', true, 'Add') + '</div></div>';
+            var pairs = [['Nomor', e(p.nomor)], ['Metode', e(p.metode)], ['Total', ui.uang(tot)]];
+            if (p.metode === 'Tunai') { pairs.push(['Diterima', ui.uang(dit)], ['Kembalian', ui.uang(dit - tot)]); }
+            return '<div id="kt-sukses">' + ui.detail(pairs) + '<div class="aksi-bar">' + cj + ui.btn('Transaksi baru', 'plus', 'd.closePanel()', true, 'Add') + '</div></div>';
         }
     };
 
     M.controller = {
         katalog: function() {
             d.gebi('content').innerHTML = ui.panel(ui.head(K.judul, K.sub || ''),
-                '<div class="kt-tool"><input id="kt-cari" class="input" type="text" placeholder="Cari produk" aria-label="Cari produk" value="' + e(M.st.q) + '" oninput="katalog.controller.cari(this.value)"><span id="kt-cartbtn"></span></div>' +
-                '<div id="kt-chip" class="kt-chip"></div><div id="kt-grid" class="kt-grid"></div>', menu.subnav());
+                '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px"><input id="kt-cari" class="input" style="flex:1;min-width:180px" type="text" placeholder="Cari produk" aria-label="Cari produk" value="' + e(M.st.q) + '" oninput="katalog.controller.cari(this.value)"><span id="kt-cartbtn"></span></div>' +
+                '<div id="kt-chip" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px"></div><div id="kt-grid" class="row card-container"></div>', menu.subnav());
             ui.tabsFit(); M.controller.draw();
         },
         view: function() { M.controller.katalog(); },
@@ -129,7 +146,7 @@ if (window.appKatalog) {
             if (!d.gebi('kt-grid')) { return; }
             d.gebi('kt-chip').innerHTML = M.view.chip();
             d.gebi('kt-cartbtn').innerHTML = M.view.tombolKeranjang();
-            M.controller.grid();
+            M.controller.grid(); ui.gambar();
         },
         // setelah keranjang berubah: segarkan katalog, dan drawer bila sedang terbuka (layar lebar: drawer dan katalog tampil bersamaan)
         segar: function() {
