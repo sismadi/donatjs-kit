@@ -70,9 +70,11 @@ if (window.appKatalog) {
 
     M.view = {
         // kartu produk: pola sama dengan ui.renderKpi (ikon jadi gambar latar lewat .card > svg di donat.css)
-        kartu: function(r) {
+        // jumlah kolom menurut lebar kontainer (bukan layar): drawer yang terbuka menyempitkan katalog; maks 4, tiap kartu min. sekitar 180 px
+        kolom: function(g) { return Math.max(1, Math.min(4, Math.floor((g.clientWidth || 360) / 180))); },
+        kartu: function(r, lebar) {
             var s = M.model.stok(r), n = M.model.jumlah(r.id), habis = s <= 0;
-            return '<div class="col-1-4"><div class="card shadow' + (habis ? ' redup' : '') + '"' + (habis ? '' : ' style="cursor:pointer" onclick="katalog.controller.tambah(' + r.id + ')"') + '>' +
+            return '<div class="col-1-4" style="width:' + lebar + '"><div class="card shadow' + (habis ? ' redup' : '') + '"' + (habis ? '' : ' style="cursor:pointer" onclick="katalog.controller.tambah(' + r.id + ')"') + '>' +
                 '<img data-src="?' + e(M.model.ikon(r)) + '/150x150" alt=""><strong>' + e(r.nama) + '</strong>' +
                 '<div class="artikel"><b>' + ui.uang(r[K.harga]) + '</b><small>' + e(r.kode || '') + (s === Infinity ? '' : (r.kode ? ' | ' : '') + (habis ? 'Stok habis' : 'Stok ' + s)) + '</small>' +
                 (n ? '<div><span class="badge">Di keranjang: ' + n + '</span></div>' : '') + '</div></div></div>';
@@ -134,12 +136,19 @@ if (window.appKatalog) {
                 '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px"><input id="kt-cari" class="input" style="flex:1;min-width:180px" type="text" placeholder="Cari produk" aria-label="Cari produk" value="' + e(M.st.q) + '" oninput="katalog.controller.cari(this.value)"><span id="kt-cartbtn"></span></div>' +
                 '<div id="kt-chip" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px"></div><div id="kt-grid" class="row card-container"></div>', menu.subnav());
             ui.tabsFit(); M.controller.draw();
+            // lebar kontainer berubah (drawer buka/tutup, ubah ukuran): susun ulang kartu bila jumlah kolom berubah
+            if (M.obs) { M.obs.disconnect(); }
+            if (window.ResizeObserver) {
+                M.obs = new ResizeObserver(function() { var g = d.gebi('kt-grid'); if (g && String(M.view.kolom(g)) !== g.getAttribute('data-n')) { M.controller.grid(); } });
+                M.obs.observe(d.gebi('kt-grid'));
+            }
         },
         view: function() { M.controller.katalog(); },
         grid: function() {
             var g = d.gebi('kt-grid'); if (!g) { return; }
-            var rows = M.model.produk();
-            g.innerHTML = rows.length ? rows.map(M.view.kartu).join('') : '<p>Produk tidak ditemukan. Ubah kata kunci atau kategori.</p>';
+            var rows = M.model.produk(), n = M.view.kolom(g);
+            g.setAttribute('data-n', n);
+            g.innerHTML = rows.length ? rows.map(function(r) { return M.view.kartu(r, (100 / n) + '%'); }).join('') : '<p>Produk tidak ditemukan. Ubah kata kunci atau kategori.</p>';
             ui.gambar();
         },
         draw: function() {
