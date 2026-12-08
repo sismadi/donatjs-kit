@@ -165,8 +165,10 @@
 .lp-peran { color: var(--pMuted); }
 
 /* ---- gerak (appLanding.gerak): parallax dan interaksi, opt-in lewat kelas pada .lp-solo; tanpa opsi = tampilan lama ---- */
-.lp-g-hero .lp-foto { inset: -15% 0 auto 0; height: 130%; transform: translate3d(0, var(--gy, 0px), 0); will-change: transform; }
+.lp-slide.lh-foto { overflow: hidden; }   /* foto 130% tinggi: potong di tepi slide agar tidak meluber ke bagian lain */
+.lp-g-hero .lp-foto { inset: -15% 0 auto 0; bottom: auto; height: 130%; transform: translate3d(0, var(--gy, 0px), 0); will-change: transform; }
 .lp-g-hero .lp-hero-bg, .lp-g-latar .lp-latar { transform: translate3d(0, var(--gy, 0px), 0); will-change: transform; }
-.lp-g-kartu .card.shadow:not(.lp-diam) { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)); transition: transform .18s ease-out; }
+.lp-g-kartu .card.shadow:not(.lp-diam) { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)); transition: transform .18s ease-out, box-shadow .2s; }
+.lp-g-kartu .card.shadow:hover { will-change: transform; }
 .lp-g-kartu .card.shadow:hover { animation: none; }
 @media (prefers-reduced-motion: reduce) { .lp-g-hero .lp-foto, .lp-g-hero .lp-hero-bg, .lp-g-latar .lp-latar, .lp-g-kartu .card.shadow { transform: none; transition: none; } }

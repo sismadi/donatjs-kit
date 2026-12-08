@@ -12,4 +12,6 @@ Opsional; tanpa `gerak` tampilan landing tidak berubah. Nilai di luar daftar dia
 | `gerak.latar` | `geser` | ikon latar bagian (`latar`) bergeser berbeda dari isi bagian |
 | `gerak.kartu` | `angkat` | kartu miring (maks 4 derajat) dan terangkat 4 px mengikuti kursor; hanya mouse, kartu simulasi dikecualikan |
 
-Catatan: `gerak.hero` mengubah foto hero menjadi 130% tinggi slide (dipotong tepi) agar tidak ada celah saat bergeser. Belum diuji di peramban.
+Catatan: pendengar gulir memakai fase capture, jadi parallax tetap jalan bila yang tergulir adalah wadah (mis. `.main`), bukan jendela; elemen di luar layar tidak dihitung ulang.
+
+Catatan lain: `gerak.hero` mengubah foto hero menjadi 130% tinggi slide (dipotong tepi) agar tidak ada celah saat bergeser.

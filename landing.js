@@ -279,17 +279,18 @@ if (window.appLanding) {
             var hitung = function() {
                 tunggu = false; var vh = window.innerHeight || 800;
                 if (h) {
-                    semua('.lp-foto', function(x) { var r = x.parentNode.getBoundingClientRect(); geser(x, jepit(-r.top * .2, r.height * .14)); });
-                    semua('.lp-hero-bg', function(x) { var r = (x.closest('.lp-slider') || x.parentNode).getBoundingClientRect(); geser(x, jepit(-r.top * .15, 60)); });
+                    semua('.lp-foto', function(x) { var r = x.parentNode.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; } geser(x, jepit(-r.top * .2, r.height * .14)); });
+                    semua('.lp-hero-bg', function(x) { var r = (x.closest('.lp-slider') || x.parentNode).getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; } geser(x, jepit(-r.top * .15, 60)); });
                 }
-                if (l) { semua('.lp-latar', function(x) { var r = x.parentNode.getBoundingClientRect(); geser(x, jepit((vh / 2 - r.top - r.height / 2) * .12, 90)); }); }
+                if (l) { semua('.lp-latar', function(x) { var r = x.parentNode.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; } geser(x, jepit((vh / 2 - r.top - r.height / 2) * .12, 90)); }); }
             };
             var jadwal = function() { if (!tunggu) { tunggu = true; window.requestAnimationFrame(hitung); } };
             if (h) { kelas.push('lp-g-hero'); }
             if (l) { kelas.push('lp-g-latar'); }
             if (h || l) {
-                window.addEventListener('scroll', jadwal, { passive: true }); window.addEventListener('resize', jadwal);
-                off.push(function() { window.removeEventListener('scroll', jadwal); window.removeEventListener('resize', jadwal); });
+                // capture: event scroll tidak menggelembung, jadi tanpa capture gulir di dalam wadah (.main, .content) tidak terdeteksi; load = hitung ulang setelah gambar dan font selesai
+                window.addEventListener('scroll', jadwal, { passive: true, capture: true }); window.addEventListener('resize', jadwal); window.addEventListener('load', jadwal);
+                off.push(function() { window.removeEventListener('scroll', jadwal, true); window.removeEventListener('resize', jadwal); window.removeEventListener('load', jadwal); });
                 hitung();
             }
             if (k) {
