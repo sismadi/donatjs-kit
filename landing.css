@@ -1,6 +1,37 @@
 /* landing.css - pelengkap landing generik (landing.js). Pustaka bersama: hanya variabel tema (tanpa hex), dimuat SETELAH style.css.
    Gaya dasar landing (.lp-*), kartu (.card.shadow), tombol, dan faq sudah ada di style.css dan donat.css; di sini hanya yang belum ada. */
 
+/* font landing (gaya index.html DonatJS): judul Bricolage Grotesque, isi Plus Jakarta Sans, label dan angka JetBrains Mono.
+   Dimuat dari sini (@import harus aturan pertama); variabel hanya berlaku di dalam .lp-solo. Kegagalan memuat = font cadangan sistem. */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+.lp-solo {
+  --f-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --f-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--f-body);
+}
+.lp-solo button, .lp-solo input, .lp-solo select, .lp-solo textarea { font-family: inherit; }
+.lp-solo h1, .lp-solo h2, .lp-solo h3 { font-family: var(--f-display); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+.lp-solo h1 em, .lp-solo h2 em { font-style: normal; color: var(--pColor); }
+.lp-solo .lp-slide-text h1 { font-size: clamp(2.6rem, 7vw, 5rem); font-weight: 800; line-height: .98; }
+.lp-solo .lp-section h2 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); font-weight: 800; }
+.lp-solo .lp-pill { font-family: var(--f-mono); font-weight: 500; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+.lp-solo .kpi-val { font-family: var(--f-display); font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.lp-solo .lp-diam td:first-child, .lp-solo .lp-foot, .lp-solo .card small { font-family: var(--f-mono); }
+.lp-solo .lp-btn { font-weight: 700; }
+.lp-solo .lp-kode { font-family: var(--f-mono); }
+
+/* latar ikon hero (slides[].ikonPos: ka | kb | ki; ikon = latar atau art): besar, samar, terpotong tepi */
+.lp-slide-art { position: relative; }
+.lp-hero-bg { position: absolute; z-index: 0; width: 520px; height: 520px; pointer-events: none; top: -160px; right: -200px; }
+.lp-hero-bg.ik-kb { top: auto; bottom: -200px; }
+.lp-hero-bg.ik-ki { right: auto; left: -200px; }
+.lp-hero-bg svg { width: 100%; height: 100%; }
+.lp-hero-bg .svg-p { fill: var(--pColor); fill-opacity: .1; stroke: none; animation: none !important; }
+.lp-slide-art > .lp-ikon { position: relative; z-index: 1; }
+@media screen and (max-width: 900px) { .lp-hero-bg { width: 360px; height: 360px; top: -100px; right: -140px; } }
+
 /* tanpa sidebar: halaman penuh, menu atas menempel di puncak (style.css menyisakan ruang untuk bar menu ponsel) */
 .main:has(.lp-solo) { padding-top: 0; padding-bottom: 0; }
 @media screen and (max-width: 700px) and (min-width: 451px) {

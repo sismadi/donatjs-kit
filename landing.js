@@ -26,6 +26,8 @@ if (window.appLanding) {
             var a = Array.prototype.slice.call(arguments).filter(Boolean);
             return a[0] || A.ikonPos || 'kb';
         },
+        // judul: [[kata]] diberi warna tema (<em>); teks sudah di-escape lebih dulu, jadi aman
+        sorot: function(t) { return e(M.model.teks(t)).replace(/\[\[(.+?)\]\]/g, '<em>$1</em>'); },
         // kelas posisi untuk elemen kartu; kb = bawaan, tanpa kelas
         kelasPos: function(p) { return p && p !== 'kb' ? ' ik-' + e(p) : ''; },
         // {demo} dan {kontak} -> alamat dasar
@@ -79,7 +81,7 @@ if (window.appLanding) {
             }).join('') + '</ul>';
         },
         kepala: function(b) {
-            return '<span class="lp-pill">' + e(b.eyebrow) + '</span><h2>' + e(M.model.teks(b.judul)) + '</h2>' + (b.teks ? '<p class="lp-sub">' + e(M.model.teks(b.teks)) + '</p>' : '');
+            return '<span class="lp-pill">' + e(b.eyebrow) + '</span><h2>' + M.model.sorot(b.judul) + '</h2>' + (b.teks ? '<p class="lp-sub">' + e(M.model.teks(b.teks)) + '</p>' : '');
         },
         sec: function(b, isi) { return '<section class="lp-section"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '>' + M.view.kepala(b) + isi + '</section>'; },
 
@@ -89,8 +91,8 @@ if (window.appLanding) {
         },
         slider: function() {
             return ui.slider(A.slides.map(function(x) {
-                return { kelas: x.kelas, isi: '<div class="lp-slide-text"><span class="lp-pill">' + e(x.pill) + '</span><h1>' + e(M.model.teks(x.judul)) + '</h1><p>' + e(M.model.teks(x.teks)) + '</p><div class="lp-aksi">' + x.tombol.map(M.view.tombol).join('') + '</div></div>' +
-                    '<div class="lp-slide-art"><span class="lp-ikon"><img data-src="?' + e(x.art) + '/150x150" alt=""></span></div>' };
+                return { kelas: x.kelas, isi: '<div class="lp-slide-text"><span class="lp-pill">' + e(x.pill) + '</span><h1>' + M.model.sorot(x.judul) + '</h1><p>' + e(M.model.teks(x.teks)) + '</p><div class="lp-aksi">' + x.tombol.map(M.view.tombol).join('') + '</div></div>' +
+                    '<div class="lp-slide-art">' + (x.ikonPos ? '<span class="lp-hero-bg ik-' + e(x.ikonPos) + '"><img data-src="?' + e(x.latar || x.art) + '/460x460" alt=""></span>' : '') + '<span class="lp-ikon"><img data-src="?' + e(x.art) + '/150x150" alt=""></span></div>' };
             }), A.detik || 6);
         },
         footer: function() {
