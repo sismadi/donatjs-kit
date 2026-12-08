@@ -650,8 +650,9 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 .lp-cta.ik-ki > svg { top: -150px; bottom: auto; left: -60px; right: auto; }
 @media screen and (max-width: 450px) { .lp-cta.ik-ka > svg, .lp-cta.ik-ki > svg { top: -90px; bottom: auto; } }
 
-
-/* ---- tema landing (appLanding.tema.palet): dipasang di body agar ikon svg ikut berwarna; "laut" = bawaan :root ---- */
+/* ---- tema landing (appLanding.tema.palet): palet dipasang di body supaya ikon svg (getComputedStyle body) ikut berwarna.
+   "laut" = bawaan :root, tanpa aturan. Turunan --pBorder dan --pShadow didefinisikan ulang karena var() di :root sudah ter-resolve ke warna bawaan.
+   Warna hex hanya di sini sebagai definisi variabel (pengecualian bagian 9 INSTRUKSI); kontras teks putih pada --pColor perlu diperiksa di peramban. ---- */
 body[data-palet] { --pBorder: color-mix(in srgb, var(--pColor) 18%, #fff); --pShadow: color-mix(in srgb, var(--pDarkColor) 25%, transparent); }
 body[data-palet="hutan"]  { --pColor: #2e7d5b; --pDarkColor: #14532d; --pLightColor: #e8f5ee; }
 body[data-palet="senja"]  { --pColor: #c2410c; --pDarkColor: #7c2d12; --pLightColor: #fdf0e6; }
@@ -659,3 +660,4 @@ body[data-palet="anggur"] { --pColor: #8e4a9e; --pDarkColor: #4a1d5c; --pLightCo
 body[data-palet="batu"]   { --pColor: #5b6770; --pDarkColor: #1f2933; --pLightColor: #eef1f3; }
 body[data-palet="mawar"]  { --pColor: #be185d; --pDarkColor: #831843; --pLightColor: #fdecf1; }
 body[data-palet="emas"]   { --pColor: #a16207; --pDarkColor: #5c3a05; --pLightColor: #faf3dc; }
+

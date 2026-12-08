@@ -130,8 +130,8 @@
 .lp-kode { margin: 14px 0 0; padding: 14px 16px; overflow-x: auto; white-space: pre; border-radius: 10px; background: var(--pDarkColor); color: var(--pButtonColor); font: .85rem/1.7 ui-monospace, Menlo, Consolas, monospace; }
 .lp-solo .card .artikel > .badge { align-self: flex-start; padding: 1px 10px; }
 
-
-/* ---- tema (appLanding.tema): font, sudut, kartu; palet ada di style.css ---- */
+/* ---- tema (appLanding.tema): font, sudut, kartu; palet ada di style.css (body[data-palet]) ----
+   Semua aturan dipicu atribut pada .lp-solo, jadi tanpa appLanding.tema tampilan tidak berubah. */
 .lp-solo[data-font="serif"] { --f-display: Georgia, "Times New Roman", serif; }
 .lp-solo[data-font="mono"] { --f-display: var(--f-mono); --f-body: var(--f-mono); }
 
@@ -145,7 +145,8 @@
 .lp-solo[data-kartu="garis"] .card.shadow:not(.lp-pick) { box-shadow: none; border: 2px solid var(--pBorder); }
 .lp-solo[data-kartu="datar"] .card:hover, .lp-solo[data-kartu="garis"] .card:hover { box-shadow: none; }
 
-/* layout hero (appLanding.hero.layout atau slides[].layout): split = bawaan, tanpa kelas */
+/* ---- layout hero (appLanding.hero.layout atau slides[].layout): split = bawaan, tanpa kelas ----
+   Di tengah, polos, dan foto, ikon besar (art) disembunyikan, termasuk latar ikonPos. */
 .lp-slide.lh-tengah .lp-slide-art, .lp-slide.lh-polos .lp-slide-art, .lp-slide.lh-foto .lp-slide-art { display: none; }
 .lp-slide.lh-tengah { justify-content: center; text-align: center; }
 .lp-slide.lh-tengah .lp-slide-text { flex: 0 1 720px; max-width: 720px; }
@@ -153,8 +154,12 @@
 .lp-slide.lh-tengah .lp-aksi { justify-content: center; }
 .lp-slide.lh-polos .lp-slide-text, .lp-slide.lh-foto .lp-slide-text { flex: 0 1 680px; max-width: 680px; }
 
-/* hero foto: gambar penuh + lapisan warna tema agar teks putih tetap terbaca; gradien slide jadi cadangan bila gambar gagal dimuat */
+/* hero foto: gambar penuh + lapisan warna tema agar teks putih tetap terbaca; gradien slide (v0, v1, v2) jadi cadangan bila gambar gagal dimuat */
 .lp-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
 .lp-slide.lh-foto::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, color-mix(in srgb, var(--pDarkColor) 88%, transparent), color-mix(in srgb, var(--pDarkColor) 40%, transparent)); }
 .lp-slide.lh-foto > .lp-slide-text { position: relative; z-index: 2; }
 @media screen and (max-width: 700px) { .lp-slide.lh-foto::before { background: color-mix(in srgb, var(--pDarkColor) 80%, transparent); } }
+
+/* ---- testimoni dan kontak (bagian testimoni, kontak) ---- */
+.lp-kutip { font-style: italic; font-size: 1.05rem; line-height: 1.6; }
+.lp-peran { color: var(--pMuted); }

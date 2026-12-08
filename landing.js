@@ -5,6 +5,8 @@
    Tipe bagian (appLanding.bagian): angka | sim | banding | langkah | kartu | katalog | tag | harga | faq | cta; format lengkap di kepala config.js.
    Opsi ikon latar kartu bertingkat: item > bagian > appLanding > bawaan. Kunci: ikonPos (kb | ka | ki), ikonUkuran (px), ikonWarna, ikonOpasitas (0-1),
    ikonAnimasi (spin | float | pulse), ikonPutar (derajat), ikonTampil (false = sembunyikan). Kelas posisi dan variabel CSS ada di landing.css.
+   Tema (appLanding.tema = {palet, font, sudut, kartu}): palet dipasang di body (data-palet; definisi warna di style.css), font/sudut/kartu di pembungkus .lp-solo (aturan di landing.css).
+   Hero (appLanding.hero = {layout, foto}; slides[] boleh menimpa layout, foto, fotoAlt): layout split (bawaan) | tengah | polos | foto. Foto hanya URL https, data:image, atau jalur dari akar situs.
    Menambah bagian = menambah entri data. Tipe bagian baru = satu fungsi di M.view.bagian. Komponen bersama: lihat ui di app.js. */
 if (window.appLanding) {
 (function() {
@@ -27,6 +29,13 @@ if (window.appLanding) {
             var a = Array.prototype.slice.call(arguments).filter(Boolean);
             return a[0] || A.ikonPos || 'kb';
         },
+        // tema: daftar nilai sah; di luar daftar = bawaan (tanpa atribut). laut, sans, bayangan = bawaan, tanpa aturan CSS
+        TEMA: { palet: ['laut', 'hutan', 'senja', 'anggur', 'batu', 'mawar', 'emas'], font: ['sans', 'serif', 'mono'], sudut: ['tajam', 'bulat'], kartu: ['datar', 'garis', 'bayangan'] },
+        tema: function(k) { var v = (A.tema || {})[k]; return M.model.TEMA[k].indexOf(v) >= 0 ? v : ''; },
+        // layout hero: per slide (x.layout), lalu appLanding.hero.layout; selain tengah | polos | foto = split (bawaan)
+        layout: function(x) { var l = x.layout || (A.hero || {}).layout; return ['tengah', 'polos', 'foto'].indexOf(l) >= 0 ? l : 'split'; },
+        // URL foto: hanya https, data:image, atau jalur dari akar situs; selain itu kosong (mencegah javascript: dan skema lain)
+        gambar: function(u) { u = String(u || '').trim(); return /^(https:\/\/|data:image\/(png|jpe?g|webp|gif|avif)[;,]|\/(?!\/))/i.test(u) ? u : ''; },
         // opsi ikon kartu: tiap kunci diambil dari item (x), lalu bagian (b), lalu appLanding (yang pertama terisi)
         ik: function(x, b) {
             var o = {};
@@ -81,6 +90,10 @@ if (window.appLanding) {
         bar: function() {
             var k = cari1('katalog');
             return { fn: 'landing.controller.filter', st: M.st.f, l: M.st.list, defs: M.view.defs(), rows: M.model.all, kolom: ui.cariDasar(k.tb), cari: { fn: 'landing.controller.kset', ph: k.cari } };
+        },
+        // atribut tema pada pembungkus .lp-solo (font, sudut, kartu); palet dipasang di body oleh controller.tema
+        atribut: function() {
+            return ['font', 'sudut', 'kartu'].map(function(k) { var v = M.model.tema(k); return v ? ' data-' + k + '="' + v + '"' : ''; }).join('');
         },
 
         // kartu gaya DonatJS: latar ikon svg/ (pola ui.renderKpi); isi = html yang sudah aman
@@ -138,8 +151,11 @@ if (window.appLanding) {
             return ui.navbar(A.merek, A.nav.tautan, '<button type="button" class="lp-btn lp-btn-solid" onclick="landing.controller.buka(\'' + e(t[1]) + '\')">' + e(t[0]) + '</button>');
         },
         slider: function() {
-            return ui.slider(A.slides.map(function(x) {
-                return { kelas: x.kelas, isi: '<div class="lp-slide-text"><span class="lp-pill">' + e(x.pill) + '</span><h1>' + M.model.sorot(x.judul) + '</h1><p>' + e(M.model.teks(x.teks)) + '</p><div class="lp-aksi">' + x.tombol.map(M.view.tombol).join('') + '</div></div>' +
+            return ui.slider(A.slides.map(function(x, i) {
+                var lay = M.model.layout(x), foto = lay === 'foto' ? M.model.gambar(x.foto || (A.hero || {}).foto) : '';
+                if (lay === 'foto' && !foto) { lay = 'split'; }   // layout foto tanpa gambar yang sah: kembali ke bawaan
+                return { kelas: x.kelas + (lay === 'split' ? '' : ' lh-' + lay), isi: (foto ? '<img class="lp-foto" src="' + e(foto) + '" alt="' + e(x.fotoAlt || '') + '"' + (i ? ' loading="lazy"' : '') + '>' : '') +
+                    '<div class="lp-slide-text"><span class="lp-pill">' + e(x.pill) + '</span><h1>' + M.model.sorot(x.judul) + '</h1><p>' + e(M.model.teks(x.teks)) + '</p><div class="lp-aksi">' + x.tombol.map(M.view.tombol).join('') + '</div></div>' +
                     '<div class="lp-slide-art">' + (x.ikonPos ? '<span class="lp-hero-bg ik-' + e(x.ikonPos) + '"><img data-src="?' + e(x.latar || x.art) + '/460x460" alt=""></span>' : '') + '<span class="lp-ikon"><img data-src="?' + e(x.art) + '/150x150" alt=""></span></div>' };
             }), A.detik || 6);
         },
@@ -225,12 +241,18 @@ if (window.appLanding) {
     };
 
     M.controller = {
+        // palet di body (bukan .lp-solo): svg.js membaca warna ikon dari body, jadi harus dipasang SEBELUM html disisipkan
+        tema: function() {
+            var w = M.model.tema('palet');
+            if (w) { document.body.setAttribute('data-palet', w); } else { document.body.removeAttribute('data-palet'); }
+        },
         landing: function() {
+            M.controller.tema();
             var sim = cari1('sim'); if (sim) { M.st.sim = M.model.simAwal(sim); }
             M.st.list.page = 1;
             // slider di atas (bawaan) kecuali ada bagian {"tipe":"slide"}: slider dirender di urutan itu
             var slideDiBagian = A.bagian.some(function(b) { return b.tipe === 'slide'; });
-            d.gebi('content').innerHTML = '<div class="lp lp-solo">' + M.view.navbar() + (slideDiBagian ? '' : M.view.slider()) +
+            d.gebi('content').innerHTML = '<div class="lp lp-solo"' + M.view.atribut() + '>' + M.view.navbar() + (slideDiBagian ? '' : M.view.slider()) +
                 A.bagian.map(function(b) { return M.view.jarak(b, (M.view.bagian[b.tipe] || function() { return ''; })(b)); }).join('') + M.view.footer() + '</div>';
             M.controller.logo();
             if (d.gebi('lp-apps')) { M.controller.draw(); }

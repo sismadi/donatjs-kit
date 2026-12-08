@@ -25,7 +25,7 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md).
 - Menu tabel seragam di setiap tabel: **Ekspor CSV**, **Impor CSV** (kecuali laporan), **Cetak** (`ui.aksiTabel`).
 - Detail bertab untuk tabel anak, bersarang tanpa batas; alamat bisa di-bookmark.
 - Beranda (landing dengan slider), Dashboard (KPI, bar, pie), Profil (ubah profil dan foto), Notifikasi.
-- **Landing generik** (`landing.js` + `landing.css`, dibaca dari `appLanding`): slider, angka, simulasi alur, perbandingan, kartu fitur, katalog berfilter, harga, FAQ, ajakan. Ikon latar kartu bisa diatur dari data (posisi, ukuran, warna, opasitas, animasi, rotasi, tampil).
+- **Landing generik** (`landing.js` + `landing.css`, dibaca dari `appLanding`): slider, angka, simulasi alur, perbandingan, kartu fitur, katalog berfilter, harga, FAQ, ajakan. Ikon latar kartu bisa diatur dari data (posisi, ukuran, warna, opasitas, animasi, rotasi, tampil). **Tema** (palet, font, sudut, gaya kartu) dan **layout hero** (split, tengah, polos, foto) juga dari data.
 - Laporan baca-saja dengan Cetak dan chip variasi.
 - Dokumen cetak (nota, struk, kwitansi, surat, bukti) dari satu definisi data, A4 tegak, lewat `cetak/`.
 - Menu: sidebar, bar bawah ponsel (maks 5 slot), menu kiri halaman yang menjadi tabs di layar kecil.
@@ -174,7 +174,9 @@ Dibaca `landing.js` (aktif hanya bila `appLanding` ada). Aplikasi landing memuat
 | `detik` | jeda slider otomatis (detik) | 6 |
 | `logo` | nama ikon `svg/` di depan merek pada menu atas | tanpa |
 | `nav` | `{tautan: [[teks, id bagian]], tombol: [teks, tujuan]}` | wajib |
-| `slides` | `[{kelas, art, pill, judul, teks, tombol, ikonPos?, latar?}]`; `ikonPos` (`ka`, `kb`, `ki`) memasang ikon latar besar di slide | wajib |
+| `slides` | `[{kelas, art, pill, judul, teks, tombol, ikonPos?, latar?, layout?, foto?, fotoAlt?}]`; `ikonPos` (`ka`, `kb`, `ki`) memasang ikon latar besar di slide; `layout`, `foto`, `fotoAlt` menimpa `hero` untuk satu slide | wajib |
+| `tema` | `{palet?, font?, sudut?, kartu?}`; lihat bagian Tema dan hero | tampilan lama |
+| `hero` | `{layout?, foto?}`; lihat bagian Tema dan hero | `split` |
 | `bagian` | daftar blok berurutan (tipe di bawah) | wajib |
 | `footer` | `{tautan: [[teks, alamat]]}` | tanpa |
 | `ikonPos` dan opsi ikon lain | lihat tabel opsi ikon | lihat tabel |
@@ -196,6 +198,32 @@ Tujuan tombol: `#id` = gulir ke bagian, `http...` = tab baru, selain itu pindah 
 | `harga` | `paket: [{nama, ikon, harga, ket, tag?, pick?, tombol: [teks, tujuan], isi: [[teks, 1\|0]]}]`, `khusus?: {nama, ikon, harga, teks, tombol}`, `catatan?` |
 | `faq` | `item: [[pertanyaan, jawaban]]` |
 | `cta` | `ikon` (ikon latar, bawaan `donat`), `ikonPos`, `judul`, `teks`, `tombol` |
+
+#### Tema dan hero
+
+Semua opsi di bagian ini opsional. Nilai di luar daftar diabaikan (tampilan lama dipakai), dan tanpa `tema` serta `hero` tampilan landing tidak berubah.
+
+```json
+"tema": {"palet": "hutan", "font": "serif", "sudut": "bulat", "kartu": "garis"},
+"hero": {"layout": "foto", "foto": "https://contoh.com/hero.jpg"}
+```
+
+| Kunci | Nilai | Bawaan |
+| --- | --- | --- |
+| `tema.palet` | `laut`, `hutan`, `senja`, `anggur`, `batu`, `mawar`, `emas` | `laut` |
+| `tema.font` | `sans`, `serif` (judul), `mono` (judul dan isi) | `sans` |
+| `tema.sudut` | `tajam`, `bulat` | sudut bawaan kit |
+| `tema.kartu` | `bayangan`, `datar` (tanpa bayangan, latar warna terang tema), `garis` (tanpa bayangan, garis tebal) | `bayangan` |
+| `hero.layout` | `split` (teks kiri, ikon kanan), `tengah` (teks di tengah), `polos` (teks tanpa ikon), `foto` (foto penuh dengan lapisan warna tema) | `split` |
+| `hero.foto` | URL foto untuk layout `foto` | tanpa |
+| `slides[].layout`, `slides[].foto`, `slides[].fotoAlt` | menimpa `hero` untuk satu slide; `fotoAlt` = teks alternatif foto | dari `hero` |
+
+Catatan:
+
+- Palet dipasang di `body` (`body[data-palet]`, definisi warna di `style.css`), bukan di pembungkus landing, supaya ikon SVG yang membaca warna dari `body` ikut berganti. Font, sudut, dan kartu dipasang di pembungkus `.lp-solo` (aturan di `landing.css`).
+- Foto hanya diterima bila berupa URL `https://...`, `data:image/...`, atau jalur dari akar situs (`/gambar/hero.jpg`). Selain itu layout `foto` kembali ke `split`. Gradien slide (`v0`, `v1`, `v2`) menjadi cadangan bila gambar gagal dimuat.
+- Layout `tengah`, `polos`, dan `foto` menyembunyikan ikon besar di sisi kanan hero, termasuk latar `ikonPos`.
+- Foto adalah satu-satunya gambar eksternal yang diizinkan kit, khusus konten hero; ikon tetap lewat pustaka `svg/`.
 
 #### Opsi ikon latar kartu
 
@@ -276,6 +304,8 @@ Halaman landing dicontohkan di `landing/` (`appLanding`: slider, simulasi, kartu
 Uji lewat server statis dari folder induk di 390 px dan desktop, tanpa error konsol. Diuji di Chromium: landing, dashboard, profil, daftar, detail bertab, alur status, tambah item, laporan dan chip, dokumen cetak (tampilan layar). Belum diuji: layar 451-700 px, `localStorage` penuh, hasil cetak PDF dari template baru, dan cetak di Firefox/Safari (halaman bernama `@page dok` perlu dicek).
 
 Opsi ikon kartu landing (`ikonUkuran`, `ikonWarna`, `ikonOpasitas`, `ikonAnimasi`, `ikonPutar`, `ikonTampil`) baru lolos pemeriksaan sintaks dan belum diuji di peramban. Uji di 390 px dan desktop, dan pastikan `kasir/` dan `perpustakaan/` tidak berubah.
+
+Opsi `tema` dan `hero` (palet, font, sudut, kartu, layout hero, foto hero) juga baru disusun dan belum diuji di peramban. Yang perlu diperiksa: landing tanpa `tema` dan `hero` identik dengan sebelumnya; tiap palet mewarnai ikon dengan benar dan teks pada tombol, badge, dan hero tetap terbaca; tiap layout hero di 390 px dan desktop; layout `foto` dengan URL yang gagal dimuat jatuh ke gradien; `kasir/` dan `perpustakaan/` tidak berubah.
 
 ## Catatan
 
