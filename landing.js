@@ -111,6 +111,8 @@ if (window.appLanding) {
 
         // satu fungsi per tipe bagian
         bagian: {
+            // slider hero (appLanding.slides) di urutan bagian ini; tanpa entri ini slider tetap di atas
+            slide: function() { return M.view.slider(); },
             // kartu angka lewat ui.renderKpi (app.js); posisi ikon ditambahkan per kartu di sini
             angka: function(b) {
                 return '<div class="row card-container lp-angka">' + b.item.map(function(x) {
@@ -177,7 +179,9 @@ if (window.appLanding) {
         landing: function() {
             var sim = cari1('sim'); if (sim) { M.st.sim = M.model.simAwal(sim); }
             M.st.list.page = 1;
-            d.gebi('content').innerHTML = '<div class="lp lp-solo">' + M.view.navbar() + M.view.slider() +
+            // slider di atas (bawaan) kecuali ada bagian {"tipe":"slide"}: slider dirender di urutan itu
+            var slideDiBagian = A.bagian.some(function(b) { return b.tipe === 'slide'; });
+            d.gebi('content').innerHTML = '<div class="lp lp-solo">' + M.view.navbar() + (slideDiBagian ? '' : M.view.slider()) +
                 A.bagian.map(function(b) { return (M.view.bagian[b.tipe] || function() { return ''; })(b); }).join('') + M.view.footer() + '</div>';
             if (d.gebi('lp-apps')) { M.controller.draw(); }
             ui.gambar(); ui.sliderMulai(); M.controller.seo();
