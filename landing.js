@@ -1,0 +1,228 @@
+/* Landing generik: seluruh isi dibaca dari appLanding (config.js) + tabel katalog di <aplikasi>.data.js; tidak ada teks atau tabel domain di kode ini.
+   Aktif hanya bila appLanding ada, jadi aplikasi lain tidak terpengaruh (pola katalog.js). Rute: landing/landing/1 (juga dipasang sebagai beranda/beranda/1 bila modul beranda tidak dimuat).
+   Dirender dari komponen bersama: ui.navbar + ui.slider (menu atas, hero), ui.renderKpi (angka), kartu .card.shadow berlatar ikon svg/ (gaya DonatJS),
+   ui.filter + ui.paging (katalog), ui.table + ui.badge + ui.btn (simulasi alur), ui.uang (harga). Gaya tambahan sedikit: landing.css (variabel tema, tanpa hex).
+   Tipe bagian (appLanding.bagian): angka | sim | banding | langkah | kartu | katalog | tag | harga | faq | cta; format lengkap di kepala config.js.
+   Menambah bagian = menambah entri data. Tipe bagian baru = satu fungsi di M.view.bagian. Komponen bersama: lihat ui di app.js. */
+if (window.appLanding) {
+(function() {
+    var A = appLanding, e = ui.esc, M = window.landing = {};
+    M.st = { f: {}, list: { q: '', rpp: A.rpp || 10, page: 1 }, sim: null, defs: null };
+
+    // bagian pertama menurut tipe (kosong bila tidak ada)
+    var cari1 = function(t) { return A.bagian.filter(function(b) { return b.tipe === t; })[0]; };
+
+    M.model = {
+        katalog: function() { return cari1('katalog'); },
+        // semua baris katalog; kunci asing ikut terbaca (ui.baris2)
+        all: function() { var k = cari1('katalog'); return k ? ui.baris(k.tb).map(function(r) { return ui.baris2(k.tb, r); }) : []; },
+        rows: function() { var k = cari1('katalog'); return ui.filterRows(M.model.all(), M.view.defs(), M.st.f, M.st.list.q, ui.cariDasar(k.tb)); },
+        // semua paket harga dari bagian bertipe harga
+        paket: function() { return A.bagian.filter(function(b) { return b.tipe === 'harga'; }).reduce(function(a, b) { return a.concat(b.paket); }, []); },
+        minHarga: function() { return Math.min.apply(null, M.model.paket().map(function(p) { return p.harga; })); },
+        // {demo} dan {kontak} -> alamat dasar
+        alamat: function(u) { return String(u == null ? '' : u).replace(/\{kontak\}/g, A.kontak || '').replace(/\{demo\}/g, A.demo || ''); },
+        // {aplikasi} = jumlah baris katalog, {harga} = paket termurah
+        teks: function(t) {
+            return String(t).replace(/\{aplikasi\}/g, M.model.all().length).replace(/\{harga\}/g, ui.uang(M.model.minHarga()));
+        },
+        // data terstruktur (JSON-LD) dari data yang sama: Product, FAQPage, ItemList
+        ld: function() {
+            var k = cari1('katalog'), rows = k ? ui.baris(k.tb) : [], hs = M.model.paket().map(function(p) { return p.harga; }), faq = cari1('faq'), g = [];
+            g.push({ '@type': 'Product', name: appInfo.nama, description: appInfo.deskripsi, brand: { '@type': 'Brand', name: A.merek }, category: 'Template aplikasi web',
+                offers: hs.length ? { '@type': 'AggregateOffer', priceCurrency: 'IDR', lowPrice: Math.min.apply(null, hs), highPrice: Math.max.apply(null, hs), offerCount: hs.length, availability: 'https://schema.org/InStock' } : undefined });
+            if (faq) { g.push({ '@type': 'FAQPage', mainEntity: faq.item.map(function(q) { return { '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } }; }) }); }
+            if (k) {
+                g.push({ '@type': 'ItemList', name: 'Demo aplikasi ' + A.merek, numberOfItems: rows.length,
+                    itemListElement: rows.map(function(r, i) { return { '@type': 'ListItem', position: i + 1, name: r.nama, url: A.demo + r[k.kunci] }; }) });
+            }
+            return { '@context': 'https://schema.org', '@graph': g };
+        },
+        // simulasi alur: keadaan awal dari config
+        simAwal: function(b) {
+            return { tiket: b.sim.tiket.map(function(t) { return { no: t[0], nama: t[1], status: t[2], lk: t[3] || 0 }; }), seq: b.sim.tiket.length, lk: 1 };
+        }
+    };
+
+    M.view = {
+        // definisi filter katalog dari kolom pengelompok (chip), dibuat sekali
+        defs: function() { if (!M.st.defs) { var k = cari1('katalog'); M.st.defs = ui.filterDefs(k.tb, [k.per], k.per); } return M.st.defs; },
+        bar: function() {
+            var k = cari1('katalog');
+            return { fn: 'landing.controller.filter', st: M.st.f, l: M.st.list, defs: M.view.defs(), rows: M.model.all, kolom: ui.cariDasar(k.tb), cari: { fn: 'landing.controller.kset', ph: k.cari } };
+        },
+
+        // kartu gaya DonatJS: latar ikon svg/ (pola ui.renderKpi); isi = html yang sudah aman
+        kartu: function(ikon, judul, isi, o) {
+            o = o || {};
+            return '<div class="' + (o.kol || 'col-1-3') + '"><div class="card shadow' + (o.kelas ? ' ' + o.kelas : '') + '"><img data-src="?' + e(ikon) + '/150x150" alt=""><strong>' + judul + '</strong><div class="artikel">' + isi + '</div></div></div>';
+        },
+        // tombol hero dan penutup: n = urutan (pertama menonjol, berikutnya garis)
+        tombol: function(t, n) {
+            return '<button type="button" class="lp-btn ' + (n ? 'lp-btn-ghost' : 'lp-btn-accent') + '" onclick="landing.controller.buka(\'' + e(t[1]) + '\')">' + e(t[0]) + '</button>';
+        },
+        // daftar bercentang: item = teks atau [teks, 1|0]; 0 = tidak termasuk (ikon x, redup)
+        ul: function(items, ikon, kelas) {
+            return '<ul class="lp-ul' + (kelas ? ' ' + kelas : '') + '">' + items.map(function(x) {
+                var s = typeof x === 'string' ? [x, 1] : x;
+                return '<li' + (s[1] ? '' : ' class="tidak"') + '><img data-src="?' + (s[1] ? e(ikon) : 'x') + '/20x20" alt=""><span>' + e(M.model.teks(s[0])) + '</span></li>';
+            }).join('') + '</ul>';
+        },
+        kepala: function(b) {
+            return '<span class="lp-pill">' + e(b.eyebrow) + '</span><h2>' + e(M.model.teks(b.judul)) + '</h2>' + (b.teks ? '<p class="lp-sub">' + e(M.model.teks(b.teks)) + '</p>' : '');
+        },
+        sec: function(b, isi) { return '<section class="lp-section"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '>' + M.view.kepala(b) + isi + '</section>'; },
+
+        navbar: function() {
+            var t = A.nav.tombol;
+            return ui.navbar(A.merek, A.nav.tautan, '<button type="button" class="lp-btn lp-btn-solid" onclick="landing.controller.buka(\'' + e(t[1]) + '\')">' + e(t[0]) + '</button>');
+        },
+        slider: function() {
+            return ui.slider(A.slides.map(function(x) {
+                return { kelas: x.kelas, isi: '<div class="lp-slide-text"><span class="lp-pill">' + e(x.pill) + '</span><h1>' + e(M.model.teks(x.judul)) + '</h1><p>' + e(M.model.teks(x.teks)) + '</p><div class="lp-aksi">' + x.tombol.map(M.view.tombol).join('') + '</div></div>' +
+                    '<div class="lp-slide-art"><span class="lp-ikon"><img data-src="?' + e(x.art) + '/150x150" alt=""></span></div>' };
+            }), A.detik || 6);
+        },
+        footer: function() {
+            var f = A.footer || {};
+            return '<footer class="lp-foot">' + (f.tautan || []).map(function(t) { return '<a href="' + e(M.model.alamat(t[1])) + '">' + e(t[0]) + '</a>'; }).join(' &middot; ') + '</footer>';
+        },
+
+        // isi tabel simulasi alur: status[0] awal, status[1] diproses, status[2] selesai
+        simIsi: function() {
+            var s = cari1('sim').sim, st = M.st.sim, S = s.status;
+            var cur = st.tiket.filter(function(t) { return t.status === S[1]; })[0], tunggu = st.tiket.some(function(t) { return t.status === S[0]; });
+            var rows = st.tiket.map(function(t, i) { return { id: i + 1, no: t.no, nama: t.nama, status: t.status }; });
+            return '<small>' + e(s.sedang) + '</small><div class="kpi-val">' + (cur ? e(cur.no) + ' <small>' + e(s.ke) + ' ' + cur.lk + '</small>' : '-') + '</div>' +
+                ui.table([{ t: 'No', k: 'no' }, { t: 'Nama', k: 'nama' }, { t: 'Status', v: function(r) { return ui.badge(r.status, ui.warna(r.status)); } }], rows) +
+                '<div class="aksi-bar">' + ui.btn(s.tambah, 'plus', 'landing.controller.simTambah()', true) + ui.btn(s.lanjut, 'next', 'landing.controller.simLanjut()', !!(cur || tunggu), 'Info') + '</div>' +
+                '<small>' + e(s.catatan) + ' <a href="javascript:void(0)" onclick="landing.controller.buka(\'' + e(s.buka[1]) + '\')">' + e(s.buka[0]) + '</a></small>';
+        },
+
+        // satu fungsi per tipe bagian
+        bagian: {
+            angka: function(b) {
+                return '<div class="row card-container lp-angka">' + ui.renderKpi(b.item.map(function(x) {
+                    return { nama: x.nama, icon: x.icon, isi: M.model.teks(x.isi), info: x.info };
+                })) + '</div>';
+            },
+            sim: function(b) {
+                var s = b.sim;
+                return '<section class="lp-section"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '><div class="lp-about"><div>' + M.view.kepala(b) + '</div>' +
+                    '<div class="row card-container">' + M.view.kartu('donat', e(s.judul) + ' <span class="badge">' + e(s.label) + '</span>', '<div id="lp-sim-isi">' + M.view.simIsi() + '</div>', { kol: 'col-1-1', kelas: 'lp-diam' }) + '</div></div></section>';
+            },
+            // dua kartu berdampingan: kiri (coret = teks dicoret) dan kanan
+            banding: function(b) {
+                var k = b.kiri, n = b.kanan;
+                return M.view.sec(b, '<div class="row card-container lp-banding">' +
+                    M.view.kartu(k.ikon, e(k.judul), M.view.ul(k.item, k.ikon, k.coret ? 'coret' : ''), { kol: 'col-1-2' }) +
+                    M.view.kartu(n.ikon, e(n.judul), M.view.ul(n.item, n.ikon), { kol: 'col-1-2' }) + '</div>');
+            },
+            // cara kerja: pohon berkas + cuplikan config di kiri, langkah bernomor di kanan (pola alur landing kit)
+            langkah: function(b) {
+                return '<section class="lp-section" id="' + e(b.id) + '"><div class="lp-about"><div>' + M.view.kepala(b) +
+                    '<pre class="lp-kode">' + e(b.tree.join('\n')) + '</pre><pre class="lp-kode">' + e(b.kode.join('\n')) + '</pre></div>' +
+                    '<ul>' + b.langkah.map(function(x, i) { return '<li><b>' + (i + 1) + '. ' + e(x[0]) + '</b><br><small>' + e(x[1]) + '</small></li>'; }).join('') + '</ul></div></section>';
+            },
+            kartu: function(b) {
+                return M.view.sec(b, '<div class="row card-container">' + b.item.map(function(x) {
+                    return M.view.kartu(x.ikon, e(x.judul), '<p>' + e(x.teks) + '</p>', { kol: 'col-1-' + (b.kolom || 3) });
+                }).join('') + '</div>');
+            },
+            katalog: function(b) {
+                return M.view.sec(b, '<div class="lp-filter">' + ui.filter(M.view.bar()) + '</div><div id="lp-apps" class="row card-container"></div><div id="lp-paging" class="gpaging"></div>');
+            },
+            tag: function(b) { return M.view.sec(b, '<div class="lp-tags">' + b.item.map(function(x) { return '<span>' + e(x) + '</span>'; }).join('') + '</div>'); },
+            harga: function(b) {
+                var btn = function(t, pick) { return ui.btn(t[0], 'cart', "landing.controller.buka('" + e(t[1]) + "')", true, pick ? 'Edit' : 'Info'); };
+                var paket = b.paket.map(function(p) {
+                    return M.view.kartu(p.ikon, e(p.nama), (p.tag ? '<span class="badge">' + e(p.tag) + '</span>' : '') + '<div class="kpi-val">' + ui.uang(p.harga) + '</div><small>' + e(p.ket) + '</small>' +
+                        M.view.ul(p.isi, 'check') + btn(p.tombol, p.pick), { kelas: p.pick ? 'lp-pick' : '' });
+                }).join('');
+                var s = b.khusus, khusus = s ? M.view.kartu(s.ikon, e(s.nama), '<p>' + e(M.model.teks(s.teks)) + '</p><div class="kpi-val">' + ui.uang(s.harga) + '</div>' + btn(s.tombol), { kol: 'col-1-1' }) : '';
+                return M.view.sec(b, '<div class="row card-container">' + paket + '</div>' + (khusus ? '<div class="row card-container">' + khusus + '</div>' : '') + (b.catatan ? '<p class="lp-sub">' + e(b.catatan) + '</p>' : ''));
+            },
+            faq: function(b) {
+                return M.view.sec(b, '<div class="lp-faq">' + b.item.map(function(q, i) {
+                    return '<div class="lp-faq-item" id="lp-q' + i + '"><button type="button" aria-expanded="false" onclick="landing.controller.faq(' + i + ')">' + e(q[0]) + '<i></i></button><p>' + e(q[1]) + '</p></div>';
+                }).join('') + '</div>');
+            },
+            cta: function(b) {
+                return '<div class="lp-cta"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '><h2>' + e(b.judul) + '</h2><p>' + e(b.teks) + '</p><div>' + b.tombol.map(M.view.tombol).join('') + '</div></div>';
+            }
+        },
+
+        // kartu satu aplikasi katalog; ikon menurut kelompok
+        app: function(r, k) {
+            var ik = (k.ikon && k.ikon[r[k.per]]) || k.ikonBawaan || 'database', u = A.demo + r[k.kunci];
+            return M.view.kartu(ik, e(r.nama), '<p>' + e(r[k.desk]) + '</p><small>' + e(u.replace(/^https?:\/\//, '')) + '</small>' +
+                ui.btn(k.tombol, 'next', "landing.controller.buka('" + e(u) + "')", true, 'Info'), { kol: 'col-1-2' });
+        }
+    };
+
+    M.controller = {
+        landing: function() {
+            var sim = cari1('sim'); if (sim) { M.st.sim = M.model.simAwal(sim); }
+            M.st.list.page = 1;
+            d.gebi('content').innerHTML = '<div class="lp lp-solo">' + M.view.navbar() + M.view.slider() +
+                A.bagian.map(function(b) { return (M.view.bagian[b.tipe] || function() { return ''; })(b); }).join('') + M.view.footer() + '</div>';
+            if (d.gebi('lp-apps')) { M.controller.draw(); }
+            ui.gambar(); ui.sliderMulai(); M.controller.seo();
+        },
+        view: function() { M.controller.landing(); },
+
+        // tujuan tombol: #id = gulir, http(s) = tab baru, selain itu pindah halaman
+        buka: function(u) {
+            u = M.model.alamat(u);
+            if (u.charAt(0) === '#') { ui.gulir(u.slice(1)); }
+            else if (/^https?:/.test(u)) { window.open(u, '_blank', 'noopener'); }
+            else if (u) { window.location.href = u; }
+        },
+        faq: function(i) {
+            var el = d.gebi('lp-q' + i); if (!el) { return; }
+            var on = !el.classList.contains('open');
+            el.classList.toggle('open', on); el.querySelector('button').setAttribute('aria-expanded', on ? 'true' : 'false');
+        },
+        // JSON-LD dari data yang sama (pengganti blok statis); ditulis ulang tiap render
+        seo: function() {
+            var s = d.gebi('lp-ld');
+            if (!s) { s = document.createElement('script'); s.id = 'lp-ld'; s.type = 'application/ld+json'; document.head.appendChild(s); }
+            s.textContent = JSON.stringify(M.model.ld());
+        },
+
+        // ---- katalog ----
+        filter: function(k, v) { ui.filterSet(M.st.f, M.st.list, k, v, M.view.defs()); M.controller.draw(); },
+        kset: function(k, v) { ui.query(M.st.list, k, v); M.controller.draw(); },
+        go: function(n) { M.st.list.page = n; M.controller.draw(); },
+        draw: function() {
+            var k = cari1('katalog'), l = M.st.list, rows = M.model.rows(), np = Math.max(1, Math.ceil(rows.length / l.rpp));
+            if (l.page > np) { l.page = np; }
+            ui.filter(M.view.bar(), true);
+            d.gebi('lp-apps').innerHTML = rows.length ? rows.slice((l.page - 1) * l.rpp, l.page * l.rpp).map(function(r) { return M.view.app(r, k); }).join('') : '<p>Tidak ada aplikasi yang cocok. Coba kata kunci lain.</p>';
+            ui.paging('lp-paging', l.page, np, rows.length, l.rpp, 'landing.controller.go');
+            ui.gambar();
+        },
+
+        // ---- simulasi alur ----
+        simGambar: function() { d.gebi('lp-sim-isi').innerHTML = M.view.simIsi(); ui.gambar(); },
+        simTambah: function() {
+            var s = cari1('sim').sim, st = M.st.sim;
+            st.seq++;
+            st.tiket.push({ no: s.awalan + ('00' + st.seq).slice(-3), nama: s.nama[st.seq % s.nama.length], status: s.status[0], lk: 0 });
+            while (st.tiket.length > s.maks) { st.tiket.shift(); }
+            M.controller.simGambar();
+        },
+        simLanjut: function() {
+            var s = cari1('sim').sim, st = M.st.sim, S = s.status;
+            var cur = st.tiket.filter(function(t) { return t.status === S[1]; })[0], nxt;
+            if (cur) { cur.status = S[2]; }
+            nxt = st.tiket.filter(function(t) { return t.status === S[0]; })[0];
+            if (nxt) { nxt.status = S[1]; nxt.lk = st.lk; st.lk = st.lk >= s.loket ? 1 : st.lk + 1; }
+            M.controller.simGambar();
+        }
+    };
+
+    // rute awal kit (beranda/beranda/1) = landing, bila aplikasi tidak memuat modul beranda
+    if (!window.beranda) { window.beranda = { controller: { beranda: M.controller.landing, view: M.controller.landing } }; }
+})();
+}

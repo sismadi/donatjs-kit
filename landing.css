@@ -1,0 +1,41 @@
+/* landing.css - pelengkap landing generik (landing.js). Pustaka bersama: hanya variabel tema (tanpa hex), dimuat SETELAH style.css.
+   Gaya dasar landing (.lp-*), kartu (.card.shadow), tombol, dan faq sudah ada di style.css dan donat.css; di sini hanya yang belum ada. */
+
+/* tanpa sidebar: halaman penuh, menu atas menempel di puncak (style.css menyisakan ruang untuk bar menu ponsel) */
+.main:has(.lp-solo) { padding-top: 0; padding-bottom: 0; }
+@media screen and (max-width: 700px) and (min-width: 451px) {
+  .lp-solo .lp-nav { top: 0; }
+  .lp-solo .lp-section, .lp-solo .lp-cta { scroll-margin-top: 72px; }
+}
+.lp-solo .lp-pill + h2 { margin-top: 10px; }
+.lp-solo .lp-sub { margin-top: 12px; }
+
+/* angka: empat kartu KPI, dua kolom di layar sempit (pola #stat-cards di style.css) */
+.lp-angka { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 24px; }
+.lp-angka > [class*='col-'] { width: auto; float: none; }
+@media screen and (max-width: 900px) { .lp-angka { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lp-solo .kpi-val small { font-size: .55em; font-weight: 400; color: var(--pMuted); }
+
+/* kartu: daftar bercentang, paket pilihan, kartu berdampingan */
+.lp-solo .lp-banding, .lp-solo .card-container { margin-top: 20px; }
+.lp-ul { margin: 0 0 12px; padding: 0; flex-grow: 1; }
+.lp-ul li { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; }
+.lp-ul li svg { margin-top: 2px; }
+.lp-ul li.tidak, .lp-ul.coret li { color: var(--pMuted); }
+.lp-ul.coret li { text-decoration: line-through; }
+.card.lp-pick { border: 3px solid var(--pColor); }
+/* kartu berisi kontrol (simulasi): tanpa efek denyut saat kursor di atasnya, supaya tombol tidak bergerak */
+.card.lp-diam:hover { animation: none; }
+
+/* katalog: baris filter, tag di luar jangkauan, kaki halaman */
+.lp-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+.lp-filter select.input, .lp-filter input.input { width: auto; }
+.lp-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.lp-tags span { padding: 8px 14px; border: 2px dashed var(--pBorder); border-radius: 10px; color: var(--pMuted); font-weight: 600; }
+.lp-foot { margin: 32px 0 8px; text-align: center; color: var(--pMuted); font-size: .9rem; }
+.lp-foot a { color: var(--pColor); text-decoration: none; }
+.lp-foot a:hover { text-decoration: underline; }
+
+/* cara kerja: blok kode (pohon berkas, cuplikan config) */
+.lp-kode { margin: 14px 0 0; padding: 14px 16px; overflow-x: auto; white-space: pre; border-radius: 10px; background: var(--pDarkColor); color: var(--pButtonColor); font: .85rem/1.7 ui-monospace, Menlo, Consolas, monospace; }
+.lp-solo .card .artikel > .badge { align-self: flex-start; padding: 1px 10px; }
