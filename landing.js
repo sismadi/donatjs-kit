@@ -53,10 +53,11 @@ if (window.appLanding) {
         },
 
         // kartu gaya DonatJS: latar ikon svg/ (pola ui.renderKpi); isi = html yang sudah aman
-        kartu: function(ikon, judul, isi, o) {
-            o = o || {};
-            return '<div class="' + (o.kol || 'col-1-3') + '"><div class="card shadow' + (o.kelas ? ' ' + o.kelas : '') + '"><img data-src="?' + e(ikon) + '/150x150" alt=""><strong>' + judul + '</strong><div class="artikel">' + isi + '</div></div></div>';
-        },
+kartu: function(ikon, judul, isi, o) {
+    o = o || {};
+    var p = o.pos || A.ikonPos || 'kb', k = (o.kelas || '') + (p !== 'kb' ? ' ik-' + e(p) : '');
+    return '<div class="' + (o.kol || 'col-1-3') + '"><div class="card shadow' + (k ? ' ' + k : '') + '"><img data-src="?' + e(ikon) + '/150x150" alt=""><strong>' + judul + '</strong><div class="artikel">' + isi + '</div></div></div>';
+},
         // tombol hero dan penutup: n = urutan (pertama menonjol, berikutnya garis)
         tombol: function(t, n) {
             return '<button type="button" class="lp-btn ' + (n ? 'lp-btn-ghost' : 'lp-btn-accent') + '" onclick="landing.controller.buka(\'' + e(t[1]) + '\')">' + e(t[0]) + '</button>';
