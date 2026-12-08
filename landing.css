@@ -95,10 +95,14 @@
 /* kartu berisi kontrol (simulasi): tanpa efek denyut saat kursor di atasnya, supaya tombol tidak bergerak */
 .card.lp-diam:hover { animation: none; }
 
+/* ikon latar kartu: opasitas dan rotasi dibaca dari variabel pada .card (--ikonOpa, --ikonPutar; diisi landing.js dari ikonOpasitas dan ikonPutar).
+   Nilai bawaan sama dengan donat.css (opasitas .2, rotasi -15deg), jadi konfigurasi tanpa opsi ikon tidak berubah tampilannya. */
+.card > svg { opacity: var(--ikonOpa, .2) !important; transform: rotate(var(--ikonPutar, -15deg)) !important; }
+
 /* posisi ikon latar kartu (appLanding.ikonPos / ikonPos per bagian atau item): kb = kanan bawah (bawaan donat.css), ka = kanan atas, ki = kiri atas.
    Selektor .card.ik-* lebih spesifik dari .card > svg, jadi menang atas bottom/right/transform !important bawaan. Posisi baru = satu aturan di sini. */
-.card.ik-ka > svg { top: -30px; bottom: auto; right: -30px; left: auto; transform: rotate(15deg) !important; }
-.card.ik-ki > svg { top: -30px; bottom: auto; left: -30px; right: auto; transform: rotate(-15deg) !important; }
+.card.ik-ka > svg { top: -30px; bottom: auto; right: -30px; left: auto; transform: rotate(var(--ikonPutar, 15deg)) !important; }
+.card.ik-ki > svg { top: -30px; bottom: auto; left: -30px; right: auto; transform: rotate(var(--ikonPutar, -15deg)) !important; }
 
 /* kartu ajakan (.lp-cta): ikon latar besar, tanpa rotasi, terpotong tepi kartu; teks tetap di atas ikon */
 .lp-cta { position: relative; overflow: hidden; }

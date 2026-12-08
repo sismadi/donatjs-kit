@@ -3,7 +3,8 @@
    Dirender dari komponen bersama: ui.navbar + ui.slider (menu atas, hero), ui.renderKpi (angka), kartu .card.shadow berlatar ikon svg/ (gaya DonatJS),
    ui.filter + ui.paging (katalog), ui.table + ui.badge + ui.btn (simulasi alur), ui.uang (harga). Gaya tambahan sedikit: landing.css (variabel tema, tanpa hex).
    Tipe bagian (appLanding.bagian): angka | sim | banding | langkah | kartu | katalog | tag | harga | faq | cta; format lengkap di kepala config.js.
-   Posisi ikon latar kartu (ikonPos: kb | ka | ki) bertingkat: item > bagian > appLanding > kb; kelasnya ik-ka / ik-ki ada di landing.css.
+   Opsi ikon latar kartu bertingkat: item > bagian > appLanding > bawaan. Kunci: ikonPos (kb | ka | ki), ikonUkuran (px), ikonWarna, ikonOpasitas (0-1),
+   ikonAnimasi (spin | float | pulse), ikonPutar (derajat), ikonTampil (false = sembunyikan). Kelas posisi dan variabel CSS ada di landing.css.
    Menambah bagian = menambah entri data. Tipe bagian baru = satu fungsi di M.view.bagian. Komponen bersama: lihat ui di app.js. */
 if (window.appLanding) {
 (function() {
@@ -25,6 +26,26 @@ if (window.appLanding) {
         pos: function() {
             var a = Array.prototype.slice.call(arguments).filter(Boolean);
             return a[0] || A.ikonPos || 'kb';
+        },
+        // opsi ikon kartu: tiap kunci diambil dari item (x), lalu bagian (b), lalu appLanding (yang pertama terisi)
+        ik: function(x, b) {
+            var o = {};
+            [['pos', 'ikonPos'], ['ukuran', 'ikonUkuran'], ['warna', 'ikonWarna'], ['opa', 'ikonOpasitas'], ['anim', 'ikonAnimasi'], ['putar', 'ikonPutar'], ['tampil', 'ikonTampil']].forEach(function(p) {
+                o[p[0]] = [x, b, A].map(function(s) { return s && s[p[1]]; }).filter(function(v) { return v !== undefined && v !== null && v !== ''; })[0];
+            });
+            return o;
+        },
+        // isi data-src ikon (svg.js): nama/ukuran/warna//animasi; opasitas dan rotasi lewat CSS (M.model.gaya)
+        src: function(ikon, ik) {
+            var u = Number(ik.ukuran) > 0 ? Math.round(ik.ukuran) : 150, s = e(ikon) + '/' + u + 'x' + u;
+            return ik.warna || ik.anim ? s + '/' + e(ik.warna || '') + '//' + e(ik.anim || '') : s;
+        },
+        // variabel CSS pada .card (landing.css membacanya); kosong = nilai bawaan
+        gaya: function(ik) {
+            var s = '';
+            if (ik.opa !== undefined && isFinite(ik.opa)) { s += '--ikonOpa:' + Number(ik.opa) + ';'; }
+            if (ik.putar !== undefined && isFinite(ik.putar)) { s += '--ikonPutar:' + Number(ik.putar) + 'deg;'; }
+            return s ? ' style="' + s + '"' : '';
         },
         // judul: [[kata]] diberi warna tema (<em>); teks sudah di-escape lebih dulu, jadi aman
         sorot: function(t) { return e(M.model.teks(t)).replace(/\[\[(.+?)\]\]/g, '<em>$1</em>'); },
@@ -63,11 +84,20 @@ if (window.appLanding) {
         },
 
         // kartu gaya DonatJS: latar ikon svg/ (pola ui.renderKpi); isi = html yang sudah aman
-        // o = { kol, kelas, pos }: pos = posisi ikon (kb | ka | ki); kosong = appLanding.ikonPos
+        // o = { kol, kelas, ik }: ik = opsi ikon dari M.model.ik (pos, ukuran, warna, opa, anim, putar, tampil); tanpa ik = bawaan appLanding
         kartu: function(ikon, judul, isi, o) {
             o = o || {};
-            var kelas = (o.kelas ? ' ' + o.kelas : '') + M.model.kelasPos(M.model.pos(o.pos));
-            return '<div class="' + (o.kol || 'col-1-3') + '"><div class="card shadow' + kelas + '"><img data-src="?' + e(ikon) + '/150x150" alt=""><strong>' + judul + '</strong><div class="artikel">' + isi + '</div></div></div>';
+            var ik = o.ik || M.model.ik(null, null);
+            var kelas = (o.kelas ? ' ' + o.kelas : '') + M.model.kelasPos(M.model.pos(ik.pos));
+            var img = ik.tampil === false || !ikon ? '' : '<img data-src="?' + M.model.src(ikon, ik) + '" alt="">';
+            return '<div class="' + (o.kol || 'col-1-3') + '"><div class="card shadow' + kelas + '"' + M.model.gaya(ik) + '>' + img + '<strong>' + judul + '</strong><div class="artikel">' + isi + '</div></div></div>';
+        },
+        // kartu hasil ui.renderKpi (bagian angka): terapkan opsi ikon dengan mengganti kelas dan gambarnya
+        kpiIkon: function(h, ikon, ik) {
+            var nm = String(ikon || '').replace('?', '').split('/')[0], kelas = M.model.kelasPos(M.model.pos(ik.pos));
+            var img = ik.tampil === false || !nm ? '' : '<img data-src="?' + M.model.src(nm, ik) + '" alt="">';
+            return h.replace('class="card shadow"', function() { return 'class="card shadow' + kelas + '"' + M.model.gaya(ik); })
+                .replace(/<img data-src="[^"]*" alt="">/, function() { return img; });
         },
         // tombol hero dan penutup: n = urutan (pertama menonjol, berikutnya garis)
         tombol: function(t, n) {
@@ -133,24 +163,23 @@ if (window.appLanding) {
         bagian: {
             // slider hero (appLanding.slides) di urutan bagian ini; tanpa entri ini slider tetap di atas
             slide: function() { return M.view.slider(); },
-            // kartu angka lewat ui.renderKpi (app.js); posisi ikon ditambahkan per kartu di sini
+            // kartu angka lewat ui.renderKpi (app.js); opsi ikon diterapkan per kartu di sini
             angka: function(b) {
                 return '<div class="row card-container lp-angka">' + b.item.map(function(x) {
-                    var h = ui.renderKpi([{ nama: x.nama, icon: x.icon, isi: M.model.teks(x.isi), info: x.info }]), k = M.model.kelasPos(M.model.pos(x.ikonPos, b.ikonPos));
-                    return k ? h.replace('class="card shadow"', 'class="card shadow' + k + '"') : h;
+                    return M.view.kpiIkon(ui.renderKpi([{ nama: x.nama, icon: x.icon, isi: M.model.teks(x.isi), info: x.info }]), x.icon, M.model.ik(x, b));
                 }).join('') + '</div>';
             },
             sim: function(b) {
                 var s = b.sim;
                 return '<section class="lp-section"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '>' + M.view.latar(b) + '<div class="lp-about"><div>' + M.view.kepala(b) + '</div>' +
-                    '<div class="row card-container">' + M.view.kartu('donat', e(s.judul) + ' <span class="badge">' + e(s.label) + '</span>', '<div id="lp-sim-isi">' + M.view.simIsi() + '</div>', { kol: 'col-1-1', kelas: 'lp-diam', pos: M.model.pos(s.ikonPos, b.ikonPos) }) + '</div></div></section>';
+                    '<div class="row card-container">' + M.view.kartu('donat', e(s.judul) + ' <span class="badge">' + e(s.label) + '</span>', '<div id="lp-sim-isi">' + M.view.simIsi() + '</div>', { kol: 'col-1-1', kelas: 'lp-diam', ik: M.model.ik(s, b) }) + '</div></div></section>';
             },
             // dua kartu berdampingan: kiri (coret = teks dicoret) dan kanan
             banding: function(b) {
                 var k = b.kiri, n = b.kanan;
                 return M.view.sec(b, '<div class="row card-container lp-banding">' +
-                    M.view.kartu(k.ikon, e(k.judul), M.view.ul(k.item, k.ikon, k.coret ? 'coret' : ''), { kol: 'col-1-2', pos: M.model.pos(k.ikonPos, b.ikonPos) }) +
-                    M.view.kartu(n.ikon, e(n.judul), M.view.ul(n.item, n.ikon), { kol: 'col-1-2', pos: M.model.pos(n.ikonPos, b.ikonPos) }) + '</div>');
+                    M.view.kartu(k.ikon, e(k.judul), M.view.ul(k.item, k.ikon, k.coret ? 'coret' : ''), { kol: 'col-1-2', ik: M.model.ik(k, b) }) +
+                    M.view.kartu(n.ikon, e(n.judul), M.view.ul(n.item, n.ikon), { kol: 'col-1-2', ik: M.model.ik(n, b) }) + '</div>');
             },
             // cara kerja: pohon berkas + cuplikan config di kiri, langkah bernomor di kanan (pola alur landing kit)
             langkah: function(b) {
@@ -160,7 +189,7 @@ if (window.appLanding) {
             },
             kartu: function(b) {
                 return M.view.sec(b, '<div class="row card-container">' + b.item.map(function(x) {
-                    return M.view.kartu(x.ikon, e(x.judul), '<p>' + e(x.teks) + '</p>', { kol: 'col-1-' + (b.kolom || 3), pos: M.model.pos(x.ikonPos, b.ikonPos) });
+                    return M.view.kartu(x.ikon, e(x.judul), '<p>' + e(x.teks) + '</p>', { kol: 'col-1-' + (b.kolom || 3), ik: M.model.ik(x, b) });
                 }).join('') + '</div>');
             },
             katalog: function(b) {
@@ -171,9 +200,9 @@ if (window.appLanding) {
                 var btn = function(t, pick) { return ui.btn(t[0], 'cart', "landing.controller.buka('" + e(t[1]) + "')", true, pick ? 'Edit' : 'Info'); };
                 var paket = b.paket.map(function(p) {
                     return M.view.kartu(p.ikon, e(p.nama), (p.tag ? '<span class="badge">' + e(p.tag) + '</span>' : '') + '<div class="kpi-val">' + ui.uang(p.harga) + '</div><small>' + e(p.ket) + '</small>' +
-                        M.view.ul(p.isi, 'check') + btn(p.tombol, p.pick), { kelas: p.pick ? 'lp-pick' : '', pos: M.model.pos(p.ikonPos, b.ikonPos) });
+                        M.view.ul(p.isi, 'check') + btn(p.tombol, p.pick), { kelas: p.pick ? 'lp-pick' : '', ik: M.model.ik(p, b) });
                 }).join('');
-                var s = b.khusus, khusus = s ? M.view.kartu(s.ikon, e(s.nama), '<p>' + e(M.model.teks(s.teks)) + '</p><div class="kpi-val">' + ui.uang(s.harga) + '</div>' + btn(s.tombol), { kol: 'col-1-1', pos: M.model.pos(s.ikonPos, b.ikonPos) }) : '';
+                var s = b.khusus, khusus = s ? M.view.kartu(s.ikon, e(s.nama), '<p>' + e(M.model.teks(s.teks)) + '</p><div class="kpi-val">' + ui.uang(s.harga) + '</div>' + btn(s.tombol), { kol: 'col-1-1', ik: M.model.ik(s, b) }) : '';
                 return M.view.sec(b, '<div class="row card-container">' + paket + '</div>' + (khusus ? '<div class="row card-container">' + khusus + '</div>' : '') + (b.catatan ? '<p class="lp-sub">' + e(b.catatan) + '</p>' : ''));
             },
             faq: function(b) {
@@ -191,7 +220,7 @@ if (window.appLanding) {
         app: function(r, k) {
             var ik = (k.ikon && k.ikon[r[k.per]]) || k.ikonBawaan || 'database', u = A.demo + r[k.kunci];
             return M.view.kartu(ik, e(r.nama), '<p>' + e(r[k.desk]) + '</p><small>' + e(u.replace(/^https?:\/\//, '')) + '</small>' +
-                ui.btn(k.tombol, 'next', "landing.controller.buka('" + e(u) + "')", true, 'Info'), { kol: 'col-1-2', pos: k.ikonPos });
+                ui.btn(k.tombol, 'next', "landing.controller.buka('" + e(u) + "')", true, 'Info'), { kol: 'col-1-2', ik: M.model.ik(null, k) });
         }
     };
 
