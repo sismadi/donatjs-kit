@@ -81,7 +81,11 @@ if (window.appLanding) {
             }).join('') + '</ul>';
         },
         kepala: function(b) {
-            return '<span class="lp-pill">' + e(b.eyebrow) + '</span><h2>' + M.model.sorot(b.judul) + '</h2>' + (b.teks ? '<p class="lp-sub">' + e(M.model.teks(b.teks)) + '</p>' : '');
+            // b.tombol = [[label, tujuan], [label, tujuan]]: dua tombol di bawah teks (pertama terisi, kedua bergaris)
+            var aksi = b.tombol ? '<div class="lp-aksi-sec">' + b.tombol.map(function(t, i) {
+                return '<button type="button" class="lp-btn ' + (i ? 'lp-btn-garis' : 'lp-btn-solid') + '" onclick="landing.controller.buka(\'' + e(t[1]) + '\')">' + e(M.model.teks(t[0])) + '</button>';
+            }).join('') + '</div>' : '';
+            return '<span class="lp-pill">' + e(b.eyebrow) + '</span><h2>' + M.model.sorot(b.judul) + '</h2>' + (b.teks ? '<p class="lp-sub">' + e(M.model.teks(b.teks)) + '</p>' : '') + aksi;
         },
         // latar ikon besar samar di belakang satu bagian: b.latar = nama ikon, b.latarPos = ka (bawaan) | kb | ki
         latar: function(b) {
@@ -90,7 +94,8 @@ if (window.appLanding) {
         // jarak bagian: b.jarak = "atas" atau ["atas","bawah"] (satuan CSS, boleh negatif untuk merapatkan, mis. "-24px"); tanpa jarak = tidak ada pembungkus
         jarak: function(b, h) {
             if (b.jarak == null) { return h; }
-            var j = [].concat(b.jarak).map(function(v) { return String(v).replace(/[^-\w.%() ]/g, ''); }), s = '';
+            // angka polos (mis. 24 atau "24") dianggap px; satuan lain (rem, %, ...) ditulis lengkap
+            var j = [].concat(b.jarak).map(function(v) { v = String(v).replace(/[^-\w.%() ]/g, ''); return /^-?\d*\.?\d+$/.test(v) ? v + 'px' : v; }), s = '';
             if (j[0]) { s += 'margin-top:' + j[0] + ';'; }
             if (j[1]) { s += 'margin-bottom:' + j[1] + ';'; }
             return '<div class="lp-jarak" style="' + s + '">' + h + '</div>';

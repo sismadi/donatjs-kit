@@ -18,7 +18,29 @@
 .lp-solo .lp-section h2 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); font-weight: 800; }
 .lp-solo .lp-pill { font-family: var(--f-mono); font-weight: 500; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
 .lp-solo .kpi-val { font-family: var(--f-display); font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.lp-solo .lp-diam td:first-child, .lp-solo .lp-foot, .lp-solo .card small { font-family: var(--f-mono); }
+.lp-solo .lp-diam td:first-child, .lp-solo .lp-foot, .lp-angka small { font-family: var(--f-mono); }
+.lp-angka small { font-size: .82rem; }
+
+/* dua tombol di bawah teks bagian (bagian[].tombol) */
+.lp-aksi-sec { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.lp-aksi-sec .lp-btn { min-height: 48px; padding: .7rem 1.25rem; border-radius: 12px; border: 2px solid var(--pColor); font-weight: 700; font-size: 1rem; cursor: pointer; }
+.lp-aksi-sec .lp-btn-garis { background: transparent; color: var(--pColor); }
+
+/* simulasi "coba": ukuran dan warna bisa diubah lewat variabel ini (nilai awal mengikuti index.html DonatJS) */
+.lp-solo {
+  --simNoUkuran: 3.4rem;      /* nomor yang sedang dipanggil */
+  --simNoWarna: var(--pColor);
+  --simLabelUkuran: .72rem;   /* SEDANG DIPANGGIL */
+  --simLabelWarna: var(--pMuted);
+  --simCatatanUkuran: .8rem;  /* catatan di bawah tombol */
+  --simCatatanWarna: var(--pMuted);
+}
+#lp-sim-isi > small:first-child { display: block; margin-bottom: 8px; font: 500 var(--simLabelUkuran)/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--simLabelWarna); }
+#lp-sim-isi .kpi-val { font-size: var(--simNoUkuran); line-height: 1; color: var(--simNoWarna); }
+#lp-sim-isi .kpi-val small { margin-left: 10px; font: 600 1rem/1 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--pMuted); }
+#lp-sim-isi td:first-child { font-family: var(--f-mono); font-size: .88rem; }
+#lp-sim-isi > small:last-child { display: block; margin-top: 12px; font: 400 var(--simCatatanUkuran)/1.6 var(--f-body); color: var(--simCatatanWarna); }
+#lp-sim-isi > small:last-child a { color: var(--pColor); font-weight: 700; }
 .lp-solo .lp-btn { font-weight: 700; }
 .lp-solo .lp-kode { font-family: var(--f-mono); }
 
