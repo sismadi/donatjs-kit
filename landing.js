@@ -34,7 +34,7 @@ if (window.appLanding) {
         TEMA: { palet: ['laut', 'hutan', 'senja', 'anggur', 'batu', 'mawar', 'emas'], font: ['sans', 'serif', 'mono'], sudut: ['tajam', 'bulat'], kartu: ['datar', 'garis', 'bayangan'] },
         tema: function(k) { var v = (A.tema || {})[k]; return M.model.TEMA[k].indexOf(v) >= 0 ? v : ''; },
         // gerak (appLanding.gerak = {hero, latar, kartu}): efek parallax dan interaktif, opt-in; nilai di luar daftar diabaikan
-        GERAK: { hero: ['geser'], latar: ['geser'], kartu: ['angkat'] },
+        GERAK: { hero: ['geser'], latar: ['geser'], kartu: ['angkat'], teks: ['geser'] },
         gerak: function(k) { var v = (A.gerak || {})[k]; return M.model.GERAK[k].indexOf(v) >= 0 ? v : ''; },
         // layout hero: per slide (x.layout), lalu appLanding.hero.layout; selain tengah | polos | foto = split (bawaan)
         layout: function(x) { var l = x.layout || (A.hero || {}).layout; return ['tengah', 'polos', 'foto'].indexOf(l) >= 0 ? l : 'split'; },
@@ -266,12 +266,13 @@ if (window.appLanding) {
         // parallax dan interaksi (appLanding.gerak); mati bila tidak diisi atau pengguna memilih prefers-reduced-motion. Pendengar lama dilepas tiap render.
         //   hero:  geser  = foto dan ikon latar hero bergeser lebih lambat dari gulir
         //   latar: geser  = ikon latar bagian bergeser berbeda dari isinya
+        //   teks:  geser  = teks hero dan judul bagian bergerak lebih cepat dari gulir (teks hero juga memudar)
         //   kartu: angkat = kartu miring dan terangkat sedikit mengikuti kursor (mouse saja; kartu simulasi dikecualikan)
         gerak: function() {
             var s = M.st, root = d.gebi('content').querySelector('.lp-solo');
             if (s.gOff) { s.gOff(); s.gOff = null; }
-            var h = M.model.gerak('hero'), l = M.model.gerak('latar'), k = M.model.gerak('kartu');
-            if (!root || !(h || l || k) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { return; }
+            var h = M.model.gerak('hero'), l = M.model.gerak('latar'), k = M.model.gerak('kartu'), t = M.model.gerak('teks');
+            if (!root || !(h || l || k || t) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { return; }
             var off = [], tunggu = false, kelas = [];
             var jepit = function(v, m) { return Math.max(-m, Math.min(m, v)); };
             var semua = function(sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); };
@@ -279,15 +280,28 @@ if (window.appLanding) {
             var hitung = function() {
                 tunggu = false; var vh = window.innerHeight || 800;
                 if (h) {
-                    semua('.lp-foto', function(x) { var r = x.parentNode.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; } geser(x, jepit(-r.top * .2, r.height * .14)); });
-                    semua('.lp-hero-bg', function(x) { var r = (x.closest('.lp-slider') || x.parentNode).getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; } geser(x, jepit(-r.top * .15, 60)); });
+                    semua('.lp-foto', function(x) { var r = x.parentNode.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; } geser(x, jepit(-r.top * .3, r.height * .19)); });
+                    semua('.lp-hero-bg', function(x) { var r = (x.closest('.lp-slider') || x.parentNode).getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; } geser(x, jepit(-r.top * .3, 110)); });
                 }
-                if (l) { semua('.lp-latar', function(x) { var r = x.parentNode.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; } geser(x, jepit((vh / 2 - r.top - r.height / 2) * .12, 90)); }); }
+                if (l) { semua('.lp-latar', function(x) { var r = x.parentNode.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; } geser(x, jepit((vh / 2 - r.top - r.height / 2) * .2, 140)); }); }
+                if (t) {
+                    // teks hero naik lebih cepat dari gulir dan memudar saat slide meninggalkan layar
+                    semua('.lp-slide-text', function(x) {
+                        var r = (x.closest('.lp-slider') || x.parentNode).getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; }
+                        geser(x, jepit(r.top * .25, 90)); x.style.setProperty('--go', Math.max(0, Math.min(1, 1 + r.top / (r.height * .8))).toFixed(2));
+                    });
+                    // judul bagian (label, h2, subteks) bergerak sedikit lebih cepat dari gulir; posisi dihitung dari bagian induk agar tidak ikut tergeser oleh transform sendiri
+                    semua('.lp-section .lp-pill, .lp-section h2, .lp-section .lp-sub', function(x) {
+                        var r = x.closest('.lp-section').getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) { return; }
+                        geser(x, jepit((r.top + 80 - vh * .6) * .1, 45));
+                    });
+                }
             };
             var jadwal = function() { if (!tunggu) { tunggu = true; window.requestAnimationFrame(hitung); } };
             if (h) { kelas.push('lp-g-hero'); }
             if (l) { kelas.push('lp-g-latar'); }
-            if (h || l) {
+            if (t) { kelas.push('lp-g-teks'); }
+            if (h || l || t) {
                 // capture: event scroll tidak menggelembung, jadi tanpa capture gulir di dalam wadah (.main, .content) tidak terdeteksi; load = hitung ulang setelah gambar dan font selesai
                 window.addEventListener('scroll', jadwal, { passive: true, capture: true }); window.addEventListener('resize', jadwal); window.addEventListener('load', jadwal);
                 off.push(function() { window.removeEventListener('scroll', jadwal, true); window.removeEventListener('resize', jadwal); window.removeEventListener('load', jadwal); });
