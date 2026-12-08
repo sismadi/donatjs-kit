@@ -38,7 +38,7 @@ return items.map(item => {
 const nm = String(item.icon || '').replace('?', '').split('/')[0];
 return `
 <div class="col-1-4">
-<div class="card shadow">
+<div class="card shadow${item.ikonPos && item.ikonPos !== 'kb' ? ' ik-' + item.ikonPos : ''}">
 <img data-src="?${nm}/150x150" alt="">
 <strong>${item.nama || item.title}</strong>
 <div class="artikel"><span class="kpi-val">${item.isi}</span>${item.info ? `<small class="kpi-trend">${item.info}</small>` : ''}</div>
