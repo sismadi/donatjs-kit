@@ -137,7 +137,7 @@ if (window.appLanding) {
                 var btn = function(t, pick) { return ui.btn(t[0], 'cart', "landing.controller.buka('" + e(t[1]) + "')", true, pick ? 'Edit' : 'Info'); };
                 var paket = b.paket.map(function(p) {
                     return M.view.kartu(p.ikon, e(p.nama), (p.tag ? '<span class="badge">' + e(p.tag) + '</span>' : '') + '<div class="kpi-val">' + ui.uang(p.harga) + '</div><small>' + e(p.ket) + '</small>' +
-                        M.view.ul(p.isi, 'check') + btn(p.tombol, p.pick), { kelas: p.pick ? 'lp-pick' : '' });
+                   M.view.ul(p.isi, 'check') + btn(p.tombol, p.pick), { kelas: 'ik-' + (b.ikonPos || 'ka') + (p.pick ? ' lp-pick' : '') });
                 }).join('');
                 var s = b.khusus, khusus = s ? M.view.kartu(s.ikon, e(s.nama), '<p>' + e(M.model.teks(s.teks)) + '</p><div class="kpi-val">' + ui.uang(s.harga) + '</div>' + btn(s.tombol), { kol: 'col-1-1' }) : '';
                 return M.view.sec(b, '<div class="row card-container">' + paket + '</div>' + (khusus ? '<div class="row card-container">' + khusus + '</div>' : '') + (b.catatan ? '<p class="lp-sub">' + e(b.catatan) + '</p>' : ''));
