@@ -82,7 +82,8 @@ if (window.appLanding) {
         },
         kepala: function(b) {
             // b.tombol = [[label, tujuan], [label, tujuan]]: dua tombol di bawah teks (pertama terisi, kedua bergaris)
-            var aksi = b.tombol ? '<div class="lp-aksi-sec">' + b.tombol.map(function(t, i) {
+            // hanya array: pada tipe katalog, tombol = teks tombol kartu aplikasi (string), bukan tombol bagian
+            var aksi = Array.isArray(b.tombol) ? '<div class="lp-aksi-sec">' + b.tombol.map(function(t, i) {
                 return '<button type="button" class="lp-btn ' + (i ? 'lp-btn-garis' : 'lp-btn-solid') + '" onclick="landing.controller.buka(\'' + e(t[1]) + '\')">' + e(M.model.teks(t[0])) + '</button>';
             }).join('') + '</div>' : '';
             return '<span class="lp-pill">' + e(b.eyebrow) + '</span><h2>' + M.model.sorot(b.judul) + '</h2>' + (b.teks ? '<p class="lp-sub">' + e(M.model.teks(b.teks)) + '</p>' : '') + aksi;
