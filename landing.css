@@ -27,6 +27,24 @@
 /* kartu berisi kontrol (simulasi): tanpa efek denyut saat kursor di atasnya, supaya tombol tidak bergerak */
 .card.lp-diam:hover { animation: none; }
 
+/* posisi ikon latar kartu (appLanding.ikonPos / ikonPos per bagian atau item): kb = kanan bawah (bawaan donat.css), ka = kanan atas, ki = kiri atas.
+   Selektor .card.ik-* lebih spesifik dari .card > svg, jadi menang atas bottom/right/transform !important bawaan. Posisi baru = satu aturan di sini. */
+.card.ik-ka > svg { top: -30px; bottom: auto; right: -30px; left: auto; transform: rotate(15deg) !important; }
+.card.ik-ki > svg { top: -30px; bottom: auto; left: -30px; right: auto; transform: rotate(-15deg) !important; }
+
+/* kartu ajakan (.lp-cta): ikon latar besar, tanpa rotasi, terpotong tepi kartu; teks tetap di atas ikon */
+.lp-cta { position: relative; overflow: hidden; }
+.lp-cta > * { position: relative; z-index: 1; }
+.lp-cta > svg { position: absolute; z-index: 0; width: 460px; height: 460px; right: -60px; bottom: -150px; top: auto; left: auto; transform: none; filter: none; pointer-events: none; }
+.lp-cta > svg .svg-p { fill: var(--pButtonColor); fill-opacity: .18; stroke: none; animation: none !important; }
+.lp-cta.ik-ka > svg { top: -150px; bottom: auto; }
+.lp-cta.ik-ki > svg { top: -150px; bottom: auto; left: -60px; right: auto; }
+@media screen and (max-width: 450px) {
+  .lp-cta > svg { width: 280px; height: 280px; right: -70px; bottom: -90px; }
+  .lp-cta.ik-ka > svg { top: -90px; bottom: auto; }
+  .lp-cta.ik-ki > svg { top: -90px; bottom: auto; left: -70px; right: auto; }
+}
+
 /* katalog: baris filter, tag di luar jangkauan, kaki halaman */
 .lp-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
 .lp-filter select.input, .lp-filter input.input { width: auto; }
