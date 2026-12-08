@@ -651,3 +651,11 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 @media screen and (max-width: 450px) { .lp-cta.ik-ka > svg, .lp-cta.ik-ki > svg { top: -90px; bottom: auto; } }
 
 
+/* ---- tema landing (appLanding.tema.palet): dipasang di body agar ikon svg ikut berwarna; "laut" = bawaan :root ---- */
+body[data-palet] { --pBorder: color-mix(in srgb, var(--pColor) 18%, #fff); --pShadow: color-mix(in srgb, var(--pDarkColor) 25%, transparent); }
+body[data-palet="hutan"]  { --pColor: #2e7d5b; --pDarkColor: #14532d; --pLightColor: #e8f5ee; }
+body[data-palet="senja"]  { --pColor: #c2410c; --pDarkColor: #7c2d12; --pLightColor: #fdf0e6; }
+body[data-palet="anggur"] { --pColor: #8e4a9e; --pDarkColor: #4a1d5c; --pLightColor: #f4eaf7; }
+body[data-palet="batu"]   { --pColor: #5b6770; --pDarkColor: #1f2933; --pLightColor: #eef1f3; }
+body[data-palet="mawar"]  { --pColor: #be185d; --pDarkColor: #831843; --pLightColor: #fdecf1; }
+body[data-palet="emas"]   { --pColor: #a16207; --pDarkColor: #5c3a05; --pLightColor: #faf3dc; }
