@@ -6,6 +6,7 @@
    Opsi ikon latar kartu bertingkat: item > bagian > appLanding > bawaan. Kunci: ikonPos (kb | ka | ki), ikonUkuran (px), ikonWarna, ikonOpasitas (0-1),
    ikonAnimasi (spin | float | pulse), ikonPutar (derajat), ikonTampil (false = sembunyikan). Kelas posisi dan variabel CSS ada di landing.css.
    Tema (appLanding.tema = {palet, font, sudut, kartu}): palet dipasang di body (data-palet; definisi warna di style.css), font/sudut/kartu di pembungkus .lp-solo (aturan di landing.css).
+   Gerak (appLanding.gerak = {hero, latar, kartu}): parallax dan interaksi kartu, opt-in; lihat controller.gerak.
    Hero (appLanding.hero = {layout, foto}; slides[] boleh menimpa layout, foto, fotoAlt): layout split (bawaan) | tengah | polos | foto. Foto hanya URL https, data:image, atau jalur dari akar situs.
    Menambah bagian = menambah entri data. Tipe bagian baru = satu fungsi di M.view.bagian. Komponen bersama: lihat ui di app.js. */
 if (window.appLanding) {
@@ -32,6 +33,9 @@ if (window.appLanding) {
         // tema: daftar nilai sah; di luar daftar = bawaan (tanpa atribut). laut, sans, bayangan = bawaan, tanpa aturan CSS
         TEMA: { palet: ['laut', 'hutan', 'senja', 'anggur', 'batu', 'mawar', 'emas'], font: ['sans', 'serif', 'mono'], sudut: ['tajam', 'bulat'], kartu: ['datar', 'garis', 'bayangan'] },
         tema: function(k) { var v = (A.tema || {})[k]; return M.model.TEMA[k].indexOf(v) >= 0 ? v : ''; },
+        // gerak (appLanding.gerak = {hero, latar, kartu}): efek parallax dan interaktif, opt-in; nilai di luar daftar diabaikan
+        GERAK: { hero: ['geser'], latar: ['geser'], kartu: ['angkat'] },
+        gerak: function(k) { var v = (A.gerak || {})[k]; return M.model.GERAK[k].indexOf(v) >= 0 ? v : ''; },
         // layout hero: per slide (x.layout), lalu appLanding.hero.layout; selain tengah | polos | foto = split (bawaan)
         layout: function(x) { var l = x.layout || (A.hero || {}).layout; return ['tengah', 'polos', 'foto'].indexOf(l) >= 0 ? l : 'split'; },
         // URL foto: hanya https, data:image, atau jalur dari akar situs; selain itu kosong (mencegah javascript: dan skema lain)
@@ -256,9 +260,58 @@ if (window.appLanding) {
                 A.bagian.map(function(b) { return M.view.jarak(b, (M.view.bagian[b.tipe] || function() { return ''; })(b)); }).join('') + M.view.footer() + '</div>';
             M.controller.logo();
             if (d.gebi('lp-apps')) { M.controller.draw(); }
-            ui.gambar(); ui.sliderMulai(); M.controller.seo();
+            ui.gambar(); ui.sliderMulai(); M.controller.seo(); M.controller.gerak();
         },
         view: function() { M.controller.landing(); },
+        // parallax dan interaksi (appLanding.gerak); mati bila tidak diisi atau pengguna memilih prefers-reduced-motion. Pendengar lama dilepas tiap render.
+        //   hero:  geser  = foto dan ikon latar hero bergeser lebih lambat dari gulir
+        //   latar: geser  = ikon latar bagian bergeser berbeda dari isinya
+        //   kartu: angkat = kartu miring dan terangkat sedikit mengikuti kursor (mouse saja; kartu simulasi dikecualikan)
+        gerak: function() {
+            var s = M.st, root = d.gebi('content').querySelector('.lp-solo');
+            if (s.gOff) { s.gOff(); s.gOff = null; }
+            var h = M.model.gerak('hero'), l = M.model.gerak('latar'), k = M.model.gerak('kartu');
+            if (!root || !(h || l || k) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { return; }
+            var off = [], tunggu = false, kelas = [];
+            var jepit = function(v, m) { return Math.max(-m, Math.min(m, v)); };
+            var semua = function(sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); };
+            var geser = function(x, y) { x.style.setProperty('--gy', y.toFixed(1) + 'px'); };
+            var hitung = function() {
+                tunggu = false; var vh = window.innerHeight || 800;
+                if (h) {
+                    semua('.lp-foto', function(x) { var r = x.parentNode.getBoundingClientRect(); geser(x, jepit(-r.top * .2, r.height * .14)); });
+                    semua('.lp-hero-bg', function(x) { var r = (x.closest('.lp-slider') || x.parentNode).getBoundingClientRect(); geser(x, jepit(-r.top * .15, 60)); });
+                }
+                if (l) { semua('.lp-latar', function(x) { var r = x.parentNode.getBoundingClientRect(); geser(x, jepit((vh / 2 - r.top - r.height / 2) * .12, 90)); }); }
+            };
+            var jadwal = function() { if (!tunggu) { tunggu = true; window.requestAnimationFrame(hitung); } };
+            if (h) { kelas.push('lp-g-hero'); }
+            if (l) { kelas.push('lp-g-latar'); }
+            if (h || l) {
+                window.addEventListener('scroll', jadwal, { passive: true }); window.addEventListener('resize', jadwal);
+                off.push(function() { window.removeEventListener('scroll', jadwal); window.removeEventListener('resize', jadwal); });
+                hitung();
+            }
+            if (k) {
+                kelas.push('lp-g-kartu');
+                var kar = function(ev) {
+                    if (ev.pointerType && ev.pointerType !== 'mouse') { return; }
+                    var c = ev.target.closest && ev.target.closest('.card.shadow:not(.lp-diam)'); if (!c) { return; }
+                    var r = c.getBoundingClientRect();
+                    c.style.setProperty('--ry', (((ev.clientX - r.left) / r.width - .5) * 8).toFixed(2) + 'deg');
+                    c.style.setProperty('--rx', ((.5 - (ev.clientY - r.top) / r.height) * 8).toFixed(2) + 'deg');
+                    c.style.setProperty('--ty', '-4px');
+                };
+                var lepas = function(ev) {
+                    var c = ev.target.closest && ev.target.closest('.card.shadow');
+                    if (c && !c.contains(ev.relatedTarget)) { ['--rx', '--ry', '--ty'].forEach(function(p) { c.style.removeProperty(p); }); }
+                };
+                root.addEventListener('pointermove', kar); root.addEventListener('pointerout', lepas);
+                off.push(function() { root.removeEventListener('pointermove', kar); root.removeEventListener('pointerout', lepas); });
+            }
+            kelas.forEach(function(c) { root.classList.add(c); });
+            s.gOff = function() { off.forEach(function(f) { f(); }); kelas.forEach(function(c) { root.classList.remove(c); }); };
+        },
         // ikon logo di depan nama merek pada navbar (appLanding.logo = nama ikon); mencari elemen daun yang teksnya = merek, tanpa bergantung pada kelas ui.navbar
         logo: function() {
             var nb = d.gebi('lpnav'); if (!A.logo || !nb) { return; }
