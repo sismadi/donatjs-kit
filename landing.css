@@ -32,6 +32,21 @@
 .lp-slide-art > .lp-ikon { position: relative; z-index: 1; }
 @media screen and (max-width: 900px) { .lp-hero-bg { width: 360px; height: 360px; top: -100px; right: -140px; } }
 
+/* logo navbar (appLanding.logo) */
+.lp-logo { display: inline-block; vertical-align: middle; margin-right: 10px; line-height: 0; }
+.lp-logo svg { width: 28px; height: 28px; }
+.lp-logo .svg-p { fill: var(--pColor); stroke: none; }
+
+/* latar ikon besar per bagian (bagian[].latar + latarPos): samar, terpotong tepi; isi bagian tetap di atasnya */
+.lp-section:has(> .lp-latar) { position: relative; overflow: hidden; }
+.lp-section > .lp-latar { position: absolute; z-index: 0; width: 520px; height: 520px; top: -160px; right: -200px; pointer-events: none; }
+.lp-section > .lp-latar.ik-kb { top: auto; bottom: -200px; }
+.lp-section > .lp-latar.ik-ki { right: auto; left: -200px; }
+.lp-latar svg { width: 100%; height: 100%; }
+.lp-latar .svg-p { fill: var(--pColor); fill-opacity: .1; stroke: none; animation: none !important; }
+.lp-section:has(> .lp-latar) > :not(.lp-latar) { position: relative; z-index: 1; }
+@media screen and (max-width: 900px) { .lp-section > .lp-latar { width: 360px; height: 360px; top: -100px; right: -140px; } }
+
 /* tanpa sidebar: halaman penuh, menu atas menempel di puncak (style.css menyisakan ruang untuk bar menu ponsel) */
 .main:has(.lp-solo) { padding-top: 0; padding-bottom: 0; }
 @media screen and (max-width: 700px) and (min-width: 451px) {

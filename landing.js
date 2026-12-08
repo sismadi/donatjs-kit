@@ -83,7 +83,19 @@ if (window.appLanding) {
         kepala: function(b) {
             return '<span class="lp-pill">' + e(b.eyebrow) + '</span><h2>' + M.model.sorot(b.judul) + '</h2>' + (b.teks ? '<p class="lp-sub">' + e(M.model.teks(b.teks)) + '</p>' : '');
         },
-        sec: function(b, isi) { return '<section class="lp-section"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '>' + M.view.kepala(b) + isi + '</section>'; },
+        // latar ikon besar samar di belakang satu bagian: b.latar = nama ikon, b.latarPos = ka (bawaan) | kb | ki
+        latar: function(b) {
+            return b.latar ? '<span class="lp-latar ik-' + e(b.latarPos || 'ka') + '"><img data-src="?' + e(b.latar) + '/520x520" alt=""></span>' : '';
+        },
+        // jarak bagian: b.jarak = "atas" atau ["atas","bawah"] (satuan CSS, boleh negatif untuk merapatkan, mis. "-24px"); tanpa jarak = tidak ada pembungkus
+        jarak: function(b, h) {
+            if (b.jarak == null) { return h; }
+            var j = [].concat(b.jarak).map(function(v) { return String(v).replace(/[^-\w.%() ]/g, ''); }), s = '';
+            if (j[0]) { s += 'margin-top:' + j[0] + ';'; }
+            if (j[1]) { s += 'margin-bottom:' + j[1] + ';'; }
+            return '<div class="lp-jarak" style="' + s + '">' + h + '</div>';
+        },
+        sec: function(b, isi) { return '<section class="lp-section"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '>' + M.view.latar(b) + M.view.kepala(b) + isi + '</section>'; },
 
         navbar: function() {
             var t = A.nav.tombol;
@@ -124,7 +136,7 @@ if (window.appLanding) {
             },
             sim: function(b) {
                 var s = b.sim;
-                return '<section class="lp-section"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '><div class="lp-about"><div>' + M.view.kepala(b) + '</div>' +
+                return '<section class="lp-section"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '>' + M.view.latar(b) + '<div class="lp-about"><div>' + M.view.kepala(b) + '</div>' +
                     '<div class="row card-container">' + M.view.kartu('donat', e(s.judul) + ' <span class="badge">' + e(s.label) + '</span>', '<div id="lp-sim-isi">' + M.view.simIsi() + '</div>', { kol: 'col-1-1', kelas: 'lp-diam', pos: M.model.pos(s.ikonPos, b.ikonPos) }) + '</div></div></section>';
             },
             // dua kartu berdampingan: kiri (coret = teks dicoret) dan kanan
@@ -136,7 +148,7 @@ if (window.appLanding) {
             },
             // cara kerja: pohon berkas + cuplikan config di kiri, langkah bernomor di kanan (pola alur landing kit)
             langkah: function(b) {
-                return '<section class="lp-section" id="' + e(b.id) + '"><div class="lp-about"><div>' + M.view.kepala(b) +
+                return '<section class="lp-section" id="' + e(b.id) + '">' + M.view.latar(b) + '<div class="lp-about"><div>' + M.view.kepala(b) +
                     '<pre class="lp-kode">' + e(b.tree.join('\n')) + '</pre><pre class="lp-kode">' + e(b.kode.join('\n')) + '</pre></div>' +
                     '<ul>' + b.langkah.map(function(x, i) { return '<li><b>' + (i + 1) + '. ' + e(x[0]) + '</b><br><small>' + e(x[1]) + '</small></li>'; }).join('') + '</ul></div></section>';
             },
@@ -184,11 +196,18 @@ if (window.appLanding) {
             // slider di atas (bawaan) kecuali ada bagian {"tipe":"slide"}: slider dirender di urutan itu
             var slideDiBagian = A.bagian.some(function(b) { return b.tipe === 'slide'; });
             d.gebi('content').innerHTML = '<div class="lp lp-solo">' + M.view.navbar() + (slideDiBagian ? '' : M.view.slider()) +
-                A.bagian.map(function(b) { return (M.view.bagian[b.tipe] || function() { return ''; })(b); }).join('') + M.view.footer() + '</div>';
+                A.bagian.map(function(b) { return M.view.jarak(b, (M.view.bagian[b.tipe] || function() { return ''; })(b)); }).join('') + M.view.footer() + '</div>';
+            M.controller.logo();
             if (d.gebi('lp-apps')) { M.controller.draw(); }
             ui.gambar(); ui.sliderMulai(); M.controller.seo();
         },
         view: function() { M.controller.landing(); },
+        // ikon logo di depan nama merek pada navbar (appLanding.logo = nama ikon); mencari elemen daun yang teksnya = merek, tanpa bergantung pada kelas ui.navbar
+        logo: function() {
+            var nb = d.gebi('lpnav'); if (!A.logo || !nb) { return; }
+            var el = Array.prototype.slice.call(nb.querySelectorAll('*')).filter(function(x) { return !x.children.length && x.textContent.trim() === A.merek; })[0];
+            if (el) { el.insertAdjacentHTML('afterbegin', '<span class="lp-logo"><img data-src="?' + e(A.logo) + '/28x28" alt=""></span>'); }
+        },
 
         // tujuan tombol: #id = gulir, http(s) = tab baru, selain itu pindah halaman
         buka: function(u) {
