@@ -1,6 +1,6 @@
 # DonatJS Kit (template)
 
-Template untuk membuat banyak aplikasi web serupa (kasir, perpustakaan, LMS, keuangan, gudang, antrian, parkir, rekam medis, dan lainnya) tanpa backend dan tanpa dependensi: JS dan CSS murni, data di `dataset` + `localStorage`.
+Template untuk membuat banyak aplikasi web serupa (kasir, perpustakaan, LMS, keuangan, gudang, antrian, parkir, rekam medis, halaman landing, dan lainnya) tanpa backend dan tanpa dependensi: JS dan CSS murni, data di `dataset` + `localStorage`.
 
 **Pengembang aplikasi hanya membuat tiga berkas:** `index.html`, `config.js`, dan `<aplikasi>.data.js`. Semua CSS dan JS dimuat dari kit yang di-host di **https://kit.donat.id/**. Aplikasi berdiri sendiri: tiga berkas itu cukup di hosting statis mana pun, tanpa menyalin kit.
 
@@ -8,6 +8,7 @@ Template untuk membuat banyak aplikasi web serupa (kasir, perpustakaan, LMS, keu
 https://kit.donat.id/    kit bersama (folder kit/ ini di-host apa adanya di akar domain)
 kasir/                   index.html + config.js + kasir.data.js          (contoh)
 perpustakaan/            index.html + config.js + perpustakaan.data.js   (contoh)
+landing/                 index.html + config.js + landing.data.js        (contoh landing, appLanding)
 ```
 
 ```
@@ -24,6 +25,7 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md).
 - Menu tabel seragam di setiap tabel: **Ekspor CSV**, **Impor CSV** (kecuali laporan), **Cetak** (`ui.aksiTabel`).
 - Detail bertab untuk tabel anak, bersarang tanpa batas; alamat bisa di-bookmark.
 - Beranda (landing dengan slider), Dashboard (KPI, bar, pie), Profil (ubah profil dan foto), Notifikasi.
+- **Landing generik** (`landing.js` + `landing.css`, dibaca dari `appLanding`): slider, angka, simulasi alur, perbandingan, kartu fitur, katalog berfilter, harga, FAQ, ajakan. Ikon latar kartu bisa diatur dari data (posisi, ukuran, warna, opasitas, animasi, rotasi, tampil).
 - Laporan baca-saja dengan Cetak dan chip variasi.
 - Dokumen cetak (nota, struk, kwitansi, surat, bukti) dari satu definisi data, A4 tegak, lewat `cetak/`.
 - Menu: sidebar, bar bawah ponsel (maks 5 slot), menu kiri halaman yang menjadi tabs di layar kecil.
@@ -31,10 +33,10 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md).
 
 ## Membuat aplikasi baru
 
-1. Salin folder `kasir/` (atau `perpustakaan/`), ganti namanya, dan ganti nama berkas data (`<aplikasi>.data.js`).
+1. Salin folder `kasir/` (atau `perpustakaan/`; untuk halaman landing, `landing/`), ganti namanya, dan ganti nama berkas data (`<aplikasi>.data.js`).
 2. `index.html`: ganti `<title>`, meta description, `apple-mobile-web-app-title`, teks sidebar awal, dan nama berkas data di `<script>`. URL `https://kit.donat.id/...` dan urutan `<script>` tidak diubah.
 3. `<aplikasi>.data.js`: ganti `dataset` dengan tabel aplikasi dan naikkan `datasetVersi` setiap skema berubah.
-4. `config.js`: isi `appInfo` (`prefix` wajib unik per aplikasi), lalu `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData` sesuai tabel.
+4. `config.js`: isi `appInfo` (`prefix` wajib unik per aplikasi), lalu `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData` sesuai tabel. Aplikasi landing mengisi `appInfo` dan `appLanding`.
 5. Uji di 390 px dan desktop, tanpa error konsol.
 
 Kebutuhan yang tidak bisa dinyatakan lewat konfigurasi diselesaikan dengan memperluas kit (satu tempat, berlaku untuk semua aplikasi), bukan dengan berkas tambahan di folder aplikasi. Lihat INSTRUKSI.md bagian 8.
@@ -54,11 +56,12 @@ Tanpa berkas contoh sama sekali, AI tidak akan tahu format `config.js`; tanpa `I
 
 ## Menghosting kit (kit.donat.id)
 
-- Unggah isi folder `kit/` apa adanya ke akar kit.donat.id (`/donat/`, `/svg/`, `/cetak/`, `app.js`, `style.css`, dan seterusnya). `INSTRUKSI.md` dan `README.md` boleh ikut dipublikasikan.
+- Unggah isi folder `kit/` apa adanya ke akar kit.donat.id (`/donat/`, `/svg/`, `/cetak/`, `app.js`, `style.css`, `landing.js`, `landing.css`, dan seterusnya). `INSTRUKSI.md` dan `README.md` boleh ikut dipublikasikan.
 - Hosting statis biasa cukup. Aplikasi memuat kit lewat `<script>` dan `<link>`, jadi header CORS tidak diperlukan. `localStorage` tetap milik origin aplikasi, bukan kit.donat.id.
 - Semua aplikasi memakai kit yang sama dan langsung terdampak setiap perubahan di sana. Perubahan harus kompatibel mundur (opsi baru, bukan perilaku baru untuk konfigurasi lama); perubahan yang merusak diterbitkan di jalur berversi (mis. `/v2/`) dan aplikasi memilih jalurnya sendiri di `index.html`.
-- Cache: beri umur cache pendek atau pakai penanda versi pada jalur bila perubahan harus cepat sampai ke semua aplikasi.
-- Setelah mengubah kit, uji ulang `kasir/` dan `perpustakaan/` sebelum menerbitkan.
+- Cache: beri umur cache pendek atau pakai penanda versi pada jalur bila perubahan harus cepat sampai ke semua aplikasi. Naikkan `?v=` di `index.html` dan `kitVersi` di `script.js` setiap kit diunggah.
+- Urutan muat CSS: `landing.css` dimuat setelah `style.css`, dan `cetak/cetak.css` setelah `style.css`; jangan dipindahkan.
+- Setelah mengubah kit, uji ulang `kasir/`, `perpustakaan/`, dan `landing/` sebelum menerbitkan.
 
 ## Berkas data: `<aplikasi>.data.js`
 
@@ -74,7 +77,7 @@ var dataset = {
 
 ## Berkas konfigurasi: `config.js`
 
-Data saja. Tujuh objek global:
+Data saja. Tujuh objek global untuk aplikasi data, ditambah `appLanding` dan `appKatalog` (opsional) dan `appInfo.login` (opsional):
 
 ### `appInfo`
 
@@ -85,6 +88,8 @@ Data saja. Tujuh objek global:
 | `warna` | (opsional) peta status ke warna untuk status di luar bawaan (Draft, Diajukan, Selesai, Aktif, Nonaktif, Baik, Rusak) |
 | `kop` | `logo` (berkas gambar; kosong = logo pustaka), `kota`, `alamat` (baris di bawah nama organisasi) |
 | `profil` | bawaan profil: `nama`, `jabatan`, `peran`, `unit`, `email`, `telepon`, `bio` |
+| `login` | (opsional) `true` = semua halaman selain `auth` hanya terbuka setelah masuk (`auth.js`); lihat bagian `auth` di bawah |
+| `qris` | (opsional) berkas gambar QRIS statis toko untuk pembayaran QRIS di `appKatalog`; kosong = kotak penanda |
 
 ### `appModul` (halaman daftar)
 
@@ -157,6 +162,103 @@ Status alur (grafik status, kartu profil) diambil dari `alur` di `appModul`.
 
 `menuData = { rute, nav }`. `rute` memetakan kunci menu ke rute (`"m_produk-m_produk": "m_produk/m_produk/1"`, laporan `"lap-bulanan": "lap/bulanan/semua"`). `nav`: `parent_id` 0 = menu utama (sidebar), selain itu = menu kiri halaman dalam grup; `slot` = urutan di bar bawah ponsel (slot sama digabung jadi "Lainnya", maks 5 slot); `singkat` = label layar kecil; `url` = kunci di `rute`; `ikon` = nama ikon `svg/`. Menu `beranda`, `dashboard`, `profil` wajib ada di `rute`.
 
+### `appLanding` (halaman landing, opsional)
+
+Dibaca `landing.js` (aktif hanya bila `appLanding` ada). Aplikasi landing memuat `landing.css` setelah `style.css` dan `landing.js` setelah `app.js` (urutan `<script>` mengikuti `landing/index.html`). Rute: `landing/landing/1` (dipasang juga sebagai `beranda/beranda/1` bila modul `beranda` tidak dimuat). Tabel katalog ada di `<aplikasi>.data.js`.
+
+| Kunci | Arti | Bawaan |
+| --- | --- | --- |
+| `merek` | nama di menu atas dan JSON-LD | wajib |
+| `demo`, `kontak` | alamat dasar; `{demo}` dan `{kontak}` di tujuan tombol diganti nilainya | kosong |
+| `rpp` | kartu per halaman katalog | 10 |
+| `detik` | jeda slider otomatis (detik) | 6 |
+| `logo` | nama ikon `svg/` di depan merek pada menu atas | tanpa |
+| `nav` | `{tautan: [[teks, id bagian]], tombol: [teks, tujuan]}` | wajib |
+| `slides` | `[{kelas, art, pill, judul, teks, tombol, ikonPos?, latar?}]`; `ikonPos` (`ka`, `kb`, `ki`) memasang ikon latar besar di slide | wajib |
+| `bagian` | daftar blok berurutan (tipe di bawah) | wajib |
+| `footer` | `{tautan: [[teks, alamat]]}` | tanpa |
+| `ikonPos` dan opsi ikon lain | lihat tabel opsi ikon | lihat tabel |
+
+Tujuan tombol: `#id` = gulir ke bagian, `http...` = tab baru, selain itu pindah halaman. Teks boleh memuat `{aplikasi}` (jumlah baris katalog) dan `{harga}` (paket termurah); pada `judul` dan `slides[].judul`, `[[kata]]` diberi warna tema. JSON-LD (Product, FAQPage, ItemList) dibangun dari data yang sama.
+
+**Kunci umum tiap bagian:** `tipe`, `id` (sasaran gulir), `eyebrow`, `judul`, `teks`, `tombol` (`[[label, tujuan], [label, tujuan]]`, dua tombol di bawah teks; pada tipe `katalog` kunci ini berarti teks tombol kartu), `latar` + `latarPos` (ikon besar samar di belakang bagian; `ka` bawaan), `jarak` (`"atas"` atau `["atas","bawah"]`, angka polos = px, boleh negatif).
+
+| `tipe` | Kunci khusus |
+| --- | --- |
+| `slide` | tanpa kunci lain; menempatkan slider di urutan ini (tanpa entri ini slider tetap di atas) |
+| `angka` | `item: [{nama, icon, isi, info}]`; perhatikan kunci ikonnya `icon` |
+| `sim` | `sim: {judul, label, status: [awal, diproses, selesai], awalan, loket, maks, sedang, ke, tambah, lanjut, catatan, buka: [teks, tujuan], nama: [...], tiket: [[no, nama, status, loket?]]}` |
+| `banding` | `kiri` dan `kanan`: `{judul, ikon, item, coret?}`; item = teks atau `[teks, 1\|0]` (0 = tidak termasuk) |
+| `langkah` | `tree: [baris]`, `kode: [baris]`, `langkah: [[judul, teks]]` |
+| `kartu` | `kolom` (1-4, bawaan 3), `item: [{ikon, judul, teks}]` |
+| `katalog` | `tb`, `kunci` (kolom slug demo), `per` (kolom pengelompok, jadi chip), `desk`, `cari` (placeholder), `tombol`, `ikonBawaan`, `ikon: {kelompok: ikon}` |
+| `tag` | `item: [teks]` |
+| `harga` | `paket: [{nama, ikon, harga, ket, tag?, pick?, tombol: [teks, tujuan], isi: [[teks, 1\|0]]}]`, `khusus?: {nama, ikon, harga, teks, tombol}`, `catatan?` |
+| `faq` | `item: [[pertanyaan, jawaban]]` |
+| `cta` | `ikon` (ikon latar, bawaan `donat`), `ikonPos`, `judul`, `teks`, `tombol` |
+
+#### Opsi ikon latar kartu
+
+Berlaku bertingkat: **item > bagian > `appLanding` > bawaan** (yang pertama terisi dipakai). Tulis di item kartu/paket, di bagian, atau di `appLanding`.
+
+| Kunci | Arti | Bawaan |
+| --- | --- | --- |
+| `ikonPos` | `kb` kanan bawah, `ka` kanan atas, `ki` kiri atas | `kb` |
+| `ikonUkuran` | sisi ikon, px | 150 |
+| `ikonWarna` | nama warna, hex, atau `var(--pDarkColor)`; jangan memakai karakter `/` | warna tema |
+| `ikonOpasitas` | 0 sampai 1 | 0.2 |
+| `ikonAnimasi` | `spin`, `float`, atau `pulse` | tanpa |
+| `ikonPutar` | rotasi, derajat | -15 (`ka`: 15) |
+| `ikonTampil` | `false` = ikon disembunyikan (atau tulis `"ikon": ""`) | tampil |
+
+Contoh:
+
+```json
+{"tipe":"kartu","ikonOpasitas":0.3,"item":[
+  {"ikon":"cart","judul":"Kasir","teks":"...","ikonUkuran":200,"ikonWarna":"var(--pDarkColor)"},
+  {"ikon":"chart","judul":"Laporan","teks":"...","ikonPos":"ka","ikonPutar":10},
+  {"ikon":"check","judul":"Alur","teks":"...","ikonTampil":false}
+]}
+```
+
+Berlaku di bagian `angka`, `sim`, `banding`, `kartu`, `harga` (termasuk `khusus`), dan kartu aplikasi `katalog`. Ikon `cta`, hero (`slides`), dan `latar` memakai kunci sendiri dan tidak ikut. Tampilan bawaan tidak berubah bila tidak ada opsi yang ditulis.
+
+Batasan:
+
+- Posisi tetap `-30px` dari tepi kartu, jadi ikon besar lebih banyak terpotong. Offset bebas belum ada.
+- Gradasi dengan `var()` (mis. `var(--a)-var(--b)`) tidak jalan; gradasi nama warna (`gold-red`) jalan.
+- Warna `var(--...)` dibaca saat ikon dirender; ganti tema sesudahnya butuh render ulang (`landing.controller.landing()`).
+- Pakai `var(--...)` untuk `ikonWarna`; hex baru bertentangan dengan aturan tema (INSTRUKSI bagian 9).
+- Mengubah satu kartu saat berjalan tanpa render ulang: `kartu.style.setProperty('--ikonOpa', .5)`.
+
+### `appKatalog` (kasir katalog, opsional)
+
+Dibaca `katalog.js` (aktif hanya bila `appKatalog` ada): kartu produk, keranjang di drawer, pembayaran Tunai atau QRIS. Rute: `katalog/katalog/1`. Tanpa CSS baru (memakai `.card`, `ui.table`, `ui.detail`, `ui.chip`, `ui.btn`).
+
+| Kunci | Arti | Bawaan |
+| --- | --- | --- |
+| `judul`, `sub` | judul dan subjudul halaman | wajib / kosong |
+| `tb` | tabel produk | wajib |
+| `harga` | kolom harga di `tb` | wajib |
+| `stok` | kolom stok; kosong = stok tidak dibatasi | tanpa |
+| `chip` | kolom `ref` kategori untuk chip filter | tanpa |
+| `ikon` | ikon kartu: nama ikon, atau peta `{nama kategori: ikon, "*": ikon bawaan}` | `cart` |
+| `keranjang.induk` | tabel transaksi; wajib punya kolom `nomor`, `tgl`, `nama`, `metode`, `bayar`, `status` | wajib |
+| `keranjang.item` | tabel rincian; wajib punya kolom `ref` ke induk dan ke produk, serta `jumlah` dan `harga` | wajib |
+| `keranjang.metode` | pilihan metode (isi `option` metode); `Tunai` = input uang diterima, `QRIS` = layar QR | wajib |
+| `keranjang.status` | status awal transaksi tersimpan | wajib |
+| `keranjang.awalan` | awalan nomor (`"JL-"` menjadi `JL-001/2026`) | `JL-` |
+| `keranjang.nama` | isi kolom `nama` transaksi | kosong |
+| `keranjang.cetak` | kunci `appCetak` untuk tombol cetak setelah bayar | tanpa |
+
+Batasan: keranjang hanya di memori (hilang saat halaman dimuat ulang); pembayaran QRIS dikonfirmasi manual oleh kasir; stok tidak dikurangi otomatis (di luar lingkup kit). Menyimpan lewat `d.service.req`, jadi mengikuti mode offline atau API host.
+
+### `auth` (login demo, opsional)
+
+`auth.js` menyediakan rute `auth/login/1`, `auth/register/1`, dan `auth/forgot/1`, dengan captcha hitung sederhana. Aktif sebagai penjaga halaman bila `appInfo.login` bernilai `true`; elemen `#auth-box` di sidebar menampilkan tombol Masuk/Keluar bila ada.
+
+**Hanya untuk demo dan prototipe.** Akun, sesi, dan kode reset disimpan di `localStorage` peramban (kata sandi di-hash SHA-256 bergaram, kunci berawalan `appInfo.prefix`); kode reset ditampilkan di layar karena tidak ada email. Ini bukan kontrol akses yang aman: siapa pun yang bisa membuka konsol peramban bisa melewatinya, dan tiap perangkat punya akun sendiri. Login dan hak akses sungguhan memerlukan server dan ada di luar lingkup kit.
+
 ## Pola yang dicontohkan
 
 | Pola | `kasir/` | `perpustakaan/` |
@@ -167,9 +269,13 @@ Status alur (grafik status, kartu profil) diambil dari `alur` di `appModul`.
 | Laporan dengan chip | `bulanan` (chip metode), `rekap` | `bulanan` (chip status), `rekap` |
 | Dokumen cetak | `struk` (kop ringkas), `nota` (terbilang, tanda tangan) | `bukti` |
 
+Halaman landing dicontohkan di `landing/` (`appLanding`: slider, simulasi, kartu, katalog, harga, FAQ).
+
 ## Pengujian
 
 Uji lewat server statis dari folder induk di 390 px dan desktop, tanpa error konsol. Diuji di Chromium: landing, dashboard, profil, daftar, detail bertab, alur status, tambah item, laporan dan chip, dokumen cetak (tampilan layar). Belum diuji: layar 451-700 px, `localStorage` penuh, hasil cetak PDF dari template baru, dan cetak di Firefox/Safari (halaman bernama `@page dok` perlu dicek).
+
+Opsi ikon kartu landing (`ikonUkuran`, `ikonWarna`, `ikonOpasitas`, `ikonAnimasi`, `ikonPutar`, `ikonTampil`) baru lolos pemeriksaan sintaks dan belum diuji di peramban. Uji di 390 px dan desktop, dan pastikan `kasir/` dan `perpustakaan/` tidak berubah.
 
 ## Catatan
 

@@ -15,20 +15,20 @@ https://kit.donat.id/   kit bersama (satu salinan; sumbernya folder kit/ di repo
 
 Kit tidak boleh diubah dari sisi aplikasi: semua aplikasi memuat versi yang sama dari kit.donat.id. Perubahan kit (bagian 8) langsung berlaku di semua aplikasi, jadi harus kompatibel mundur. Bila perubahan tidak bisa kompatibel, terbitkan di jalur berversi (mis. `https://kit.donat.id/v2/`) dan biarkan aplikasi lama tetap di jalur lama.
 
-**Sumber pengetahuan.** Untuk membuat aplikasi baru, rujukan yang cukup adalah: berkas ini, `README.md` kit (referensi `config.js` dan `_T`), dan tiga berkas contoh (`kasir/` atau `perpustakaan/`). Bila hanya tiga berkas contoh yang tersedia, tiru polanya dan baca komentar di kepala `config.js`; jangan mengarang kunci konfigurasi yang tidak ada di contoh atau README. Bila ragu apakah suatu kunci ada, tanyakan atau pakai pola yang sudah dicontohkan. Tanpa akses ke kit, uji peramban tidak bisa dilakukan: sebutkan bahwa hasil belum diuji.
+**Sumber pengetahuan.** Untuk membuat aplikasi baru, rujukan yang cukup adalah: berkas ini, `README.md` kit (referensi `config.js` dan `_T`), dan tiga berkas contoh (`kasir/`, `perpustakaan/`, atau `landing/` untuk halaman landing). Bila hanya tiga berkas contoh yang tersedia, tiru polanya dan baca komentar di kepala `config.js`; jangan mengarang kunci konfigurasi yang tidak ada di contoh atau README. Bila ragu apakah suatu kunci ada, tanyakan atau pakai pola yang sudah dicontohkan. Tanpa akses ke kit, uji peramban tidak bisa dilakukan: sebutkan bahwa hasil belum diuji.
 
 | Lapisan | Berkas | Aturan |
 | --- | --- | --- |
-| Kit (bersama) | semua di `kit/`: `donat/`, `svg/`, `cetak/`, `app.js`, `crud.js`, `menu.js`, `script.js`, `style.css`, `dataset.js` (helper `_T`), `hitung.js`, `laporan.js`, `beranda.js`, `notif.js` | Diubah hanya untuk perbaikan atau kemampuan yang berlaku umum (bagian 8). Tidak pernah diubah demi satu aplikasi. |
+| Kit (bersama) | semua di `kit/`: `donat/`, `svg/`, `cetak/`, `app.js`, `crud.js`, `menu.js`, `script.js`, `style.css`, `dataset.js` (helper `_T`), `hitung.js`, `laporan.js`, `beranda.js`, `notif.js`, `landing.js`, `landing.css`, `katalog.js`, `auth.js` | Diubah hanya untuk perbaikan atau kemampuan yang berlaku umum (bagian 8). Tidak pernah diubah demi satu aplikasi. |
 | Aplikasi (3 berkas) | `index.html`, `config.js`, `<aplikasi>.data.js` | Semua kekhasan domain ada di sini sebagai data. |
 
-- `index.html`: hanya berbeda dari aplikasi lain pada `<title>`, meta, teks sidebar awal, dan nama berkas data. URL `https://kit.donat.id/...` dan urutan `<script>` dan `<link>` mengikuti contoh `kasir/index.html` dan jangan diubah.
+- `index.html`: hanya berbeda dari aplikasi lain pada `<title>`, meta, teks sidebar awal, dan nama berkas data. URL `https://kit.donat.id/...` dan urutan `<script>` dan `<link>` mengikuti contoh `kasir/index.html` (aplikasi landing: `landing/index.html`) dan jangan diubah.
 - `<aplikasi>.data.js`: `datasetVersi` dan `dataset` (tabel lewat `_T`). Naikkan `datasetVersi` setiap skema berubah.
-- `config.js`: `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData`. Data saja, tanpa fungsi. Format lengkap ada di `kit/README.md`.
+- `config.js`: `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData`; aplikasi landing memakai `appInfo` dan `appLanding`; kasir katalog menambah `appKatalog`. Data saja, tanpa fungsi. Format lengkap ada di `kit/README.md`.
 - Status: prototipe mode dataset, tanpa backend. Data di `dataset` dan `localStorage` dengan kunci berawalan `appInfo.prefix` (wajib unik per aplikasi).
 - Rute SPA berbentuk `?modul/fungsi/param`, dijalankan sebagai `window[modul].controller[fungsi](param)`. Slug diubah ke huruf kecil, jadi `param` ditulis huruf kecil tanpa spasi.
 
-Contoh acuan: `kasir/` dan `perpustakaan/`. Mulai aplikasi baru dengan menyalin salah satunya, bukan menulis dari nol. Ketiga berkas dibuat dan diserahkan sebagai satu paket; jangan menambah berkas lain.
+Contoh acuan: `kasir/`, `perpustakaan/`, dan `landing/`. Mulai aplikasi baru dengan menyalin salah satunya, bukan menulis dari nol. Ketiga berkas dibuat dan diserahkan sebagai satu paket; jangan menambah berkas lain.
 
 ## 2. Prinsip
 
@@ -43,13 +43,13 @@ Contoh acuan: `kasir/` dan `perpustakaan/`. Mulai aplikasi baru dengan menyalin 
 
 ## 3. Arsitektur kit
 
-**MVC.** Modul dipasang sebagai `window[kunci] = { st, model, view, controller }`: `model` mengolah data tanpa DOM, `view` mengembalikan HTML lewat `ui.*`, `controller` menangani event dan navigasi. `crud.js` membuat modul untuk tiap entri `appModul`; `laporan.js` untuk tiap `appLaporan`.
+**MVC.** Modul dipasang sebagai `window[kunci] = { st, model, view, controller }`: `model` mengolah data tanpa DOM, `view` mengembalikan HTML lewat `ui.*`, `controller` menangani event dan navigasi. `crud.js` membuat modul untuk tiap entri `appModul`; `laporan.js` untuk tiap `appLaporan`; `landing.js` satu modul `landing` dari `appLanding`.
 
 **Batas layanan.** Antar domain hanya lewat kontrak: relasi `ref` di dataset, `hitung.*`, dan `ui.*`. Seluruh akses data lewat `d.service`, `ui.data`, `ui.baris`, `ui.rec`; jangan menulis `fetch` atau `localStorage` di view atau controller. Saat backend tersedia, hanya lapisan data ini yang diganti.
 
 **Batasan teknis.**
 
-- Zero dependency: tanpa npm, CDN, framework, atau font eksternal. Ikon dari `svg/`.
+- Zero dependency: tanpa npm, CDN, framework, atau font eksternal. Ikon dari `svg/`. (Satu warisan: `landing.css` memuat font landing dari Google Fonts lewat `@import`; bila gagal dimuat, font cadangan sistem dipakai.)
 - Semua teks dinamis di HTML lewat `ui.esc`. Tanpa inline script.
 - SPA: navigasi lewat `navigate()` dan `url()`; setiap halaman bisa di-bookmark, tombol Back berfungsi.
 - Mobile first. Breakpoint yang ada: <= 450 px bar bawah, 451-700 px bar atas, <= 900 px menu kiri jadi tabs. Jangan menambah breakpoint tanpa alasan. Uji di 390 px dan desktop.
@@ -70,9 +70,12 @@ Semua resep hanya mengubah `config.js` dan `<aplikasi>.data.js`.
 | Laporan | Satu entri `appLaporan` + satu `rute` dan `nav`. Variasi = `chip`. |
 | Dokumen cetak | Satu entri `appCetak` (nota, struk, kwitansi, surat, bukti). |
 | Beranda, dashboard, notifikasi | `appBeranda` (slides, kpi, kpi2, bar, terbaru, alur, tunggu). |
+| Halaman landing (slider, angka, simulasi, kartu, katalog, harga, FAQ, ajakan) | `config.js`: `appLanding` (satu entri `bagian` per blok; tipe: `angka`, `sim`, `banding`, `langkah`, `kartu`, `katalog`, `tag`, `harga`, `faq`, `cta`, `slide`). Katalog: satu tabel `_T(...)` di `<aplikasi>.data.js`. |
+| Ikon latar kartu landing (posisi, ukuran, warna, opasitas, animasi, rotasi, tampil) | Kunci `ikonPos`, `ikonUkuran`, `ikonWarna`, `ikonOpasitas`, `ikonAnimasi`, `ikonPutar`, `ikonTampil` di item, bagian, atau `appLanding` (bertingkat: item > bagian > `appLanding` > bawaan). Jangan menulis `<img data-src>` atau gaya inline sendiri. |
+| Kasir katalog (kartu produk, keranjang, bayar Tunai/QRIS) | `config.js`: `appKatalog` + `appInfo.qris`; tabel produk, transaksi, dan rincian di data. Rute `katalog/katalog/1`. |
 | Identitas, kop cetak, profil | `appInfo`. |
 
-Sebelum menulis apa pun, cari dulu di `kasir/` dan `perpustakaan/` apakah polanya sudah dicontohkan, dan di `kit/` apakah kemampuannya sudah ada. Halaman baru yang terasa butuh berkas JS atau CSS baru berarti kemampuan itu belum ada di kit: lihat bagian 8, jangan membuat berkas di folder aplikasi.
+Sebelum menulis apa pun, cari dulu di `kasir/`, `perpustakaan/`, dan `landing/` apakah polanya sudah dicontohkan, dan di `kit/` apakah kemampuannya sudah ada. Halaman baru yang terasa butuh berkas JS atau CSS baru berarti kemampuan itu belum ada di kit: lihat bagian 8, jangan membuat berkas di folder aplikasi.
 
 ## 5. Konvensi
 
@@ -80,17 +83,18 @@ Sebelum menulis apa pun, cari dulu di `kasir/` dan `perpustakaan/` apakah polany
 - `config.js` dan `*.data.js` berisi data saja (objek literal, kutip ganda); satu-satunya panggilan fungsi yang diizinkan adalah `_T(...)` di berkas data.
 - Kolom `rp` selalu bilangan bulat; `date` berformat `YYYY-MM-DD`; `id` bilangan bulat unik per tabel (`_T` memberi id berurutan; bila id harus dipertahankan, tulis objek `{ tipe, data }`).
 - Kunci modul `appModul` berawalan `m_`; kunci `rute` berbentuk `m_xxx-m_xxx`, laporan `lap-xxx`. Nama hitungan dan laporan unik per aplikasi.
+- Kunci opsi ikon landing berawalan `ikon` dan berbentuk camelCase (`ikonUkuran`, `ikonOpasitas`); nilai angka ditulis sebagai angka, bukan teks. Kunci ikon pada bagian `angka` tetap `icon` (mengikuti `ui.renderKpi`), pada bagian lain `ikon`.
 - Mode develop: 2 record contoh per tabel. Lebih dari itu, termasuk data nyata, hanya dengan persetujuan; pindahkan data nyata lewat skrip sekali jalan di luar kit yang menghasilkan isi `dataset`. `localStorage` sekitar 5 MB per origin; data besar tanyakan dahulu.
-- Jangan menambah variabel global baru. Namespace yang ada: `ui`, `d`, `hitung`, `crud`, `lap`, `beranda`, `notif`, `menu`, `cetak`, `dataset`, `datasetVersi`, `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData`.
+- Jangan menambah variabel global baru. Namespace yang ada: `ui`, `d`, `hitung`, `crud`, `lap`, `beranda`, `notif`, `menu`, `cetak`, `landing`, `katalog`, `auth`, `dataset`, `datasetVersi`, `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `appLanding`, `appKatalog`, `menuData`.
 
 ## 6. Cara kerja dan format jawaban
 
 - Baca berkas terkait sebelum mengubah; jangan menebak nama fungsi atau kunci konfigurasi.
 - Tampilkan hanya berkas yang berubah, dengan ringkasan: apa yang diubah, mengapa, dan pola yang dipakai.
 - Tulis dahulu apakah perubahan menyentuh `kit/` atau hanya tiga berkas aplikasi. Menyentuh `kit/` = beri tahu eksplisit, karena berdampak ke semua aplikasi.
-- Uji lewat server statis (`python3 -m http.server 8000` di folder aplikasi), di 390 px dan desktop, tanpa error konsol: landing, dashboard, profil, setiap daftar, detail bertab, alur status, laporan dan chip, dokumen cetak. Sebutkan bagian yang belum diuji.
+- Uji lewat server statis (`python3 -m http.server 8000` di folder aplikasi), di 390 px dan desktop, tanpa error konsol: landing, dashboard, profil, setiap daftar, detail bertab, alur status, laporan dan chip, dokumen cetak. Untuk aplikasi landing: setiap tipe bagian, katalog (filter, pencarian, paging), simulasi, dan opsi ikon yang dipakai. Sebutkan bagian yang belum diuji; pemeriksaan sintaks saja tidak sama dengan uji peramban.
 - Bila permintaan bertentangan dengan prinsip di atas, sebutkan dan tawarkan alternatif. Bila ambigu, ajukan satu pertanyaan.
-- Di luar lingkup kit: backend, login dan hak akses, audit trail, upload berkas, ekspor PDF atau Excel (hanya CSV dan Cetak), integrasi API pihak lain, proses latar belakang, real-time, perhitungan antar tabel yang mengubah data (mis. stok otomatis). Bila aplikasi membutuhkannya, tanyakan dahulu.
+- Di luar lingkup kit: backend, login dan hak akses sungguhan antar pengguna (`auth.js` hanya demo di `localStorage`, bukan keamanan), audit trail, upload berkas, ekspor PDF atau Excel (hanya CSV dan Cetak), integrasi API pihak lain, proses latar belakang, real-time, perhitungan antar tabel yang mengubah data (mis. stok otomatis). Bila aplikasi membutuhkannya, tanyakan dahulu.
 
 ## 7. Menerjemahkan domain ke konfigurasi
 
@@ -112,26 +116,30 @@ Untuk domain baru (LMS, keuangan, gudang, antrian, parkir, rekam medis, dan seje
 | Ringkasan per kelompok atau per bulan | `appLaporan` (`per`, `kolom`, `chip`) |
 | Nota, struk, kwitansi, surat, bukti | `appCetak` |
 | Dashboard | `appBeranda.kpi`, `kpi2`, `bar`, `terbaru` |
+| Halaman promosi, katalog produk atau layanan, daftar harga, FAQ | `appLanding` (`bagian`: `katalog`, `harga`, `faq`, ...) + tabel katalog di data |
 
 Contoh arah pemetaan: antrian = `loket`, `layanan`, `tiket` (alur Menunggu > Dipanggil > Selesai); parkir = `area`, `kendaraan`, `karcis` (alur Masuk > Keluar, biaya `kali`); gudang = `barang`, `mutasi` + `mutasi_item`; keuangan = `akun`, `jurnal` + `jurnal_item` (`kurang` untuk saldo); LMS = `kursus`, `peserta`, `pendaftaran` (alur) + `nilai`; rekam medis = `pasien`, `kunjungan` + `tindakan` (data kesehatan: tanyakan dahulu soal privasi).
 
 ## 8. Kemampuan yang belum ada di kit
 
-Bila domain butuh sesuatu yang tidak bisa dinyatakan lewat konfigurasi (rumus jenis baru, jenis laporan baru, blok cetak baru, tipe kolom baru):
+Bila domain butuh sesuatu yang tidak bisa dinyatakan lewat konfigurasi (rumus jenis baru, jenis laporan baru, blok cetak baru, tipe kolom baru, tipe bagian landing baru, opsi tampilan baru):
 
 1. Berhenti dan sebutkan kebutuhannya, bagian konfigurasi mana yang kurang, dan usulan bentuk konfigurasinya.
-2. Setelah disetujui, perluas modul bersama di `kit/` dengan opsi baru yang berlaku umum dan tidak mengubah perilaku konfigurasi lama. Jangan menambah berkas JS atau CSS di folder aplikasi.
-3. Dokumentasikan opsi baru di `kit/README.md`, uji `kasir/` dan `perpustakaan/` agar tidak rusak, dan laporkan perubahan kit sebagai dampak lintas aplikasi.
+2. Setelah disetujui, perluas modul bersama di `kit/` dengan opsi baru yang berlaku umum dan tidak mengubah perilaku konfigurasi lama (nilai bawaan opsi baru = tampilan lama). Jangan menambah berkas JS atau CSS di folder aplikasi.
+3. Dokumentasikan opsi baru di `kit/README.md` (dan kepala `config.js` contoh bila relevan), uji `kasir/`, `perpustakaan/`, dan `landing/` agar tidak rusak, dan laporkan perubahan kit sebagai dampak lintas aplikasi. Naikkan `?v=` di `index.html` dan `kitVersi` di `script.js` saat kit diunggah.
 
-Perubahan kit ditulis di satu tempat; semua aplikasi memakainya. `donat/`, `cetak/`, `svg/svg.js`, dan `svg/svg.css` adalah pustaka lintas proyek asal: ubah hanya di sumbernya. `svg/svg.data.js` hanya boleh bertambah. Di `index.html`, `cetak/cetak.css` dimuat setelah `style.css`; jangan dipindahkan.
+Perubahan kit ditulis di satu tempat; semua aplikasi memakainya. `donat/`, `cetak/`, `svg/svg.js`, dan `svg/svg.css` adalah pustaka lintas proyek asal: ubah hanya di sumbernya. `svg/svg.data.js` hanya boleh bertambah. Di `index.html`, `cetak/cetak.css` dan `landing.css` dimuat setelah `style.css`; jangan dipindahkan.
+
+Pilih lapisan terkecil yang cukup. Contoh: opsi ikon kartu landing (ukuran, warna, animasi) cukup diselesaikan di `landing.js` dan `landing.css` karena `svg.js` sudah menerima ukuran, warna, dan animasi lewat `data-src`; opasitas dan rotasi lewat variabel CSS (`--ikonOpa`, `--ikonPutar`) karena `donat.css` memaksanya dengan `!important`. `app.js`, `svg.js`, dan `donat.css` tidak disentuh.
 
 ## 9. Tema warna
 
 - Semua warna lewat variabel tema di `:root` pada `style.css`: `--pColor`, `--pLightColor`, `--pDarkColor`, `--pTextColor`, `--pButtonColor`, `--pPage`, `--gInput`, turunan `--pCard`, `--pBorder`, `--pMuted`, `--pShadow`, dan `--aksi-*`.
 - Tema bisa diganti saat aplikasi berjalan (`d.controller.color` menulis variabel lewat `d.setcss`). Karena itu dilarang menulis kode hex baru di CSS maupun JS.
 - Perlu warna baru? Tambahkan sebagai variabel di `:root`, turunkan dari variabel tema dengan `color-mix` bila bisa. Warna status (sukses, peringatan, bahaya, netral, info) harus satu set variabel yang dipakai bersama oleh `ui.warna`, badge, chart, dan tombol aksi.
-- Tema hanya didefinisikan di `kit/style.css`. `donat/donat.css` adalah pustaka bersama, jangan diubah dan jangan didefinisikan ulang di tempat lain. `cetak/cetak.css` sama: hanya memakai variabel tema, tanpa hex.
+- Tema hanya didefinisikan di `kit/style.css`. `donat/donat.css` adalah pustaka bersama, jangan diubah dan jangan didefinisikan ulang di tempat lain. `cetak/cetak.css` sama: hanya memakai variabel tema, tanpa hex. `landing.css` juga hanya memakai variabel tema.
 - Di JS, pakai `var(--nama)` lewat atribut `style` (di dalam SVG: `style="fill:var(--nama)"`), atau baca dengan `getComputedStyle`. Jangan menyalin nilai hex dari variabel.
+- Di `config.js`, `ikonWarna` ditulis `var(--pColor)`, `var(--pDarkColor)`, dan sejenisnya, bukan hex. Nama warna CSS dan hex memang diterima `svg.js`, tetapi tidak ikut tema. Satu-satunya hex yang lazim di `config.js` adalah peta `appInfo.warna` untuk status.
 - Setelah mengubah warna, periksa keterbacaan teks pada semua latar (kartu, badge, tombol, bar menu).
 
 ## 10. Pustaka SVG (`svg/`)
@@ -142,6 +150,7 @@ Perubahan kit ditulis di satu tempat; semua aplikasi memakainya. `donat/`, `ceta
 - `svg.js` mengubah tag itu menjadi `<svg>`. Warna bawaan `var(--pColor)`; boleh `var(--pDarkColor)` atau gradien `var(--a)-var(--b)`. Animasi bawaan: `spin`, `float`, `pulse`.
 - Dilarang menulis `<svg>` inline, gambar ikon eksternal, emoji, atau entitas HTML (mis. `&#9776;`) sebagai ikon, termasuk tanda panah, tanda silang, dan hamburger. Setiap SVG wajib lewat pustaka dan tidak boleh inline. Satu-satunya pengecualian adalah favicon dan navicon di index.html (rel icon dan apple-touch-icon). Pakai ikon yang sudah tersedia dan paling relevan sebelum membuat yang baru.
 - Ikon lama, `svg.js`, dan `svg.css` tidak diubah. Perubahan hanya berupa penambahan entri di `svg.data.js`.
+- Ikon latar kartu landing diatur lewat kunci `ikon*` di `appLanding` (bagian 4), bukan dengan menulis `data-src` atau gaya sendiri. `svg.js` hanya menyalin `id` dan `class` dari `<img>` ke `<svg>`, jadi atribut `style` pada `<img>` hilang; gaya per kartu lewat variabel CSS pada `.card`.
 
 **Sebelum menambah ikon baru**
 
@@ -184,3 +193,4 @@ Perubahan kit ditulis di satu tempat; semua aplikasi memakainya. `donat/`, `ceta
 - Dua komponen tab: `ui.tabs`/`ui.tabsFit` dan `ui.tabBar`.
 - Avatar inisial (`ui.initial`) dan donat pie (`d.view.pie`) membuat SVG sendiri, bukan lewat `svg/`.
 - Aplikasi pada origin yang sama berbagi `localStorage`; kunci dataset sudah diberi awalan `appInfo.prefix`, tetapi kunci lain di luar kit harus diberi awalan yang sama.
+- Opsi ikon landing: ikon `cta`, hero (`slides`), dan `latar` memakai kunci sendiri dan belum ikut opsi `ikon*`; offset ikon bebas belum ada (posisi tetap `-30px` dari tepi kartu); gradasi dengan `var()` tidak dikenali `svg.js`; warna `var()` dibaca saat render sehingga ganti tema butuh render ulang. Opsi ini baru lolos pemeriksaan sintaks dan belum diuji di peramban.
