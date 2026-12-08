@@ -643,3 +643,11 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
    ik-ka = kanan atas (mis. kartu harga). Posisi lain = satu aturan lagi di sini. */
 .card.ik-ka > svg { top: -30px; bottom: auto; right: -30px; transform: rotate(15deg) !important; }
 
+/* ---- posisi ikon latar kartu (.card) dan kartu ajakan (.lp-cta): kb (bawaan), ka, ki ---- */
+.card.ik-ka > svg { top: -30px; bottom: auto; right: -30px; transform: rotate(15deg) !important; }
+.card.ik-ki > svg { top: -30px; bottom: auto; left: -30px; right: auto; transform: rotate(-15deg) !important; }
+.lp-cta.ik-ka > svg { top: -150px; bottom: auto; }
+.lp-cta.ik-ki > svg { top: -150px; bottom: auto; left: -60px; right: auto; }
+@media screen and (max-width: 450px) { .lp-cta.ik-ka > svg, .lp-cta.ik-ki > svg { top: -90px; bottom: auto; } }
+
+
