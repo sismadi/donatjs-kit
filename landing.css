@@ -21,6 +21,10 @@
 .lp-solo .lp-diam td:first-child, .lp-solo .lp-foot, .lp-angka small { font-family: var(--f-mono); }
 .lp-angka small { font-size: .82rem; }
 
+/* warna tombol aksi (data-action) mengikuti palet di dalam landing: style.css memberi Info biru tetap dan Add hijau tetap, yang tidak serasi dengan palet lain.
+   Hanya berlaku di .lp-solo, jadi aplikasi CRUD tetap memakai warna fungsi (hijau, merah, abu-abu). */
+.lp-solo { --aksi-info: var(--pColor); --aksi-add: var(--pColor); --aksi-edit: var(--pDarkColor); }
+
 /* dua tombol di bawah teks bagian (bagian[].tombol) */
 .lp-aksi-sec { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .lp-aksi-sec .lp-btn { min-height: 48px; padding: .7rem 1.25rem; border-radius: 12px; border: 2px solid var(--pColor); font-weight: 700; font-size: 1rem; cursor: pointer; }
@@ -156,9 +160,16 @@
 
 /* hero foto: gambar penuh + lapisan warna tema agar teks putih tetap terbaca; gradien slide (v0, v1, v2) jadi cadangan bila gambar gagal dimuat */
 .lp-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
-.lp-slide.lh-foto::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, color-mix(in srgb, var(--pDarkColor) 88%, transparent), color-mix(in srgb, var(--pDarkColor) 40%, transparent)); }
+.lp-slide.lh-foto::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, color-mix(in srgb, var(--pDarkColor) calc(var(--lpGelap, .88) * 100%), transparent), color-mix(in srgb, var(--pDarkColor) calc(var(--lpGelap, .88) * 45%), transparent)); }
 .lp-slide.lh-foto > .lp-slide-text { position: relative; z-index: 2; }
-@media screen and (max-width: 700px) { .lp-slide.lh-foto::before { background: color-mix(in srgb, var(--pDarkColor) 80%, transparent); } }
+@media screen and (max-width: 700px) { .lp-slide.lh-foto::before { background: color-mix(in srgb, var(--pDarkColor) calc(var(--lpGelap, .88) * 91%), transparent); } }
+
+/* ---- tinggi slide hero tetap (appLanding.hero.tinggi dan tinggiPonsel): semua slide sama tinggi, halaman tidak naik turun saat slide berganti.
+   --lpT/--lpTp diisi landing.js dari config; --lpH juga dinaikkan landing.js bila teks tidak muat. Bawaan 560px (desktop) dan 680px (layar <= 700px). ---- */
+.lp-solo { --lpH: var(--lpT, 560px); }
+@media screen and (max-width: 700px) { .lp-solo { --lpH: var(--lpTp, 680px); } }
+.lp-solo .lp-slider { min-height: var(--lpH); }
+.lp-solo .lp-slide { height: var(--lpH); box-sizing: border-box; }
 
 /* ---- testimoni dan kontak (bagian testimoni, kontak) ---- */
 .lp-kutip { font-style: italic; font-size: 1.05rem; line-height: 1.6; }
@@ -167,6 +178,7 @@
 /* ---- gerak (appLanding.gerak): parallax dan interaksi, opt-in lewat kelas pada .lp-solo; tanpa opsi = tampilan lama ---- */
 .lp-slide.lh-foto { overflow: hidden; }   /* foto 130% tinggi: potong di tepi slide agar tidak meluber ke bagian lain */
 .lp-g-hero .lp-foto { inset: -20% 0 auto 0; bottom: auto; height: 140%; transform: translate3d(0, var(--gy, 0px), 0); will-change: transform; }
+.lp-g-zoom .lp-foto { transform: scale(var(--gz, 1)); transform-origin: center; will-change: transform; }
 .lp-g-hero .lp-hero-bg, .lp-g-latar .lp-latar { transform: translate3d(0, var(--gy, 0px), 0); will-change: transform; }
 .lp-g-kartu .card.shadow:not(.lp-diam) { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)); transition: transform .18s ease-out, box-shadow .2s; }
 .lp-g-kartu .card.shadow:hover { will-change: transform; }
@@ -174,4 +186,4 @@
 .lp-g-teks .lp-slide-text { transform: translate3d(0, var(--gy, 0px), 0); opacity: var(--go, 1); will-change: transform, opacity; }
 .lp-g-teks .lp-section .lp-pill { display: inline-block; }
 .lp-g-teks .lp-section .lp-pill, .lp-g-teks .lp-section h2, .lp-g-teks .lp-section .lp-sub { transform: translate3d(0, var(--gy, 0px), 0); will-change: transform; }
-@media (prefers-reduced-motion: reduce) { .lp-g-hero .lp-foto, .lp-g-hero .lp-hero-bg, .lp-g-latar .lp-latar, .lp-g-kartu .card.shadow { transform: none; transition: none; } .lp-g-teks .lp-slide-text, .lp-g-teks .lp-section .lp-pill, .lp-g-teks .lp-section h2, .lp-g-teks .lp-section .lp-sub { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lp-g-zoom .lp-foto, .lp-g-hero .lp-foto, .lp-g-hero .lp-hero-bg, .lp-g-latar .lp-latar, .lp-g-kartu .card.shadow { transform: none; transition: none; } .lp-g-teks .lp-slide-text, .lp-g-teks .lp-section .lp-pill, .lp-g-teks .lp-section h2, .lp-g-teks .lp-section .lp-sub { transform: none; opacity: 1; } }
