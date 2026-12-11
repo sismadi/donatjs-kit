@@ -133,6 +133,21 @@ var auth = {
         return false;
     },
 
+    /* ---------- akun demo (appAkses.akunDemo: [{email, nama, password}]) ----------
+       Dibuat sekali saat halaman dimuat bila emailnya belum terdaftar; ditampilkan di halaman Masuk. HANYA untuk demo: kata sandi tertulis terbuka di config.js. Hapus akunDemo sebelum produksi. */
+    seed: async function() {
+        var A = window.appAkses; if (!A || !A.akunDemo) { return; }
+        var users = auth.users(), ubah = false;
+        for (var i = 0; i < A.akunDemo.length; i++) {
+            var a = A.akunDemo[i], em = String(a.email).toLowerCase();
+            if (users.some(function(x) { return x.email === em; })) { continue; }
+            var salt = auth.rand(16);
+            users.push({ name: a.nama, email: em, salt: salt, hash: await auth.hash(a.password, salt), at: Date.now() }); ubah = true;
+        }
+        if (ubah) { auth.db.set('auth_users', users); }
+    },
+    siap: null,
+
     /* ---------- kripto sederhana ---------- */
     rand: function(n) {
         var a = new Uint8Array(n);
@@ -229,6 +244,7 @@ var auth = {
     },
     login: async function(ev) {
         ev.preventDefault();
+        await auth.siap;
         var left = auth.lockLeft();
         if (left > 0) { auth.msg('Terlalu banyak percobaan. Coba lagi dalam ' + left + ' detik.'); return false; }
         if (!auth.checkCap()) return false;
@@ -251,6 +267,7 @@ var auth = {
     },
     register: async function(ev) {
         ev.preventDefault();
+        await auth.siap;
         var name = d.gebi('au-name').value.trim(), email = d.gebi('au-email').value.trim().toLowerCase();
         var pw = d.gebi('au-pw').value, pw2 = d.gebi('au-pw2').value;
         if (name.length < 2) { auth.msg('Nama minimal 2 karakter.'); return false; }
@@ -319,7 +336,9 @@ var auth = {
             auth.shell(e(r.nama), e(auth.label(r[A.peran])), ui.detail(pairs) + rin, '720px');
         },
         login: function() {
-            auth.shell('Masuk', 'Masuk untuk melanjutkan ke dashboard Anda.',
+            var demo = window.appAkses && appAkses.akunDemo ? '<div class="au-demo"><b>Akun demo:</b><br>' + appAkses.akunDemo.map(function(x) {
+                return ui.esc(x.peran) + ': ' + ui.esc(x.email) + ' / ' + ui.esc(x.password); }).join('<br>') + '</div>' : '';
+            auth.shell('Masuk', 'Masuk untuk melanjutkan ke dashboard Anda.', demo +
                 '<form class="au-form" novalidate onsubmit="return auth.login(event)">' +
                 auth.field('au-email', 'Email', 'email', 'username') +
                 auth.field('au-pw', 'Password', 'password', 'current-password', 'data-pw="1"') +
@@ -360,6 +379,8 @@ var auth = {
         }
     }
 };
+
+auth.siap = auth.seed().catch(function() {});
 
 // peran baca: tolak create/update/delete lewat satu pintu data (d.service.req); pengecualian auth.tulis untuk tabel pengguna
 if (window.appAkses && window.d && d.service && d.service.req) {
