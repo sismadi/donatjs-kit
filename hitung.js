@@ -26,7 +26,7 @@ var hitung = {
 
     // baris tabel tb yang cocok dengan saring = {kolom: nilai} (kosong = semua)
     baris: function(tb, saring) {
-        return ui.baris(tb).filter(function(r) { return Object.keys(saring || {}).every(function(k) { return r[k] == saring[k]; }); });
+        return (window.auth && auth.saring ? auth.saring(tb, ui.baris(tb)) : ui.baris(tb)).filter(function(r) { return Object.keys(saring || {}).every(function(k) { return r[k] == saring[k]; }); });
     },
     jumlah: function(rows, k) { return rows.reduce(function(s, r) { return s + hitung.v(k, r); }, 0); },
 
@@ -35,7 +35,7 @@ var hitung = {
     kelompok: function(tb, per, rows) {
         var t = ui.tipe(tb, per), g = {}, urut = [];
         var add = function(key, l) { if (!g[key]) { g[key] = { l: l, rows: [] }; urut.push(key); } return g[key]; };
-        if (t.nama === 'ref') { ui.baris(t.arr).forEach(function(x) { add(String(x.id), ui.label(x)); }); }
+        if (t.nama === 'ref') { (window.auth && auth.saring ? auth.saring(t.arr, ui.baris(t.arr)) : ui.baris(t.arr)).forEach(function(x) { add(String(x.id), ui.label(x)); }); }
         rows.forEach(function(r) {
             var v = String(r[per]), b = t.nama === 'date' ? v.slice(0, 7) : v;
             add(b, t.nama === 'date' ? b.slice(5) + '/' + b.slice(0, 4) : t.nama === 'ref' ? ui.label(ui.rec(t.arr, r[per])) : v).rows.push(r);

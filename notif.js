@@ -1,5 +1,5 @@
 /* Notifikasi: lonceng + badge di kepala halaman (ui.head) dan menu atas landing (ui.navbar); daftar dibuka di drawer (d.sidePanel).
-   Tidak ada data baru: pemberitahuan dihitung dari dataset lewat beranda.model.dokumen.
+   Pemberitahuan dihitung dari dataset lewat beranda.model.dokumen, ditambah pesan masuk (pesan.js; item punya rute sendiri).
    Yang sudah dibaca disimpan di localStorage (kunci tabel:id:status, jadi perubahan status memunculkan pemberitahuan baru).
    Komponen bersama: lihat ui di app.js. */
 var notif = {
@@ -15,14 +15,20 @@ var notif = {
                 o.push({ key: x.tb + ':' + x.r.id + ':' + x.r.status, modul: k, warna: ui.warna(x.r.status), urut: 0,
                     judul: (k && appModul[k] ? appModul[k].judul : ui.judul(x.tb)) + ' ' + appBeranda.tungguTeks, teks: x.r.nomor || x.r.nama || '#' + x.r.id });
             });
-            o.forEach(function(n) { n.baca = dibaca.indexOf(n.key) >= 0; });
+            // pesan internal (pesan.js): 10 pesan masuk terbaru; sudah dibaca = status pesan Dibaca
+            if (window.pesan) {
+                pesan.model.masuk().slice(0, 10).forEach(function(x) {
+                    o.push({ key: 'pesan:' + x.id, rute: 'pesan/baca/' + x.id, warna: ui.warna(x.status), urut: -1, baca: x.status === pesan.DIBACA, judul: 'Pesan dari ' + pesan.model.nama(x.pengirim_id), teks: x.nama });
+                });
+            }
+            o.forEach(function(n) { n.baca = n.baca || dibaca.indexOf(n.key) >= 0; });
             return o.sort(function(a, b) { return (a.baca - b.baca) || (a.urut - b.urut); });
         },
         belum: function() { return notif.model.daftar().filter(function(n) { return !n.baca; }).length; },
         dibaca: function() { try { var a = JSON.parse(localStorage.getItem(notif.KUNCI) || '[]'); return Array.isArray(a) ? a : []; } catch (x) { return []; } },
         simpan: function(a) { try { localStorage.setItem(notif.KUNCI, JSON.stringify(a)); } catch (x) { } },
         tandai: function(key) { var a = notif.model.dibaca(); if (a.indexOf(key) < 0) { a.push(key); notif.model.simpan(a); } },
-        tandaiSemua: function() { notif.model.simpan(notif.model.daftar().map(function(n) { return n.key; })); }
+        tandaiSemua: function() { notif.model.simpan(notif.model.daftar().map(function(n) { return n.key; })); if (window.pesan) { pesan.model.tandaiSemua(); } }
     },
 
     // lonceng + badge; dipanggil ui.head (kepala halaman) dan ui.navbar (menu atas landing)
@@ -56,7 +62,7 @@ var notif = {
             notif.model.tandai(key);
             var n = notif.model.daftar().filter(function(x) { return x.key === key; })[0];
             notif.controller.badge();
-            if (n && n.modul) { navigate(n.modul + '/' + n.modul + '/1'); } else { notif.controller.buka(); }
+            if (n && n.rute) { navigate(n.rute); } else if (n && n.modul) { navigate(n.modul + '/' + n.modul + '/1'); } else { notif.controller.buka(); }
         },
         semua: function() { notif.model.tandaiSemua(); notif.controller.buka(); d.info('Semua pemberitahuan ditandai dibaca'); },
         // samakan angka di semua lonceng yang tampil

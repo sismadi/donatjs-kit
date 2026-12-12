@@ -14,7 +14,7 @@ var cetak = {
         // satu dokumen: definisi, rekaman utama, baris rincian; null bila jenis atau rekaman tidak ada
         data: function(j, id) {
             var c = appCetak[j], r = c && ui.rec(c.tb, id), a = c && c.anak;
-            if (!r) { return null; }
+            if (!r || window.auth && auth.boleh && !auth.boleh(c.tb, r)) { return null; }
             var fk = a ? ui.fk(a.tb, c.tb) : '';
             return { c: c, r: r, rows: a ? ui.baris(a.tb).filter(function(x) { return x[fk] == id; }) : [] };
         },

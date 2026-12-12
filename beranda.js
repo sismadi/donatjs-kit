@@ -2,12 +2,17 @@
    beranda/beranda/1  = Landing page (slider, ringkasan angka, kelompok menu, alur kerja, ajakan)
    beranda/dashboard/1 = Dashboard (KPI, bar per kelompok, status, menunggu tindakan, terbaru)
    beranda/profil/1   = Profil pengguna (kartu samping, statistik, hak akses, ubah profil; disimpan di localStorage)
-   appBeranda = { istilah, tunggu, tungguTeks, slides, kpi, kpi2, bar, terbaru, alur }; lihat config.js.
+   appBeranda = { istilah, tunggu, tungguTeks, slides, kpi, kpi2, bar, terbaru, alur, cetak?: {teks, menu} }; lihat config.js.
    Spesifikasi KPI = {nama, icon, tb, jumlah?: kolom|"#hitungan", saring?: {kolom: nilai}, tunggu?: 1}: tanpa jumlah = banyak baris.
    Semua angka dibaca dari dataset lewat ui.baris dan hitung.js; identitas dan profil bawaan dari appInfo.
    Landing: ui.navbar (menu sticky + burger) dan ui.slider; dashboard: ui.pie; profil: ui.pilihFoto; notifikasi di notif.js.
    Komponen bersama: lihat ui di app.js. */
 var beranda = {
+    // isi beranda per peran: appBeranda.peran[tamu|<peran>] menimpa kunci appBeranda
+    cfg: function() {
+        var P = appBeranda.peran; if (!P || !window.auth || !auth.peran) { return appBeranda; }
+        return Object.assign({}, appBeranda, P[auth.session() ? auth.peran() : 'tamu']);
+    },
     // tabel dengan alur status (appModul.alur); dihitung di dashboard, profil, dan notifikasi
     ALUR: Object.keys(appModul).filter(function(k) { return appModul[k].alur; }).map(function(k) { return appModul[k].tb; }),
     // status dari semua alur, berurutan tanpa pengulangan
@@ -18,7 +23,7 @@ var beranda = {
         profil: function() {
             var p = Object.assign({}, appInfo.profil);
             try { var s = JSON.parse(localStorage.getItem(appInfo.prefix + '.profil') || '{}'); Object.keys(s).forEach(function(k) { if (typeof s[k] === 'string' && s[k]) { p[k] = s[k]; } }); } catch (x) { }
-            return p;
+            return window.profilPublik && window.auth && auth.profilSaya ? Object.assign(p, auth.profilSaya()) : p;
         },
         simpanProfil: function(o) { try { localStorage.setItem(appInfo.prefix + '.profil', JSON.stringify(o)); return true; } catch (x) { return false; } },
         // foto profil (data URL, sudah dikecilkan ui.pilihFoto); kosong = pakai inisial. Kunci terpisah karena bukan isian form
@@ -35,9 +40,9 @@ var beranda = {
         teks: function(t) {
             return String(t).replace(/\{(\w+)\}/g, function(m, k) { return k === 'tunggu' ? beranda.model.tunggu().length : dataset[k] ? ui.baris(k).length : m; });
         },
-        // slide landing dari appBeranda.slides; art = nama ikon svg/; tombol = [teks, kunci menu.data]
+        // slide landing dari beranda.cfg().slides; art = nama ikon svg/; tombol = [teks, kunci menu.data]
         slides: function() {
-            return appBeranda.slides.map(function(x) {
+            return beranda.cfg().slides.map(function(x) {
                 return { kelas: x.kelas, art: x.art, pill: x.pill || appInfo.organisasi, judul: x.judul, teks: beranda.model.teks(x.teks), tombol: x.tombol };
             });
         },
@@ -45,14 +50,14 @@ var beranda = {
         // semua baris berstatus di tabel beranda.ALUR: [{tb, r}]
         dokumen: function() {
             var o = [];
-            beranda.ALUR.forEach(function(tb) { ui.baris(tb).forEach(function(r) { o.push({ tb: tb, r: r }); }); });
+            beranda.ALUR.forEach(function(tb) { (window.auth && auth.saring ? auth.saring(tb, ui.baris(tb)) : ui.baris(tb)).forEach(function(r) { o.push({ tb: tb, r: r }); }); });
             return o;
         },
         // kunci modul dari nama tabel (appModul)
         modul: function(tb) { return Object.keys(appModul).filter(function(k) { return appModul[k].tb === tb; })[0] || ''; },
-        // satu baris "menunggu tindakan": status appBeranda.tunggu
+        // satu baris "menunggu tindakan": status beranda.cfg().tunggu
         tunggu: function() {
-            return beranda.model.dokumen().filter(function(x) { return x.r.status === appBeranda.tunggu; }).map(function(x, i) {
+            return beranda.model.dokumen().filter(function(x) { return x.r.status === beranda.cfg().tunggu; }).map(function(x, i) {
                 var k = beranda.model.modul(x.tb);
                 return { id: i, modul: k, jenis: appModul[k] ? appModul[k].judul : ui.judul(x.tb), nomor: x.r.nomor || x.r.nama || '#' + x.r.id, nama: x.r.nama || '' };
             });
@@ -63,25 +68,25 @@ var beranda = {
             d.forEach(function(x) { if (c[x.r.status] != null) { c[x.r.status]++; } });
             return Object.keys(c).map(function(k) { return { label: k, value: c[k], percent: Math.round(c[k] * 100 / n) }; });
         },
-        // nilai per kelompok (appBeranda.bar), dibagi bar.bagi
+        // nilai per kelompok (beranda.cfg().bar), dibagi bar.bagi
         bar: function() {
-            var b = appBeranda.bar;
+            var b = beranda.cfg().bar;
             return hitung.kelompok(b.tb, b.per, hitung.baris(b.tb)).map(function(g) { return { label: g.l, value: Math.round(hitung.jumlah(g.rows, b.jumlah) / (b.bagi || 1)) }; });
         },
-        // baris terbaru (5) tabel appBeranda.terbaru.tb menurut kolom tgl
+        // baris terbaru (5) tabel beranda.cfg().terbaru.tb menurut kolom tgl
         terbaru: function() {
-            var t = appBeranda.terbaru;
-            return ui.baris(t.tb).slice().sort(function(a, b) { return a[t.tgl] < b[t.tgl] ? 1 : -1; }).slice(0, 5);
+            var t = beranda.cfg().terbaru;
+            return (window.auth && auth.saring ? auth.saring(t.tb, ui.baris(t.tb)) : ui.baris(t.tb)).slice().sort(function(a, b) { return a[t.tgl] < b[t.tgl] ? 1 : -1; }).slice(0, 5);
         },
-        kolTerbaru: function() { var t = appBeranda.terbaru; return ui.kolom(t.tb, t.kolom, hitung.kol); },
+        kolTerbaru: function() { var t = beranda.cfg().terbaru; return ui.kolom(t.tb, t.kolom, hitung.kol); },
         // satu KPI dari spesifikasi x
         kpi1: function(x) {
             if (x.tunggu) { return { nama: x.nama, isi: beranda.model.tunggu().length, icon: x.icon }; }
             var rows = hitung.baris(x.tb, x.saring);
             return { nama: x.nama, isi: x.jumlah ? hitung.tampil(x.tb, x.jumlah, hitung.jumlah(rows, x.jumlah)) : rows.length, icon: x.icon };
         },
-        kpi: function() { return appBeranda.kpi.map(beranda.model.kpi1); },
-        kpi2: function() { return appBeranda.kpi2.map(beranda.model.kpi1); }
+        kpi: function() { return beranda.cfg().kpi.map(beranda.model.kpi1); },
+        kpi2: function() { return beranda.cfg().kpi2.map(beranda.model.kpi1); }
     },
 
     // chip profil di kepala halaman (ui.head)
@@ -94,7 +99,7 @@ var beranda = {
         // ---- landing ----
         landing: function() {
             var m = beranda.model, e = ui.esc;
-            var angka = m.kpi().map(function(x) { return [x.isi, x.nama]; }), A = appBeranda.alur;
+            var angka = m.kpi().map(function(x) { return [x.isi, x.nama]; }), A = beranda.cfg().alur;
             var ico = ['t0', 't1', 't0', 't1'];
             var kelompok = menu.anak(0).filter(function(n) { return menu.anak(n.id).length; });
             var grup = kelompok.map(function(n, i) {
@@ -113,21 +118,22 @@ var beranda = {
                 '<section class="lp-section" id="kelompok"><h2>Kelompok menu</h2><p class="lp-sub">Pilih kelompok untuk membuka halaman pertamanya; halaman lain ada di menu kiri.</p><div class="lp-grid ' + (kelompok.length > 3 ? 'lp-grid-4' : 'lp-grid-3') + '">' + grup + '</div></section>' +
                 '<section class="lp-section" id="alur"><div class="lp-about"><div><h2>' + e(A.judul) + '</h2><p>' + e(A.teks) + '</p></div>' +
                 '<ul>' + A.langkah.map(function(x) { return '<li><b>' + e(x[0]) + '</b><br><small>' + e(x[1]) + '</small></li>'; }).join('') + '</ul></div></section>' +
-                '<div class="lp-cta" id="mulai"><h2>Mulai dari ringkasan hari ini</h2><p>Lihat ' + e(appBeranda.istilah.toLowerCase()) + ' yang ' + e(appBeranda.tungguTeks) + ' dan angka terbaru.</p><div><button class="lp-btn lp-btn-accent" onclick="navigate(\'beranda/dashboard/1\')">Buka Dashboard</button><button class="lp-btn lp-btn-ghost" onclick="navigate(\'beranda/profil/1\')">Profil Saya</button></div></div></div>';
+                '<div class="lp-cta" id="mulai"><h2>Mulai dari ringkasan hari ini</h2><p>Lihat ' + e(beranda.cfg().istilah.toLowerCase()) + ' yang ' + e(beranda.cfg().tungguTeks) + ' dan angka terbaru.</p><div><button class="lp-btn lp-btn-accent" onclick="navigate(\'beranda/dashboard/1\')">Buka Dashboard</button><button class="lp-btn lp-btn-ghost" onclick="navigate(\'beranda/profil/1\')">Profil Saya</button></div></div></div>';
             ui.gambar(); ui.sliderMulai();
         },
 
         // ---- dashboard ----
         dashboard: function() {
             var m = beranda.model, e = ui.esc, card = function(cls, judul, isi) { return '<div class="' + cls + '"><div class="shadow"><h3>' + judul + '</h3>' + isi + '</div></div>'; };
-            var tunggu = m.tunggu(), I = appBeranda.istilah, st = m.status(), warna = st.map(function(x) { return ui.warna(x.label); });
-            var tTunggu = tunggu.length ? ui.table([{ t: I, k: 'jenis' }, { t: 'Nomor / Nama', k: 'nomor' }], tunggu, 'beranda.controller.buka') : '<p>Tidak ada ' + e(I.toLowerCase()) + ' yang ' + e(appBeranda.tungguTeks) + '.</p>';
+            var tunggu = m.tunggu(), I = beranda.cfg().istilah, st = m.status(), warna = st.map(function(x) { return ui.warna(x.label); });
+            var tTunggu = tunggu.length ? ui.table([{ t: I, k: 'jenis' }, { t: 'Nomor / Nama', k: 'nomor' }], tunggu, 'beranda.controller.buka') : '<p>Tidak ada ' + e(I.toLowerCase()) + ' yang ' + e(beranda.cfg().tungguTeks) + '.</p>';
             var tBaru = ui.table(m.kolTerbaru(), m.terbaru());
-            d.gebi('content').innerHTML = '<div class="dash">' + ui.head('Dashboard', 'Ringkasan data') +
+            var ct = beranda.cfg().cetak, tCetak = ct && menu.RUTE[ct.menu] ? '<div class="aksi-bar">' + ui.btn(e(ct.teks), 'printer', "navigate('" + e(menu.RUTE[ct.menu]) + "')", true, 'Info') + '</div>' : '';
+            d.gebi('content').innerHTML = '<div class="dash">' + ui.head('Dashboard', 'Ringkasan data') + tCetak +
                 '<div class="row" id="stat-cards">' + ui.renderKpi(m.kpi()) + ui.renderKpi(m.kpi2()) + '</div>' +
-                '<div class="row">' + card('col-2-3', e(appBeranda.bar.judul), '<div id="bar-chart">' + ui.renderBars(m.bar(), appBeranda.bar.satuan) + '</div>') +
+                '<div class="row">' + card('col-2-3', e(beranda.cfg().bar.judul), '<div id="bar-chart">' + ui.renderBars(m.bar(), beranda.cfg().bar.satuan) + '</div>') +
                 card('col-1-3', 'Status ' + e(I), ui.pie(st, warna, m.dokumen().length, I)) + '</div>' +
-                '<div class="row">' + card('col-1-2', e(I) + ' ' + e(appBeranda.tungguTeks) + ' (' + tunggu.length + ')', '<div class="gTable">' + tTunggu + '</div>') +
+                '<div class="row">' + card('col-1-2', e(I) + ' ' + e(beranda.cfg().tungguTeks) + ' (' + tunggu.length + ')', '<div class="gTable">' + tTunggu + '</div>') +
                 card('col-1-2', e(I) + ' Terbaru', '<div class="gTable">' + tBaru + '</div>') + '</div></div>';
             ui.gambar();
         },
@@ -145,15 +151,15 @@ var beranda = {
                 '<div class="shadow pf-side"><div class="pf-avatar"><img class="img" alt="' + e(p.nama) + '" title="Ubah foto" src="' + ui.avatar(p.nama, m.foto()) + '" onclick="beranda.controller.foto()"></div><h1>' + e(p.nama) + '</h1><span class="pf-badge">' + e(p.peran) + '</span><p class="pf-handle">' + e(p.jabatan) + '</p>' +
                 '<ul class="pf-info">' + info.map(function(x) { return '<li><img data-src="?' + x[0] + '/32x32" alt="" width="26" height="26"><span>' + x[1] + '</span></li>'; }).join('') + '</ul>' +
                 '<p class="pf-bio">' + e(p.bio) + '</p>' + lengkap + '<div class="pf-btns"><button type="button" class="pf-primary" onclick="beranda.controller.ubah()">Ubah Profil</button><button type="button" onclick="beranda.controller.foto()">Ubah Foto</button>' + (m.foto() ? '<button type="button" onclick="beranda.controller.hapusFoto()">Hapus Foto</button>' : '') + '<button type="button" onclick="navigate(\'beranda/dashboard/1\')">Buka Dashboard</button></div></div>' +
-                '<div class="pf-body"><div class="shadow"><h3>' + e(appBeranda.istilah) + ' di sistem</h3><div class="pf-tiles">' + tiles.map(function(t) { return '<div class="pf-tile" style="background:' + t[3] + '"><div class="pf-tile-top"><b>' + t[1] + '</b></div><span>' + t[0] + '</span></div>'; }).join('') + '</div></div>' +
-                '<div class="shadow"><h3>Hak akses</h3><p style="margin-bottom:8px">Peran <b>' + e(p.peran) + '</b> dapat membuka dan mengubah semua kelompok menu berikut.</p><ul class="legend">' +
+                '<div class="pf-body">' + (window.auth && auth.kartuPublik ? auth.kartuPublik() : '') + '<div class="shadow"><h3>' + e(beranda.cfg().istilah) + ' di sistem</h3><div class="pf-tiles">' + tiles.map(function(t) { return '<div class="pf-tile" style="background:' + t[3] + '"><div class="pf-tile-top"><b>' + t[1] + '</b></div><span>' + t[0] + '</span></div>'; }).join('') + '</div></div>' +
+                '<div class="shadow"><h3>Hak akses</h3><p style="margin-bottom:8px">Peran <b>' + e(p.peran) + '</b> dapat membuka' + (window.auth && auth.ketat && auth.ketat() ? '' : ' dan mengubah semua') + ' kelompok menu berikut.</p><ul class="legend">' +
                 akses.map(function(n) { var k = menu.anak(n.id); return '<li onclick="navigate(\'' + e(menu.path(k[0])) + '\')" style="cursor:pointer"><i style="background:' + ui.warna('Aktif') + '"></i><span>' + e(n.nama) + '</span><b>' + k.length + ' halaman</b></li>'; }).join('') + '</ul></div>' +
-                '<div class="shadow"><h3>' + e(appBeranda.istilah) + ' terbaru</h3><div class="gTable">' + ui.table(m.kolTerbaru(), m.terbaru()) + '</div></div></div></div></div>';
+                '<div class="shadow"><h3>' + e(beranda.cfg().istilah) + ' terbaru</h3><div class="gTable">' + ui.table(m.kolTerbaru(), m.terbaru()) + '</div></div></div></div></div>';
             ui.gambar();
         },
         formProfil: function(p) {
             var f = function(k, l, t) { return '<div class="au-field"><label for="pf_' + k + '">' + l + '</label><input class="input" id="pf_' + k + '" name="' + k + '" type="' + (t || 'text') + '" value="' + ui.esc(p[k]) + '"></div>'; };
-            return '<form onsubmit="beranda.controller.simpan(event)">' + f('nama', 'Nama') + f('jabatan', 'Jabatan') + f('unit', 'Unit') + f('email', 'Email', 'email') + f('telepon', 'Telepon') +
+            return '<form onsubmit="beranda.controller.simpan(event)">' + f('nama', 'Nama') + (window.profilPublik && window.auth && auth.akun && auth.akun() ? '' : f('jabatan', 'Jabatan') + f('unit', 'Unit') + f('email', 'Email', 'email') + f('telepon', 'Telepon')) +
                 '<div class="au-field"><label for="pf_bio">Tentang</label><textarea class="input" id="pf_bio" name="bio" rows="3">' + ui.esc(p.bio) + '</textarea></div>' +
                 '<div class="aksi-bar">' + '<button type="submit" class="' + css.button + '" data-action="Update">Simpan</button>' + ui.btn('Batal', 'x', 'd.closePanel()', true, 'Cancel') + '</div></form>';
         }
@@ -180,6 +186,12 @@ var beranda = {
             ev.preventDefault();
             var o = {}; new FormData(ev.target).forEach(function(v, k) { o[k] = String(v).trim(); });
             if (!o.nama) { d.info('Nama wajib diisi'); return; }
+            var r = window.profilPublik && window.auth && auth.akun && auth.akun();
+            if (r) {
+                var u = { nama: o.nama }; u[(window.profilPublik && profilPublik.bio) || 'bio'] = o.bio;
+                auth.tulis(function() { ui.ubah(appAkses.tb, r, u, function() { d.closePanel(); d.info('Profil tersimpan'); beranda.view.profil(); }); });
+                return;
+            }
             var ok = beranda.model.simpanProfil(Object.assign(beranda.model.profil(), o));
             d.closePanel(); d.info(ok ? 'Profil tersimpan' : 'Profil berubah (tidak dapat disimpan di peramban ini)');
             beranda.view.profil();

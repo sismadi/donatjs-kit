@@ -38,19 +38,76 @@ var auth = {
         var r = auth.akun(); return (r && r[appAkses.peran]) || appAkses.bawaan;
     },
     label: function(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); },
-    aturan: function() { return (window.appAkses && appAkses.aturan[auth.peran()]) || { menu: [] }; },
+    // hak akses penuh (menu, rute, penulisan, kepemilikan baris) hanya untuk aplikasi yang memintanya; appAkses lama tetap berperilaku seperti semula
+    ketat: function() {
+        var A = window.appAkses; if (!A) { return false; }
+        return !!(A.ketat || A.admin || A.delegasi || A.bebas || Object.keys(A.aturan || {}).some(function(k) { return A.aturan[k].milik || A.aturan[k].lihat; }));
+    },
+    aturan: function() {
+        var a = (window.appAkses && appAkses.aturan[auth.peran()]) || { menu: [] };
+        if (a.menu === '*') { return a; }
+        var tambah = auth.izinDelegasi().reduce(function(o, k) { return o.concat(appAkses.delegasi.peta[k].menu); }, []);
+        return tambah.length ? Object.assign({}, a, { menu: a.menu.concat(tambah) }) : a;
+    },
+    // rute yang terbuka tanpa login (appAkses.bebas: ["modul/fungsi"])
+    bebas: function(app, func) { return !!(window.appAkses && (appAkses.bebas || []).indexOf(app + '/' + func) >= 0); },
+    /* ---------- delegasi (appAkses.delegasi: {tb, akun, izin, sampai, peta: {nama: {menu, tabel, syarat?}}}) ---------- */
+    hariIni: function() { var n = new Date(), p = function(x) { return ('0' + x).slice(-2); }; return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); },
+    izinDelegasi: function() {
+        var D = window.appAkses && appAkses.delegasi, r = D && auth.akun();
+        if (!r || r[appAkses.peran] !== (D.untuk || r[appAkses.peran])) { return []; }
+        return ui.baris(D.tb).filter(function(x) { return x[D.akun] == r.id && x[D.sampai] >= auth.hariIni() && D.peta[x[D.izin]]; }).map(function(x) { return x[D.izin]; });
+    },
+    // syarat delegasi untuk tabel tb: null = tidak didelegasikan, {} = penuh
+    delegasiTabel: function(tb) {
+        var hasil = null;
+        auth.izinDelegasi().forEach(function(k) { var p = appAkses.delegasi.peta[k]; if ((p.tabel || []).indexOf(tb) >= 0) { hasil = (p.syarat && p.syarat[tb]) || {}; } });
+        return hasil;
+    },
+    /* ---------- kepemilikan baris (aturan.milik = baca+tulis, aturan.lihat = baca saja; nilai = jalur kolom ref, mis. "kursus_id.pengguna_id") ---------- */
+    punya: function(tb, row, jalur) {
+        var r = auth.akun(), p = jalur.split('.'), t = tb, cur = row, i;
+        for (i = 0; cur && i < p.length - 1; i++) { t = ui.tipe(t, p[i]).arr; cur = ui.rec(t, cur[p[i]]); }
+        return !!(r && cur && cur[p[p.length - 1]] == r.id);
+    },
+    boleh: function(tb, row) {
+        if (!auth.terbatas() || auth.aturan().menu === '*' && auth.peran() === appAkses.admin || auth.delegasiTabel(tb) || !row) { return true; }
+        var a = auth.aturan(), j = (a.milik || {})[tb] || (a.lihat || {})[tb];
+        return !j || auth.punya(tb, row, j);
+    },
+    saring: function(tb, rows) { return auth.terbatas() ? rows.filter(function(r) { return auth.boleh(tb, r); }) : rows; },
+    // boleh create/update/delete? (mengisi kolom pemilik pada data baru)
+    bolehTulis: function(p) {
+        if (auth._bebas || !window.appAkses) { return true; }
+        if (!auth.ketat()) { return !auth.baca(); }
+        if (!auth.required) { return true; }
+        var me = auth.akun(), A = appAkses;
+        if (!auth.session() || !me) { return false; }
+        var lama = p.mod === 'create' ? null : ui.rec(p.t, p.id), baru = p.mod === 'delete' ? null : p.data;
+        if (p.mod !== 'create' && !lama) { return false; }
+        if (p.t === A.tb && lama && lama.id == me.id && (!baru || baru[A.peran] !== lama[A.peran] || baru.status !== lama.status)) { return false; }
+        if (auth.peran() === A.admin) { return true; }
+        var s = auth.delegasiTabel(p.t);
+        if (s) { return [lama, baru].every(function(x) { return !x || Object.keys(s).every(function(k) { return x[k] === s[k]; }); }); }
+        var j = (auth.aturan().milik || {})[p.t];
+        if (!j) { return false; }
+        if (lama && !auth.punya(p.t, lama, j)) { return false; }
+        if (baru && j.indexOf('.') < 0) { baru[j] = me.id; }
+        return !baru || auth.punya(p.t, baru, j);
+    },
     baca: function() { return auth.terbatas() && !!auth.aturan().baca; },
     // kunci menu (url di menuData) boleh dibuka peran sekarang
     izinMenu: function(url) { var m = auth.aturan().menu; return m === '*' || m.indexOf(url) >= 0; },
     // saring daftar menu (menuData.nav): item bergrup tampil bila ada anak yang boleh; dipanggil menu.nav
     menu: function(nav) {
-        if (!auth.terbatas()) { return nav; }
-        var ok = nav.filter(function(n) { return n.url && auth.izinMenu(n.url); });
+        if (!auth.ketat() || !auth.required) { return nav; }
+        var tamu = !auth.session();
+        var ok = nav.filter(function(n) { if (!n.url) { return false; } if (!tamu) { return auth.izinMenu(n.url); } var r = String(menuData.rute[n.url] || '').split('/'); return auth.bebas(r[0], r[1]); });
         return nav.filter(function(n) { return ok.indexOf(n) >= 0 || (!n.url && nav.some(function(k) { return k.parent_id == n.id && ok.indexOf(k) >= 0; })); });
     },
     // rute app/func boleh dibuka? rute yang tidak terikat menu (auth, cetak, katalog) selalu lolos; dipanggil script.js url()
     izin: function(app, func) {
-        if (!auth.terbatas() || auth.aturan().menu === '*') { return true; }
+        if (!auth.ketat() || !auth.terbatas() || auth.aturan().menu === '*') { return true; }
         var R = menuData.rute, kunci = Object.keys(R).filter(function(k) { var r = R[k].split('/'); return r[0] === app && (r[1] === func || func === 'detail'); });
         return !kunci.length || kunci.some(function(k) { return auth.izinMenu(k); });
     },
@@ -69,6 +126,40 @@ var auth = {
     },
     // jalankan fn dengan penulisan diizinkan (untuk tabel pengguna saat peran baca)
     tulis: function(fn) { auth._bebas = true; try { fn(); } finally { auth._bebas = false; } },
+
+    /* ---------- kontak & sosial media (profilPublik.kontak) ---------- */
+    // tambahkan kolom kontak dan izin pesan ke tabel pengguna tanpa menaikkan datasetVersi, sehingga data yang sudah tersimpan tidak terhapus
+    lengkapiKolom: function() {
+        var P = window.profilPublik, A = window.appAkses; if (!P || !A || !(P.kontak || P.pesan) || typeof ui === 'undefined') { return; }
+        var t = ui.data(A.tb), baru = (P.kontak || []).map(function(c) { return _tipe(c.k, 'text'); });
+        if (P.pesan) { baru.push(_tipe(P.pesan, 'option', 'Ya,Tidak')); }
+        baru.forEach(function(n) {
+            if (t.tipe.some(function(x) { return x.id === n.id; })) { return; }
+            var i = t.tipe.map(function(x) { return x.id; }).indexOf('keterangan');
+            t.tipe.splice(i < 0 ? t.tipe.length : i, 0, n);
+            t.data.forEach(function(r) { if (r[n.id] == null) { r[n.id] = n.id === P.pesan ? 'Ya' : ''; } });
+        });
+    },
+    // isian -> {v: nilai rapi, href} ; null bila tidak sah. Hanya http(s), mailto, dan tel yang menjadi tautan
+    kontak: function(c, v) {
+        v = String(v == null ? '' : v).trim(); if (!v) { return { v: '', href: '' }; }
+        if (c.jenis === 'email') { return /^[^\s@<>"'?&]+@[^\s@<>"'?&]+\.[^\s@<>"'?&]+$/.test(v) ? { v: v, href: 'mailto:' + v } : null; }
+        if (c.jenis === 'telepon') {
+            var n = v.replace(/[\s().-]/g, ''); if (!/^\+?\d{6,15}$/.test(n)) { return null; }
+            return { v: v, href: 'tel:' + n };
+        }
+        var penuh = /^https?:\/\//i.test(v);
+        if (c.jenis === 'sosial' && !penuh && /^@?[A-Za-z0-9_.-]+$/.test(v) && !/\.(com|id|net|org)$/i.test(v)) { return { v: v.replace(/^@/, ''), href: c.basis + encodeURIComponent(v.replace(/^@/, '')) }; }
+        var u = penuh ? v : 'https://' + v;
+        return /^https?:\/\/[^\s\/<>"'@]+\.[^\s\/<>"'@]+(\/[^\s<>"']*)?$/i.test(u) ? { v: u, href: u } : null;
+    },
+    daftarKontak: function(r) {
+        var e = ui.esc;
+        return (profilPublik.kontak || []).map(function(c) {
+            var h = auth.kontak(c, r[c.k]); if (!h || !h.v) { return null; }
+            return [e(c.label), '<a href="' + e(h.href) + '"' + (/^http/i.test(h.href) ? ' target="_blank" rel="noopener noreferrer nofollow"' : '') + ' style="overflow-wrap:anywhere">' + e(h.v) + '</a>'];
+        }).filter(Boolean);
+    },
 
     /* ---------- profil publik ---------- */
     slugify: function(t) {
@@ -98,6 +189,8 @@ var auth = {
         var buka = r[P.status] === P.terbuka, e = ui.esc, u = auth.tautan(r[P.slug]);
         return '<div class="shadow"><h3>Profil publik</h3><p>Status: ' + ui.badge(r[P.status] || P.tertutup, ui.warna(buka ? 'Aktif' : 'Nonaktif')) + ' &nbsp; Peran: <b>' + e(auth.label(r[appAkses.peran])) + '</b></p>' +
             (buka ? '<p style="margin-top:8px;overflow-wrap:anywhere"><a href="' + e(u) + '">' + e(u) + '</a></p>' : '<p style="margin-top:8px">Profil ini privat. Hanya Anda yang dapat melihatnya.</p>') +
+            (P.pesan ? '<p style="margin-top:8px">Boleh dikirimi pesan: <b>' + (r[P.pesan] === 'Tidak' ? 'Tidak' : 'Ya') + '</b></p>' : '') +
+            (auth.daftarKontak(r).length ? '<div style="margin-top:8px">' + ui.detail(auth.daftarKontak(r)) + '</div>' : '') +
             '<div class="aksi-bar" style="margin-top:12px">' + ui.btn('Atur profil publik', 'pen', 'auth.atur()', true, 'Info') + ui.btn('Salin tautan', 'file', 'auth.salin()', buka, 'Info') + ui.btn('Keluar', 'prev', 'auth.logout()', true, 'Back') + '</div></div>';
     },
     salin: function() {
@@ -112,6 +205,9 @@ var auth = {
             '<div class="au-field"><label for="pb_slug">Slug (alamat profil)</label><input class="input" id="pb_slug" name="slug" type="text" value="' + e(r[P.slug]) + '" maxlength="40" required><small class="au-hint">Huruf kecil, angka, dan tanda hubung; 3 sampai 40 karakter.</small></div>' +
             '<div class="au-field"><label for="pb_status">Tampilan profil</label><select class="input" id="pb_status" name="status">' + [P.terbuka, P.tertutup].map(function(o) { return '<option' + (o === r[P.status] ? ' selected' : '') + '>' + e(o) + '</option>'; }).join('') + '</select></div>' +
             '<div class="au-field"><label for="pb_bio">Tentang</label><textarea class="input" id="pb_bio" name="bio" rows="4">' + e(r[k]) + '</textarea></div>' +
+            (P.pesan ? '<div class="au-field"><label for="pb_pesan">Boleh dikirimi pesan</label><select class="input" id="pb_pesan" name="pesan">' + [['Ya', 'Ya, izinkan'], ['Tidak', 'Tidak']].map(function(o) { return '<option value="' + o[0] + '"' + ((r[P.pesan] === 'Tidak' ? 'Tidak' : 'Ya') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div><small class="au-hint">Admin, balasan atas pesan Anda, dan pengumuman kursus tetap bisa masuk.</small>' : '') +
+            '<h3 style="margin:14px 0 4px">Kontak &amp; sosial media</h3><small class="au-hint" style="margin:0 0 10px">Opsional. Yang diisi akan tampil di profil publik.</small>' +
+            (P.kontak || []).map(function(c) { return '<div class="au-field"><label for="pb_k_' + c.k + '">' + e(c.label) + '</label><input class="input" id="pb_k_' + c.k + '" name="k_' + c.k + '" type="' + (c.jenis === 'email' ? 'email' : c.jenis === 'telepon' ? 'tel' : 'text') + '" maxlength="200" placeholder="' + e(c.contoh || '') + '" value="' + e(r[c.k] || '') + '"></div>'; }).join('') +
             '<div class="aksi-bar"><button type="submit" class="' + css.button + '" data-action="Update">Simpan</button>' + ui.btn('Batal', 'x', 'd.closePanel()', true, 'Cancel') + '</div></form>');
         ui.gambar();
     },
@@ -124,6 +220,9 @@ var auth = {
         if (ui.baris(A.tb).some(function(x) { return x.id != r.id && String(x[P.slug]).toLowerCase() === slug; })) { d.info('Slug sudah dipakai pengguna lain'); return false; }
         if ([P.terbuka, P.tertutup].indexOf(f.status) < 0) { d.info('Tampilan profil tidak sah'); return false; }
         var u = {}; u[P.slug] = slug; u[P.status] = f.status; u[P.bio || 'bio'] = f.bio;
+        if (P.pesan) { u[P.pesan] = f.pesan === 'Tidak' ? 'Tidak' : 'Ya'; }
+        var salah = (P.kontak || []).filter(function(c) { var h = auth.kontak(c, f['k_' + c.k]); if (h) { u[c.k] = h.v; } return !h; })[0];
+        if (salah) { d.info(salah.label + ' tidak valid'); return false; }
         auth.tulis(function() {
             ui.ubah(A.tb, r, u, function() {
                 d.closePanel(); d.info('Profil publik tersimpan');
@@ -219,6 +318,8 @@ var auth = {
 
     renderBox: function() {
         auth.terapkan();
+        var kunci = (auth.session() ? auth.session().email : '') + '|' + auth.peran() + '|' + auth.izinDelegasi().join();
+        if (auth.ketat() && window.menu && menu.build && auth._menu !== kunci) { auth._menu = kunci; var ul = document.getElementById('leftmenu'); if (ul) { ul.removeAttribute('data-mode'); menu.build(); } }
         var box = d.gebi('auth-box'); if (!box) return;
         var s = auth.session(), p = auth.peran();
         box.innerHTML = s
@@ -260,6 +361,7 @@ var auth = {
             return false;
         }
         auth.db.del('auth_fail');
+        if (auth.ketat() && ui.baris(appAkses.tb).some(function(r) { return String(r[appAkses.email]).toLowerCase() === u.email && r.status === 'Nonaktif'; })) { auth.msg('Akun ini dinonaktifkan.'); auth.refreshCap(); return false; }
         auth.db.set('auth_session', { email: u.email, name: u.name, at: Date.now() });
         // peran tanpa akses dashboard diarahkan ke beranda
         navigate(auth.izin('beranda', 'dashboard') ? auth.rute.setelah : auth.rute.beranda);
@@ -276,6 +378,8 @@ var auth = {
         if (!auth.checkCap()) return false;
         var users = auth.users();
         if (users.some(function(x) { return x.email === email; })) { auth.msg('Email sudah terdaftar. Silakan masuk.'); auth.refreshCap(); return false; }
+        var A = window.appAkses;
+        if (auth.ketat() && ui.baris(A.tb).some(function(r) { return String(r[A.email]).toLowerCase() === email && r[A.peran] !== A.bawaan; })) { auth.msg('Akun ini dikelola admin. Minta admin menyetel kata sandinya.'); auth.refreshCap(); return false; }
         var salt = auth.rand(16);
         users.push({ name: name, email: email, salt: salt, hash: await auth.hash(pw, salt), at: Date.now() });
         if (!auth.db.set('auth_users', users)) { auth.msg('Penyimpanan penuh, akun gagal dibuat.'); return false; }
@@ -326,14 +430,19 @@ var auth = {
             if (!r) { auth.shell('Profil tidak ditemukan', 'Tautan salah, atau profil belum ada di peramban ini.', '', '720px'); return; }
             if (r[P.status] !== P.terbuka) { auth.shell('Profil tidak dibagikan', 'Pemilik profil ini menjadikannya privat.', '', '720px'); return; }
             var pairs = (P.tampil || []).filter(function(k) { return r[k] !== '' && r[k] != null; }).map(function(k) { return [e(ui.judul(k)), ui.nilai(A.tb, k, r[k])]; });
-            var Rc = P.rincian, rin = '';
+            var Rc = P.rincian && (P.rincian.tb ? P.rincian : P.rincian[r[A.peran]]), rin = '';
             if (Rc && r[P.peserta] !== '' && r[P.peserta] != null) {
                 var rows = ui.baris(Rc.tb).filter(function(x) {
                     return x[Rc.fk] == r[P.peserta] && Object.keys(Rc.saring || {}).every(function(k) { return x[k] == Rc.saring[k]; });
                 });
                 rin = '<h3 style="margin:18px 0 8px">' + e(Rc.judul || ui.judul(Rc.tb)) + '</h3><div class="gTable">' + ui.table(ui.kolom(Rc.tb, Rc.kolom, hitung.kol), rows) + '</div>';
             }
-            auth.shell(e(r.nama), e(auth.label(r[A.peran])), ui.detail(pairs) + rin, '720px');
+            var saya = auth.akun(), kirim = '';
+            if (P.pesan && window.pesan) {
+                if (!saya) { kirim = r[P.pesan] === 'Tidak' ? '' : ui.btn('Masuk untuk kirim pesan', 'next', "navigate('auth/login/1')", true, 'Info'); }
+                else if (saya.id != r.id) { kirim = pesan.model.boleh(r) ? ui.btn('Kirim pesan', 'next', "navigate('pesan/tulis/u" + Number(r.id) + "')", true, 'Add') : '<p>Pengguna ini tidak menerima pesan.</p>'; }
+            }
+            auth.shell(e(r.nama), e(auth.label(r[A.peran])), ui.detail(pairs.concat(auth.daftarKontak(r))) + (kirim ? '<div class="aksi-bar" style="margin-top:12px">' + kirim + '</div>' : '') + rin, '720px');
         },
         login: function() {
             var demo = window.appAkses && appAkses.akunDemo ? '<div class="au-demo"><b>Akun demo:</b><br>' + appAkses.akunDemo.map(function(x) {
@@ -387,8 +496,10 @@ if (window.appAkses && window.d && d.service && d.service.req) {
     (function() {
         var asli = d.service.req;
         d.service.req = function(param, callback) {
-            if (auth.baca() && !auth._bebas && /^(create|update|delete)$/.test(param.mod)) { d.info('Peran ' + auth.peran() + ' hanya dapat membaca'); return; }
+            if (/^(create|update|delete)$/.test(param.mod) && !auth.bolehTulis(param)) { d.info(auth.ketat() ? 'Anda tidak berhak mengubah data ini' : 'Peran ' + auth.peran() + ' hanya dapat membaca'); return; }
             return asli.call(d.service, param, callback);
         };
     })();
 }
+// jalankan setelah dataset.js, *.data.js, dan config.js termuat
+auth.lengkapiKolom();

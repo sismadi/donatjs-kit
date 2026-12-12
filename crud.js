@@ -31,9 +31,9 @@ var crud = {
 
         M.model = {
             data: function() { return ui.data(tb); },
-            find: function(id) { return ui.rec(tb, id); },
+            find: function(id) { var r = ui.rec(tb, id); return r && (!window.auth || !auth.boleh || auth.boleh(tb, r)) ? r : undefined; },
             row: function(r) { return ui.baris2(tb, r); },
-            all: function() { return ui.baris(tb).map(M.model.row); },
+            all: function() { return (window.auth && auth.saring ? auth.saring(tb, ui.baris(tb)) : ui.baris(tb)).map(M.model.row); },
             rows: function() { return ui.filterRows(M.model.all(), M.view.filters, M.st.f, M.st.list.q, M.view.cari); },
             // rincian anak: baris tabel t2 milik induk id
             anak: function(t2, id) { var fk = kfk(M.node[t2]); return ui.baris(t2).filter(function(x) { return x[fk] == id; }).map(function(x) { return ui.baris2(t2, x); }); },
@@ -46,7 +46,7 @@ var crud = {
                 var s = String(p || '').split('.'), lv = [], node = M.root, i = 0;
                 while (i < s.length && node) {
                     var kid = node.anak.filter(function(a) { return a.tb === s[i + 1]; })[0] || node.anak[0];
-                    if (!ui.rec(node.tb, s[i])) { return null; }
+                    if (!ui.rec(node.tb, s[i]) || window.auth && auth.boleh && !auth.boleh(node.tb, ui.rec(node.tb, s[i]))) { return null; }
                     lv.push({ node: node, id: s[i], tab: kid ? kid.tb : '' });
                     if (s[i + 2] === undefined || !kid) { break; }
                     node = kid; i += 2;

@@ -661,3 +661,20 @@ body[data-palet="batu"]   { --pColor: #5b6770; --pDarkColor: #1f2933; --pLightCo
 body[data-palet="mawar"]  { --pColor: #be185d; --pDarkColor: #831843; --pLightColor: #fdecf1; }
 body[data-palet="emas"]   { --pColor: #a16207; --pDarkColor: #5c3a05; --pLightColor: #faf3dc; }
 
+
+/* ---- laporan kinerja dosen (kinerja.js): ringkasan angka dan judul bagian; tabel memakai gaya .dok ---- */
+.kin-ring { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin: 12px 0; }
+.kin-ring > div { border: 1px solid var(--pBorder); border-radius: 6px; padding: 8px; text-align: center; }
+.kin-ring b { display: block; font-size: 1.3rem; }
+.kin-ring span { font-size: .75rem; color: var(--pMuted); }
+.dok .kin-h { margin: 16px 0 6px; font-size: 1rem; }
+@media print { .dok .kin-h { break-after: avoid; } .kin-ring > div, .dok.kin tr { break-inside: avoid; } }
+
+/* ---- kartu kursus katalog (lms.view.kartu): ikon latar pojok kanan atas, jumlah peserta, status aktif ---- */
+.lp-kursus { position: relative; overflow: hidden; }
+.lp-kursus > svg { position: absolute; top: -30px; right: -30px; z-index: 0; stroke: var(--pDarkColor); transform: rotate(15deg) !important; opacity: .2 !important; pointer-events: none; }
+.lp-kursus > *:not(svg) { position: relative; z-index: 1; }
+.lp-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .85rem; font-weight: 600; }
+
+/* ---- pesan internal (pesan.js): isi pesan ---- */
+.ps-isi { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; margin: 8px 0; background: var(--pLightColor); border: 1px solid var(--pBorder); border-radius: 8px; }

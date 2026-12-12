@@ -4,7 +4,7 @@
 var menu = {
     RUTE: menuData.rute,
 
-    nav: function() { return menuData.nav; },
+    nav: function() { return window.auth && auth.menu ? auth.menu(menuData.nav) : menuData.nav; },
     anak: function(id) { return menu.nav().filter(function(n) { return n.parent_id == id; }); },
     path: function(n) { return menu.RUTE[n.url] || (n.url ? 'halaman/halaman/' + n.url : ''); },
     // kunci halaman = modul/fungsi (param diabaikan, mis. chip LRA Unit/Perusahaan tetap satu menu)
@@ -15,6 +15,8 @@ var menu = {
         var a = menu.nav().find(function(n) { return n.url && menu.kunci(menu.path(n)) === k; });
         // halaman detail bertab (modul/detail/param) ikut menu halaman induknya
         if (!a && k.split('/')[1] === 'detail') { a = menu.nav().find(function(n) { return n.url && menu.path(n).split('/')[0] === k.split('/')[0]; }); }
+        // halaman turunan (mis. pesan/baca) ikut satu-satunya menu dengan modul yang sama
+        if (!a && window.pesan) { var sm = menu.nav().filter(function(n) { return n.url && menu.path(n).split('/')[0] === k.split('/')[0]; }); if (sm.length === 1) { a = sm[0]; } }
         return a;
     },
     // grup (menu utama) dari item n

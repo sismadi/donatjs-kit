@@ -287,6 +287,25 @@ Batasan: keranjang hanya di memori (hilang saat halaman dimuat ulang); pembayara
 
 **Hanya untuk demo dan prototipe.** Akun, sesi, dan kode reset disimpan di `localStorage` peramban (kata sandi di-hash SHA-256 bergaram, kunci berawalan `appInfo.prefix`); kode reset ditampilkan di layar karena tidak ada email. Ini bukan kontrol akses yang aman: siapa pun yang bisa membuka konsol peramban bisa melewatinya, dan tiap perangkat punya akun sendiri. Login dan hak akses sungguhan memerlukan server dan ada di luar lingkup kit.
 
+### LMS dan hak akses (opsional)
+
+Modul tambahan, dimuat hanya oleh aplikasi yang memerlukan: `lms.js` (kursus, ujian, sertifikat; `appLms`), `pesan.js` (pesan internal), `kinerja.js` (laporan kinerja dosen). Urutan `<script>`: `kinerja.js` dan `pesan.js` setelah `laporan.js`; lalu `beranda.js`, `notif.js`, `auth.js`, `lms.js`, `menu.js`. `auth.js` harus dimuat setelah `app.js`, `<aplikasi>.data.js`, dan `config.js`.
+
+| Kunci | Isi |
+| --- | --- |
+| `appAkses.ketat` | `true` = menu disaring, rute ditolak, penulisan diperiksa. Otomatis aktif bila ada `admin`, `bebas`, `delegasi`, `milik`, atau `lihat` |
+| `appAkses.admin` | nama peran admin |
+| `appAkses.bebas` | rute tanpa login, `["modul/fungsi"]` |
+| `appAkses.aturan[peran].milik` / `.lihat` | kepemilikan baris (baca-tulis / baca saja), mis. `{"materi": "kursus_id.pengguna_id"}` |
+| `appAkses.delegasi` | `{tb, akun, izin, sampai, untuk, peta}`: hak sementara |
+| `appBeranda.peran` | menimpa `appBeranda` per peran (`tamu` atau nama peran) |
+| `appBeranda.cetak` | `{teks, menu}`: tombol cetak di dashboard |
+| `profilPublik.pesan` | nama kolom izin dikirimi pesan |
+| `profilPublik.kontak` | `[{k, label, jenis: email\|telepon\|url\|sosial, basis?, contoh?}]` |
+| `profilPublik.rincian` | satu rincian, atau per peran |
+
+Semua pembatasan hanya di antarmuka (peramban), bukan keamanan server.
+
 ## Pola yang dicontohkan
 
 | Pola | `kasir/` | `perpustakaan/` |

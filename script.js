@@ -1,16 +1,18 @@
 log=console.log.bind(window.console);
-var kitVersi = '2026-12-08e'; // naikkan tiap kit diunggah; muncul di Console agar mudah memastikan versi kit yang termuat
+var kitVersi = '2026-12-12a'; // naikkan tiap kit diunggah; muncul di Console agar mudah memastikan versi kit yang termuat
 log('donat', kitVersi);
 
 url=function(id){
     var slug = window.location.search.replace("?", "").toLowerCase();
     if(!slug) slug = "beranda/beranda/1"; // Default route
     let [app, func, param] = slug.split("/");
-    if (window.auth && auth.required && !auth.session() && app !== 'auth') { app = 'auth'; func = 'login'; param = '1'; }
+    if (window.auth && auth.required && !auth.session() && app !== 'auth' && !(auth.bebas && auth.bebas(app, func))) { app = 'auth'; func = 'login'; param = '1'; }
     document.body.classList.toggle('auth-mode', app === 'auth');
     if (window.auth) auth.renderBox();
     
-    try { if(window[app] && window[app].controller[func]) {
+    try { if (window.auth && auth.izin && app !== 'auth' && auth.session() && !auth.izin(app, func)) {
+        d.gebi('content').innerHTML = auth.ditolak(); ui.gambar();
+    } else if(window[app] && window[app].controller[func]) {
         window[app].controller[func](param)
         ActiveMenu(app)
     } else {
