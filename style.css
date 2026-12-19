@@ -305,44 +305,17 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 /* ===== profil: kartu samping + tile statistik ===== */
-.pf-layout { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; padding: 5px; }
-.pf-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.pf-body > .shadow { margin: 0; padding: 16px 18px; }
-.pf-body h3 { margin: 0 0 10px; font-size: 1.15em; }
-.pf-body p { margin: 0; color: #333; }
 
-.pf-side { margin: 0; padding: 24px 20px; text-align: center; }
-.pf-side h1 { margin: 14px 0 6px; font-size: 1.5em; line-height: 1.2; }
 .pf-avatar .img { width: 150px; height: 150px; object-fit: cover; border-radius: 50%; border: 5px solid var(--pColor); box-shadow: 0 0 0 4px var(--pLightColor); cursor: pointer; }
-.pf-badge { display: inline-block; padding: 1px 16px; border-radius: 999px; background: var(--pDarkColor); color: #fff; font-size: .9em; }
 .pf-handle { margin: 6px 0 0; color: var(--pMuted); }
-.pf-info { margin: 16px 0 0; text-align: left; }
+.pf-info { margin: 16px 0 0; text-align: left; width: 100%; }
 .pf-info li { display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-bottom: 1px solid var(--pBorder); overflow-wrap: anywhere; }
-.pf-info svg { width: 26px; height: 26px; flex-shrink: 0; }
 .pf-info a { color: inherit; text-decoration: none; }
 .pf-info a:hover { color: var(--pColor); text-decoration: underline; }
 .pf-bio { margin: 14px 0 0; color: var(--pMuted); font-size: .95em; }
-.pf-progress { display: flex; justify-content: space-between; margin-top: 16px; font-size: .9em; color: var(--pMuted); }
-.pf-side .progress-bar { height: 8px; margin: 4px 0 2px; }
 .pf-missing { display: block; color: var(--pMuted); text-align: left; margin-bottom: 4px; }
-.pf-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-.pf-btns button { width: 100%; justify-content: center; padding: 9px; background: var(--pCard); }
-.pf-btns button:hover { background: var(--pLightColor); }
-.pf-btns .pf-primary { background: var(--pColor); color: #fff; border-color: var(--pColor); }
-.pf-btns .pf-primary:hover { background: var(--pDarkColor); }
-.pf-btns svg { width: 20px; height: 20px; margin-right: 8px; }
-.pf-socials { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
-.pf-social { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--pBorder); border-radius: 8px; background: var(--pCard); }
-.pf-social:hover { background: var(--pLightColor); }
 
-.pf-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.pf-tile { padding: 14px 16px; border-radius: 10px; color: var(--pButtonColor); box-shadow: 0 4px 12px var(--pShadow); }
-.pf-tile-top { display: flex; align-items: center; gap: 10px; }
-.pf-tile-top b { font-size: 1.9em; line-height: 1.1; }
-.pf-tile-top svg { width: 36px; height: 36px; flex-shrink: 0; filter: none; }
-.pf-tile span { display: block; margin-top: 4px; }
 
-@media screen and (max-width: 900px) { .pf-layout { grid-template-columns: 1fr; } }
 
 /* ===== auth: login, register, lupa password ===== */
 body.auth-mode #menu, body.auth-mode #footer, body.auth-mode #header { display: none; }
@@ -602,7 +575,6 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 .lp-ico img, .lp-ico svg { width: 32px; height: 32px; }
 .lp-ico svg path { fill: #fff; }
 .pf-info svg path { fill: var(--pColor); }
-.pf-tile-top b { font-size: 2em; }
 @media screen and (max-width: 450px) { .dash #stat-cards .kpi-val { font-size: .9em; overflow-wrap: normal; white-space: nowrap; } .dash #stat-cards .artikel { margin: 2px 8px 8px; } }
 
 /* ---- landing: tombol slide, ikon besar putih; lonceng notifikasi sejajar chip profil; kelengkapan profil ---- */
@@ -671,10 +643,44 @@ body[data-palet="emas"]   { --pColor: #a16207; --pDarkColor: #5c3a05; --pLightCo
 @media print { .dok .kin-h { break-after: avoid; } .kin-ring > div, .dok.kin tr { break-inside: avoid; } }
 
 /* ---- kartu kursus katalog (lms.view.kartu): ikon latar pojok kanan atas, jumlah peserta, status aktif ---- */
-.lp-kursus { position: relative; overflow: hidden; }
-.lp-kursus > svg { position: absolute; top: -30px; right: -30px; z-index: 0; stroke: var(--pDarkColor); transform: rotate(15deg) !important; opacity: .2 !important; pointer-events: none; }
-.lp-kursus > *:not(svg) { position: relative; z-index: 1; }
-.lp-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .85rem; font-weight: 600; }
 
 /* ---- pesan internal (pesan.js): isi pesan ---- */
 .ps-isi { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; margin: 8px 0; background: var(--pLightColor); border: 1px solid var(--pBorder); border-radius: 8px; }
+
+/* ---- kartu bersama: ui.kartu dan ui.kisi (app.js) dipakai Belajar, Unduhan, Profil, dan landing ----
+   Warna dari variabel tema; sudut dan bayangan kartu mengikuti landing.css (data-sudut, data-kartu). */
+.kisi { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.kisi-1 { grid-template-columns: 1fr; }
+.kisi-2 { grid-template-columns: repeat(2, 1fr); }
+.kisi-3 { grid-template-columns: repeat(3, 1fr); }
+.kisi-4 { grid-template-columns: repeat(4, 1fr); }
+@media screen and (max-width: 900px) { .kisi-3, .kisi-4 { grid-template-columns: repeat(2, 1fr); } }
+@media screen and (max-width: 600px) { .kisi-2, .kisi-3, .kisi-4 { grid-template-columns: 1fr; } }
+.kisi > .card { margin: 0; }
+.card.tetap:hover { animation: none; }
+.card.aksen { border-top: 4px solid var(--aksen, var(--pColor)); }
+.card .artikel > .badge { align-self: flex-start; padding: 1px 10px; }
+.card .artikel > .aksi-bar { margin-top: auto; }
+.card .artikel > p { margin: 0; }
+.kartu-gambar { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+
+/* ---- profil: dua kolom (sisi + isi); kartunya ui.kartu ---- */
+.pf-layout { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; padding: 5px; }
+.pf-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pf-layout > .card, .pf-body > .card { margin: 0; }
+.pf-side .artikel { margin: 24px 20px; text-align: center; align-items: center; }
+.pf-side h1 { margin: 14px 0 6px; font-size: 1.5em; line-height: 1.2; }
+.pf-info svg { width: 26px; height: 26px; flex-shrink: 0; }
+.pf-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; width: 100%; }
+.pf-btns button { width: 100%; justify-content: center; }
+@media screen and (max-width: 900px) { .pf-layout { grid-template-columns: 1fr; } }
+
+/* ---- Belajar (lms.js) ---- */
+.lms-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .85rem; font-weight: 600; }
+.lms-teks { white-space: pre-wrap; }
+.lms-video { position: relative; padding-top: 56.25%; margin: 10px 0; }
+.lms-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lms-soal { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.lms-opsi { display: flex; gap: 8px; align-items: center; }
+.au-tautan { overflow-wrap: anywhere; }
+

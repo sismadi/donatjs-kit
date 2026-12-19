@@ -59,13 +59,14 @@
             var u = Number(ik.ukuran) > 0 ? Math.round(ik.ukuran) : 150, s = e(ikon) + '/' + u + 'x' + u;
             return ik.warna || ik.anim ? s + '/' + e(ik.warna || '') + '//' + e(ik.anim || '') : s;
         },
-        // variabel CSS pada .card (landing.css membacanya); kosong = nilai bawaan
-        gaya: function(ik) {
+        // variabel CSS pada .card (landing.css membacanya); kosong = nilai bawaan. css = isi atribut style, gaya = atributnya
+        css: function(ik) {
             var s = '';
             if (ik.opa !== undefined && isFinite(ik.opa)) { s += '--ikonOpa:' + Number(ik.opa) + ';'; }
             if (ik.putar !== undefined && isFinite(ik.putar)) { s += '--ikonPutar:' + Number(ik.putar) + 'deg;'; }
-            return s ? ' style="' + s + '"' : '';
+            return s;
         },
+        gaya: function(ik) { var s = M.model.css(ik); return s ? ' style="' + s + '"' : ''; },
         // judul: [[kata]] diberi warna tema (<em>); teks sudah di-escape lebih dulu, jadi aman
         sorot: function(t) { return e(M.model.teks(t)).replace(/\[\[(.+?)\]\]/g, '<em>$1</em>'); },
         // kelas posisi untuk elemen kartu; kb = bawaan, tanpa kelas
@@ -123,11 +124,11 @@
         kartu: function(ikon, judul, isi, o) {
             o = o || {};
             var ik = o.ik || M.model.ik(null, null);
-            var kelas = (o.kelas ? ' ' + o.kelas : '') + M.model.kelasPos(M.model.pos(ik.pos));
-            var img = ik.tampil === false || !ikon ? '' : '<img data-src="?' + M.model.src(ikon, ik) + '" alt="">';
             // o.tujuan = kartu dapat diklik (tujuan seperti tombol: #id, https, kunci menu, atau rute app/modul/1)
-            var klik = o.tujuan ? ' role="link" tabindex="0" onclick="' + M.nama + '.controller.buka(\'' + e(o.tujuan) + '\')"' : '';
-            return '<div class="' + (o.kol || 'col-1-3') + '"><div class="card shadow' + kelas + (klik ? ' lp-klik' : '') + '"' + M.model.gaya(ik) + klik + '>' + img + '<strong>' + judul + '</strong><div class="artikel">' + isi + '</div></div></div>';
+            return ui.kartu(ik.tampil === false ? '' : ikon, judul, isi, {
+                kol: o.kol || 'col-1-3', kelas: (o.kelas || '') + M.model.kelasPos(M.model.pos(ik.pos)), gaya: M.model.css(ik),
+                src: ikon ? M.model.src(ikon, ik) : '', klik: o.tujuan ? M.nama + ".controller.buka('" + e(o.tujuan) + "')" : ''
+            });
         },
         // kartu hasil ui.renderKpi (bagian angka): terapkan opsi ikon dengan mengganti kelas dan gambarnya
         kpiIkon: function(h, ikon, ik) {

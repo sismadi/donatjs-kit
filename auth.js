@@ -187,11 +187,11 @@ var auth = {
     kartuPublik: function() {
         var r = auth.akun(), P = window.profilPublik; if (!r || !P) { return ''; }
         var buka = r[P.status] === P.terbuka, e = ui.esc, u = auth.tautan(r[P.slug]);
-        return '<div class="shadow"><h3>Profil publik</h3><p>Status: ' + ui.badge(r[P.status] || P.tertutup, ui.warna(buka ? 'Aktif' : 'Nonaktif')) + ' &nbsp; Peran: <b>' + e(auth.label(r[appAkses.peran])) + '</b></p>' +
-            (buka ? '<p style="margin-top:8px;overflow-wrap:anywhere"><a href="' + e(u) + '">' + e(u) + '</a></p>' : '<p style="margin-top:8px">Profil ini privat. Hanya Anda yang dapat melihatnya.</p>') +
-            (P.pesan ? '<p style="margin-top:8px">Boleh dikirimi pesan: <b>' + (r[P.pesan] === 'Tidak' ? 'Tidak' : 'Ya') + '</b></p>' : '') +
-            (auth.daftarKontak(r).length ? '<div style="margin-top:8px">' + ui.detail(auth.daftarKontak(r)) + '</div>' : '') +
-            '<div class="aksi-bar" style="margin-top:12px">' + ui.btn('Atur profil publik', 'pen', 'auth.atur()', true, 'Info') + ui.btn('Salin tautan', 'file', 'auth.salin()', buka, 'Info') + ui.btn('Keluar', 'prev', 'auth.logout()', true, 'Back') + '</div></div>';
+        return ui.kartu('person', 'Profil publik', '<p>Status: ' + ui.badge(r[P.status] || P.tertutup, ui.warna(buka ? 'Aktif' : 'Nonaktif')) + ' &nbsp; Peran: <b>' + e(auth.label(r[appAkses.peran])) + '</b></p>' +
+            (buka ? '<p class="au-tautan"><a href="' + e(u) + '">' + e(u) + '</a></p>' : '<p>Profil ini privat. Hanya Anda yang dapat melihatnya.</p>') +
+            (P.pesan ? '<p>Boleh dikirimi pesan: <b>' + (r[P.pesan] === 'Tidak' ? 'Tidak' : 'Ya') + '</b></p>' : '') +
+            (auth.daftarKontak(r).length ? ui.detail(auth.daftarKontak(r)) : '') +
+            '<div class="aksi-bar">' + ui.btn('Atur profil publik', 'pen', 'auth.atur()', true, 'Info') + ui.btn('Salin tautan', 'file', 'auth.salin()', buka, 'Info') + ui.btn('Keluar', 'prev', 'auth.logout()', true, 'Back') + '</div>', { kelas: 'tetap' });
     },
     salin: function() {
         var r = auth.akun(); if (!r) { return; }

@@ -32,31 +32,30 @@ var lms = {
             var e = ui.esc, out = '', pdf = String(r.pdf || '').trim(), yt = String(r.youtube || '').trim();
             if (/^https?:\/\/\S+$/i.test(pdf)) { out += '<p><a class="button" href="' + e(pdf) + '" target="_blank" rel="noopener noreferrer">Buka PDF</a></p>'; }
             var m = yt.match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:\S*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#]\S*)?$/i);
-            if (m) { out += '<div style="position:relative;padding-top:56.25%;margin:10px 0"><iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '" title="Video YouTube" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>'; }
+            if (m) { out += '<div class="lms-video"><iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '" title="Video YouTube" allow="accelerometer; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>'; }
             return out;
         },
-        halaman: function(judul, sub, isi) { d.gebi('content').innerHTML = ui.panel(ui.head(ui.esc(judul), ui.esc(sub || '')), isi, window.menu ? menu.subnav() : ''); ui.tabsFit(); ui.gambar(); },
+        halaman: function(judul, sub, isi) { ui.halaman(judul, sub, isi); },
         kosong: function(judul, teks) { lms.view.halaman(judul, '', '<p>' + teks + '</p><div class="aksi-bar">' + ui.btn('Katalog', 'buku', "navigate('lms/katalog/1')", true) + '</div>'); },
         kartu: function(c) {
             var e = ui.esc, u = ui.rec(appAkses.tb, c.pengguna_id), aktif = c.status === appLms.terbit;
             var n = lms.model.rows('peserta').filter(function(p) { return p.kursus_id == c.id; }).length;
-            // ikon latar pojok kanan atas (gaya .lp-kursus > svg di style.css); jumlah peserta dan status aktif kursus
-            return '<div class="lp-card lp-kursus"><img data-src="?buku/150x150" alt=""><h3>' + e(c.nama) + '</h3><p>' + e(c.deskripsi) + '</p>' +
-                '<div class="lp-meta"><span>' + n.toLocaleString('id-ID') + ' peserta</span>' + ui.badge(aktif ? 'Aktif' : 'Nonaktif', ui.warna(aktif ? appLms.terbit : 'Draf')) + '</div>' +
+            return ui.kartu('buku', e(c.nama), '<p>' + e(c.deskripsi) + '</p>' +
+                '<div class="lms-meta"><span>' + n.toLocaleString('id-ID') + ' peserta</span>' + ui.badge(aktif ? 'Aktif' : 'Nonaktif', ui.warna(aktif ? appLms.terbit : 'Draf')) + '</div>' +
                 '<small>' + e((u && u.nama) || '-') + ' &middot; ' + lms.model.materi(c.id).length + ' materi' + (c.periode ? ' &middot; ' + e(c.periode) : '') + '</small>' +
-                '<div class="aksi-bar">' + ui.btn('Lihat kursus', 'next', "navigate('lms/kursus/" + e(c.slug) + "')", true) + '</div></div>';
+                '<div class="aksi-bar">' + ui.btn('Lihat kursus', 'next', "navigate('lms/kursus/" + e(c.slug) + "')", true) + '</div>');
         },
         grid: function() {
             var q = lms.q.toLowerCase(), l = lms.model.terbit().filter(function(c) { return (c.nama + ' ' + c.deskripsi).toLowerCase().indexOf(q) >= 0; });
-            return l.length ? '<div class="lp-grid lp-grid-3">' + l.map(lms.view.kartu).join('') + '</div>' : '<p>Kursus tidak ditemukan.</p>';
+            return l.length ? ui.kisi(l.map(lms.view.kartu), 3) : '<p>Kursus tidak ditemukan.</p>';
         }
     },
     controller: {
         katalog: function() {
             lms.q = '';
-            lms.view.halaman('Katalog Kursus', 'Kursus yang sudah terbit', '<input class="input" type="search" placeholder="Cari kursus" aria-label="Cari kursus" oninput="lms.controller.cari(this.value)" style="margin-bottom:12px"><div id="lms-grid">' + lms.view.grid() + '</div>');
+            lms.view.halaman('Katalog Kursus', 'Kursus yang sudah terbit', '<div class="aksi-bar">' + ui.search('lms.controller.kset', { q: '' }, 'Cari kursus') + '</div><div id="lms-grid">' + lms.view.grid() + '</div>');
         },
-        cari: function(v) { lms.q = v; d.gebi('lms-grid').innerHTML = lms.view.grid(); ui.gambar(); },
+        kset: function(k, v) { lms.q = v; d.gebi('lms-grid').innerHTML = lms.view.grid(); ui.gambar(); },
         kursus: function(slug) {
             var c = lms.model.rows('kursus').filter(function(x) { return String(x.slug).toLowerCase() === slug; })[0], e = ui.esc;
             if (!c || c.status !== appLms.terbit) { return lms.view.kosong('Kursus tidak ditemukan', 'Kursus belum terbit atau sudah dihapus.'); }
@@ -80,11 +79,11 @@ var lms = {
             if (!cid || cid === 'saya') { return lms.controller.saya(); }
             if (!p) { return lms.view.kosong('Belum terdaftar', 'Daftar dulu dari halaman kursus.'); }
             var s = lms.model.selesai(p), pr = lms.model.progres(p), crt = lms.model.sertif(p.pengguna_id, c.id);
-            var isi = ui.renderProgress([{ label: 'Materi selesai', value: s.length, percent: pr }], ['var(--pColor)']) + lms.model.materi(c.id).map(function(m) {
+            var isi = ui.renderProgress([{ label: 'Materi selesai', value: s.length, percent: pr }], ['var(--pColor)']) + ui.kisi(lms.model.materi(c.id).map(function(m) {
                 var ok = s.indexOf(String(m.id)) >= 0;
-                return '<div class="lp-card" style="margin:10px 0"><h3>' + e(m.nama) + (ok ? ' ' + ui.badge('Selesai', ui.warna('Selesai')) : '') + '</h3><p style="white-space:pre-wrap">' + e(m.isi) + '</p>' + lms.view.media(m) +
-                    (ok ? '' : '<div class="aksi-bar">' + ui.btn('Tandai selesai', 'check', 'lms.controller.tandai(' + c.id + ',' + m.id + ')', true, 'Add') + '</div>') + '</div>';
-            }).join('');
+                return ui.kartu(ok ? 'check' : 'buku', e(m.nama) + (ok ? ' ' + ui.badge('Selesai', ui.warna('Selesai')) : ''), '<p class="lms-teks">' + e(m.isi) + '</p>' + lms.view.media(m) +
+                    (ok ? '' : '<div class="aksi-bar">' + ui.btn('Tandai selesai', 'check', 'lms.controller.tandai(' + c.id + ',' + m.id + ')', true, 'Add') + '</div>'), { kelas: 'tetap' });
+            }), 1);
             isi += '<div class="aksi-bar">' + (crt ? ui.btn('Lihat sertifikat', 'printer', "navigate('cetak/dok/sertifikat." + crt.id + "')", true) : pr === 100 ? ui.btn('Ke ujian', 'pen', "navigate('lms/ujian/" + c.id + "')", true) : '<small>Ujian terbuka setelah semua materi selesai.</small>') + '</div>';
             lms.view.halaman(c.nama, pr + '% selesai', isi);
         },
@@ -117,11 +116,11 @@ var lms = {
             if (!st) {
                 return lms.view.halaman('Ujian ' + c.nama, soal.length + ' soal', '<p>Waktu ' + e(c.durasi) + ' menit, nilai lulus ' + e(c.lulus) + '.' + (p.nilai === '' ? '' : ' Nilai terakhir: <b>' + e(p.nilai) + '</b>.') + '</p><div class="aksi-bar">' + ui.btn('Mulai ujian', 'pen', 'lms.controller.mulai(' + c.id + ')', true, 'Add') + '</div>');
             }
-            lms.view.halaman('Ujian ' + c.nama, soal.length + ' soal', '<p>Sisa waktu: <b id="lms-sisa"></b></p>' + soal.map(function(s, i) {
-                return '<fieldset class="lp-card" style="margin:10px 0"><legend>Soal ' + (i + 1) + '</legend><p>' + e(s.nama) + '</p>' + lms.view.media(s) + ['A', 'B', 'C', 'D'].map(function(h) {
-                    return '<label style="display:flex;gap:8px;align-items:center"><input type="radio" name="s' + s.id + '" value="' + h + '"' + (st.jawab[s.id] === h ? ' checked' : '') + ' onchange="lms.controller.jawab(' + c.id + ',' + s.id + ',this.value)"> ' + e(s[h.toLowerCase()]) + '</label>';
-                }).join('') + '</fieldset>';
-            }).join('') + '<div class="aksi-bar">' + ui.btn('Kumpulkan', 'check', 'lms.controller.kumpul(' + c.id + ')', true, 'Add') + '</div>');
+            lms.view.halaman('Ujian ' + c.nama, soal.length + ' soal', '<p>Sisa waktu: <b id="lms-sisa"></b></p>' + ui.kisi(soal.map(function(s, i) {
+                return ui.kartu('pen', 'Soal ' + (i + 1), '<fieldset class="lms-soal" aria-label="Soal ' + (i + 1) + '"><p>' + e(s.nama) + '</p>' + lms.view.media(s) + ['A', 'B', 'C', 'D'].map(function(h) {
+                    return '<label class="lms-opsi"><input type="radio" name="s' + s.id + '" value="' + h + '"' + (st.jawab[s.id] === h ? ' checked' : '') + ' onchange="lms.controller.jawab(' + c.id + ',' + s.id + ',this.value)"> ' + e(s[h.toLowerCase()]) + '</label>';
+                }).join('') + '</fieldset>', { kelas: 'tetap' });
+            }), 1) + '<div class="aksi-bar">' + ui.btn('Kumpulkan', 'check', 'lms.controller.kumpul(' + c.id + ')', true, 'Add') + '</div>');
             var detak = function() {
                 var el = d.gebi('lms-sisa');
                 if (!el) { clearInterval(lms._t); return; }

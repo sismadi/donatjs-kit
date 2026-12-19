@@ -47,6 +47,50 @@ return `
 }).join('');
 },
 
+/* kartu gaya DonatJS: .card.shadow berlatar ikon svg/. Satu-satunya pembuat kartu: landing, Belajar (lms), Unduhan, Profil.
+   ikon = nama ikon svg/ (kosong = tanpa ikon); judul dan isi = html yang sudah aman (pakai ui.esc untuk teks dari data).
+   o = { src: isi data-src lengkap tanpa "?" (bawaan ikon/150x150), kelas, gaya: isi atribut style (variabel CSS, mis. --ikonOpa),
+         aksen: warna garis atas kartu, klik: kode onclick (kartu jadi tautan), kol: kelas kolom pembungkus (mis. col-1-3) } */
+kartu: function(ikon, judul, isi, o) {
+o = o || {};
+var gaya = (o.gaya || '') + (o.aksen ? '--aksen:' + o.aksen + ';' : '');
+var h = '<div class="card shadow' + (o.kelas ? ' ' + o.kelas : '') + (o.aksen ? ' aksen' : '') + (o.klik ? ' lp-klik' : '') + '"' + (gaya ? ' style="' + gaya + '"' : '') +
+(o.klik ? ' role="link" tabindex="0" onclick="' + o.klik + '"' : '') + '>' +
+(ikon ? '<img data-src="?' + (o.src || ui.esc(ikon) + '/150x150') + '" alt="">' : '') + (judul ? '<strong>' + judul + '</strong>' : '') + '<div class="artikel">' + isi + '</div></div>';
+return o.kol ? '<div class="' + o.kol + '">' + h + '</div>' : h;
+},
+
+// grid kartu: item = daftar html (hasil ui.kartu); kol = jumlah kolom di layar lebar (1-4), kosong = menyesuaikan lebar; satu kolom di ponsel
+kisi: function(item, kol) {
+return '<div class="kisi' + (kol ? ' kisi-' + Math.max(1, Math.min(4, kol | 0)) : '') + '">' + item.join('') + '</div>';
+},
+
+// true bila u aman dipakai sebagai alamat berkas atau gambar: https, http, atau jalur dari akar situs (menolak javascript: dan skema lain)
+urlAman: function(u) { return /^(https?:\/\/\S+|\/(?!\/)\S*)$/i.test(String(u || '').trim()); },
+
+// tombol unduh: berkas disimpan ke perangkat (atribut download); alamat tidak aman = tombol nonaktif
+unduh: function(label, href) {
+if (!ui.urlAman(href)) { return ui.btn(label, 'download', '', false); }
+return ui.btn(label, 'download', 'ui.unduhKlik(this)', true, 'Info').replace('<button ', '<button data-href="' + ui.esc(href) + '" ');
+},
+unduhKlik: function(b) {
+var a = document.createElement('a');
+a.href = b.getAttribute('data-href'); a.setAttribute('download', ''); a.rel = 'noopener';
+document.body.appendChild(a); a.click(); a.remove();
+},
+
+// atribut tema sudut dan kartu dari appBeranda.tema (nilainya dipakai landing.css), supaya halaman biasa mengikuti tema landing; kosong bila tema tidak diatur
+temaAttr: function() {
+var t = (window.appBeranda && appBeranda.tema) || {};
+return ['sudut', 'kartu'].map(function(k) { return typeof t[k] === 'string' && /^[a-z]+$/.test(t[k]) ? ' data-' + k + '="' + t[k] + '"' : ''; }).join('');
+},
+
+// halaman standar: kepala (ui.head) + panel + subnav menu; satu pintu untuk lms dan halaman sejenisnya
+halaman: function(judul, sub, isi) {
+d.gebi('content').innerHTML = ui.panel(ui.head(ui.esc(judul), ui.esc(sub || '')), isi, window.menu ? menu.subnav() : '').replace('<div class="dash">', '<div class="dash"' + ui.temaAttr() + '>');
+ui.tabsFit(); ui.gambar();
+},
+
 renderBars: function(items, satuan) {
 const max = Math.max.apply(null, items.map(i => i.value)) || 1;
 return `<div class="bars">` + items.map(i => `
@@ -139,7 +183,7 @@ return '<select class="input" style="flex:1;min-width:' + (min || 160) + 'px" on
 // kolom cari + baris per halaman; l = {q, rpp, page}
 search: function(fn, l, ph) {
 return '<input class="input" style="flex:2;min-width:180px" type="text" placeholder="' + ph + '" value="' + ui.esc(l.q) + '" onkeyup="' + fn + '(\'q\',this.value)">' +
-'<select class="input" onchange="' + fn + '(\'rpp\',this.value)">' + [5, 10, 50].map(function(n) { return '<option' + (n == l.rpp ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>';
+(l.rpp ? '<select class="input" onchange="' + fn + '(\'rpp\',this.value)">' + [5, 10, 50].map(function(n) { return '<option' + (n == l.rpp ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' : '');
 },
 
 /* filter toolbar bersama, dikendalikan konfigurasi per modul (defs); dipakai bersama ui.listPage.

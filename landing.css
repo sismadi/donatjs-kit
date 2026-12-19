@@ -135,19 +135,19 @@
 .lp-solo .card .artikel > .badge { align-self: flex-start; padding: 1px 10px; }
 
 /* ---- tema (appLanding.tema): font, sudut, kartu; palet ada di style.css (body[data-palet]) ----
-   Semua aturan dipicu atribut pada .lp-solo, jadi tanpa appLanding.tema tampilan tidak berubah. */
+   Sudut dan kartu dipicu atribut pada .lp-solo atau .dash (halaman biasa lewat ui.temaAttr); font hanya .lp-solo. Tanpa tema tampilan tidak berubah. */
 .lp-solo[data-font="serif"] { --f-display: Georgia, "Times New Roman", serif; }
 .lp-solo[data-font="mono"] { --f-display: var(--f-mono); --f-body: var(--f-mono); }
 
 .lp-solo[data-sudut="tajam"] { --rKartu: 2px; --rTombol: 2px; --rBesar: 4px; }
 .lp-solo[data-sudut="bulat"] { --rKartu: 24px; --rTombol: 999px; --rBesar: 32px; }
-.lp-solo[data-sudut] .card, .lp-solo[data-sudut] .lp-kode, .lp-solo[data-sudut] .lp-tags span, .lp-solo[data-sudut] .lp-about li { border-radius: var(--rKartu); }
-.lp-solo[data-sudut] .lp-btn, .lp-solo[data-sudut] .lp-aksi-sec .lp-btn, .lp-solo[data-sudut] .button { border-radius: var(--rTombol); }
-.lp-solo[data-sudut] .lp-slider, .lp-solo[data-sudut] .lp-cta { border-radius: var(--rBesar); }
+:is(.lp-solo, .dash)[data-sudut] .card, :is(.lp-solo, .dash)[data-sudut] .lp-kode, :is(.lp-solo, .dash)[data-sudut] .lp-tags span, :is(.lp-solo, .dash)[data-sudut] .lp-about li { border-radius: var(--rKartu); }
+:is(.lp-solo, .dash)[data-sudut] .lp-btn, :is(.lp-solo, .dash)[data-sudut] .lp-aksi-sec .lp-btn, :is(.lp-solo, .dash)[data-sudut] .button { border-radius: var(--rTombol); }
+:is(.lp-solo, .dash)[data-sudut] .lp-slider, :is(.lp-solo, .dash)[data-sudut] .lp-cta { border-radius: var(--rBesar); }
 
-.lp-solo[data-kartu="datar"] .card.shadow:not(.lp-pick) { box-shadow: none; border: 0; background: var(--pLightColor); }
-.lp-solo[data-kartu="garis"] .card.shadow:not(.lp-pick) { box-shadow: none; border: 2px solid var(--pBorder); }
-.lp-solo[data-kartu="datar"] .card:hover, .lp-solo[data-kartu="garis"] .card:hover { box-shadow: none; }
+:is(.lp-solo, .dash)[data-kartu="datar"] .card.shadow:not(.lp-pick) { box-shadow: none; border: 0; background: var(--pLightColor); }
+:is(.lp-solo, .dash)[data-kartu="garis"] .card.shadow:not(.lp-pick) { box-shadow: none; border: 2px solid var(--pBorder); }
+:is(.lp-solo, .dash)[data-kartu="datar"] .card:hover, :is(.lp-solo, .dash)[data-kartu="garis"] .card:hover { box-shadow: none; }
 
 /* ---- layout hero (appLanding.hero.layout atau slides[].layout): split = bawaan, tanpa kelas ----
    Di tengah, polos, dan foto, ikon besar (art) disembunyikan, termasuk latar ikonPos. */
