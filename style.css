@@ -51,7 +51,9 @@
   .menu::before {
     content: "";
     position: absolute;
-    inset: -40%;
+    /* Sidebar sempit dan tinggi: bila lapisan hanya -40%, sudut-sudutnya kosong setelah diputar -18deg.
+       Samping dilebarkan jauh (vmax) agar ikon selalu memenuhi sidebar, atas-bawah -50%. */
+    inset: -50% -150vmax;
     background-image:
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23ffffff14' d='M12 10C7 5 4 14 12 17 20 14 17 5 12 10M12 22A8 8 0 0112 2 8 8 0 0112 22Z'/></svg>");
     background-repeat: repeat;
@@ -85,6 +87,7 @@
   .menu li { display: flex; justify-content: center; align-items: center; padding: 10px 15px; cursor: pointer; transition: all 0.3s ease;}
   .menu .sidebar-footer { display: none; }
   .menu .sidebar-header p { display: none; }
+  .menu::before { inset: 0; transform: none; }   /* bar tipis: tanpa rotasi, pola penuh di seluruh bar */
   
   .menu { flex-direction: row; align-items: center; justify-content: space-between; }
 }
@@ -687,4 +690,3 @@ body[data-palet="emas"]   { --pColor: #a16207; --pDarkColor: #5c3a05; --pLightCo
 .lms-soal { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .lms-opsi { display: flex; gap: 8px; align-items: center; }
 .au-tautan { overflow-wrap: anywhere; }
-
