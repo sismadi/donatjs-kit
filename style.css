@@ -87,7 +87,6 @@
   .menu li { display: flex; justify-content: center; align-items: center; padding: 10px 15px; cursor: pointer; transition: all 0.3s ease;}
   .menu .sidebar-footer { display: none; }
   .menu .sidebar-header p { display: none; }
-  .menu::before { inset: 0; transform: none; }   /* bar tipis: tanpa rotasi, pola penuh di seluruh bar */
   
   .menu { flex-direction: row; align-items: center; justify-content: space-between; }
 }
