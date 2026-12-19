@@ -187,3 +187,8 @@
 .lp-g-teks .lp-section .lp-pill { display: inline-block; }
 .lp-g-teks .lp-section .lp-pill, .lp-g-teks .lp-section h2, .lp-g-teks .lp-section .lp-sub { transform: translate3d(0, var(--gy, 0px), 0); will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .lp-g-zoom .lp-foto, .lp-g-hero .lp-foto, .lp-g-hero .lp-hero-bg, .lp-g-latar .lp-latar, .lp-g-kartu .card.shadow { transform: none; transition: none; } .lp-g-teks .lp-slide-text, .lp-g-teks .lp-section .lp-pill, .lp-g-teks .lp-section h2, .lp-g-teks .lp-section .lp-sub { transform: none; opacity: 1; } }
+
+/* kartu yang bisa diklik (kartu[].tujuan, bagian menu di beranda) */
+.lp-solo .card.lp-klik { cursor: pointer; }
+.lp-solo .card.lp-klik:focus-visible { outline: 3px solid var(--pColor); outline-offset: 2px; }
+.lp-solo .card .lp-info { display: block; margin-top: auto; padding-top: 8px; color: var(--pColor); font-weight: 600; }

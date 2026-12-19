@@ -95,9 +95,50 @@ var beranda = {
         return '<button type="button" class="profil-chip" title="Profil saya" onclick="navigate(\'beranda/profil/1\')"><img alt="" src="' + ui.avatar(p.nama, beranda.model.foto()) + '"><span>' + ui.esc(p.nama.split(' ')[0]) + '</span></button>';
     },
 
+    // ---- landing lewat mesin bersama (landing.js, lp.buat) ----
+    // Aktif bila landing.js dimuat dan appBeranda (atau peran) memuat salah satu kunci landing: bagian | hero | tema | gerak.
+    // Tanpa itu, beranda memakai tampilan lama di bawah (view.landing lama), jadi aplikasi yang sudah ada tidak berubah.
+    pakaiLp: function() { var c = beranda.cfg(); return !!(window.lp && (c.bagian || c.hero || c.tema || c.gerak)); },
+    // bagian bawaan (config lama): angka, kelompok menu, alur, ajakan
+    bagianBawaan: function() {
+        var A = beranda.cfg().alur, I = beranda.cfg();
+        return [{ tipe: 'kpi' }, { tipe: 'menu', id: 'kelompok', eyebrow: 'Layanan', judul: 'Kelompok menu', teks: 'Pilih kelompok untuk membuka halaman pertamanya; halaman lain ada di menu kiri.' }]
+            .concat(A ? [{ tipe: 'langkah', id: 'alur', eyebrow: 'Alur', judul: A.judul, teks: A.teks, langkah: A.langkah }] : [])
+            .concat([{ tipe: 'cta', id: 'mulai', nav: 'Mulai', ikon: 'donat', judul: 'Mulai dari ringkasan hari ini', teks: 'Lihat ' + I.istilah.toLowerCase() + ' yang ' + I.tungguTeks + ' dan angka terbaru.', tombol: [['Buka Dashboard', 'dashboard'], ['Profil Saya', 'profil']] }]);
+    },
+    // appBeranda -> bentuk appLanding. Kunci landing (tema, hero, gerak, ikon*, detik, logo, nav, footer, slides, bagian) dibaca apa adanya dari cfg().
+    lpCfg: function() {
+        var c = beranda.cfg(), m = beranda.model, A = { merek: appInfo.nama, detik: c.detik || 6, seo: false, teksFn: m.teks };
+        ['tema', 'hero', 'gerak', 'logo', 'footer'].forEach(function(k) { if (c[k]) { A[k] = c[k]; } });
+        Object.keys(c).forEach(function(k) { if (/^ikon/.test(k)) { A[k] = c[k]; } });
+        A.slides = (c.slides || []).map(function(x) { return Object.assign({}, x, { pill: x.pill || appInfo.organisasi }); });
+        A.bagian = c.bagian || beranda.bagianBawaan();
+        // menu atas: c.nav, atau dari bagian yang punya id (teks tautan = nav | eyebrow | judul)
+        A.nav = c.nav || { tautan: A.bagian.filter(function(b) { return b.id && (b.nav || b.eyebrow || b.judul); }).map(function(b) { return [b.nav || b.eyebrow || b.judul, b.id]; }), tombol: ['Dashboard', 'dashboard'] };
+        A.tipe = {
+            // angka dari data hidup (kpi appBeranda, atau b.item = spesifikasi KPI); tampil sebagai bagian angka landing
+            kpi: function(b, M) {
+                var spek = b.item || c.kpi || [];
+                return M.view.bagian.angka({ item: spek.map(beranda.model.kpi1).map(function(x) { return { nama: x.nama, icon: x.icon, isi: String(x.isi) }; }), ikonPos: b.ikonPos });
+            },
+            // kelompok menu (menu utama aplikasi) sebagai kartu yang bisa diklik
+            menu: function(b, M) {
+                var kel = menu.anak(0).filter(function(n) { return menu.anak(n.id).length; });
+                return M.view.bagian.kartu(Object.assign({}, b, { kolom: kel.length > 3 ? 4 : 3, item: kel.map(function(n) {
+                    var kids = menu.anak(n.id);
+                    return { ikon: n.ikon || 'database', judul: n.nama, tujuan: menu.path(kids[0]), teks: kids.slice(0, 4).map(function(k) { return k.nama; }).join(', ') + (kids.length > 4 ? ' dan ' + (kids.length - 4) + ' lainnya' : '') + '.', info: kids.length + ' halaman' };
+                }) }));
+            }
+        };
+        return A;
+    },
+    // instance mesin; dibuat ulang tiap render karena cfg() bergantung peran dan data
+    lp: null,
+
     view: {
         // ---- landing ----
         landing: function() {
+            if (beranda.pakaiLp()) { beranda.lp = lp.buat(beranda.lpCfg(), 'beranda.lp'); beranda.lp.controller.landing(); return; }
             var m = beranda.model, e = ui.esc;
             var angka = m.kpi().map(function(x) { return [x.isi, x.nama]; }), A = beranda.cfg().alur;
             var ico = ['t0', 't1', 't0', 't1'];
@@ -198,3 +239,9 @@ var beranda = {
         }
     }
 };
+
+// palet dari appBeranda.tema dipasang sekali di body saat dimuat, supaya semua halaman aplikasi (bukan hanya beranda) memakai warna yang sama
+(function() {
+    var t = window.appBeranda && appBeranda.tema, ok = ['laut', 'hutan', 'senja', 'anggur', 'batu', 'mawar', 'emas'];
+    if (t && ok.indexOf(t.palet) >= 0 && document.body) { document.body.setAttribute('data-palet', t.palet); }
+})();

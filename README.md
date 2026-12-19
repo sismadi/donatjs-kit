@@ -332,3 +332,15 @@ Opsi `tema` dan `hero` (palet, font, sudut, kartu, layout hero, foto hero) juga 
 - `apple-touch-icon` di `index.html` menunjuk ke `donat.id`; ganti dengan ikon aplikasi saat membuat PWA (manifest dan service worker belum ada).
 - Di luar lingkup kit: backend, login dan hak akses, audit trail, upload berkas, ekspor PDF/Excel, integrasi API, perhitungan yang mengubah data antar tabel (mis. stok otomatis), denda otomatis dari tanggal.
 - Asal kit: diturunkan dari DonatJS Kit; lapisan proyek lama (`app.data.js`, `menu.data.js`, `dataset.js`, `hitung.js`, `laporan.js`, `beranda.js`, `notif.js`) kini generik atau digabung ke `config.js` dan `<aplikasi>.data.js`.
+
+## Beranda memakai mesin landing
+
+`landing.js` kini memuat mesin bersama `lp.buat(config, nama)`. `landing` (appLanding) dan `beranda` (appBeranda) membuat instance masing-masing, jadi hero, tema, gerak, ikon, dan bagian tampil dengan kode yang sama.
+
+- Aktif bila `landing.js` dimuat (sebelum `beranda.js`, dan `landing.css` setelah `style.css`) dan `appBeranda` atau `appBeranda.peran[...]` memuat salah satu kunci `bagian`, `hero`, `tema`, `gerak`. Tanpa itu beranda tetap memakai tampilan lama.
+- Kunci landing yang dibaca dari `appBeranda`: `tema`, `hero` (termasuk `tinggi`, `tinggiPonsel`, `gelap`, `gen`), `gerak`, `ikon*`, `logo`, `detik`, `nav`, `footer`, `slides`, `bagian`. Isi per peran menimpa kunci yang sama.
+- `bagian` memakai tipe landing (`angka`, `langkah`, `kartu`, `banding`, `faq`, `cta`, dll.) ditambah dua tipe beranda: `kpi` (angka dari data hidup, bawaan `appBeranda.kpi`) dan `menu` (kartu kelompok menu yang bisa diklik). Tanpa `bagian`: kpi, menu, alur, ajakan.
+- Tujuan tombol dan `kartu[].tujuan`: `#id`, alamat https, kunci menu (`menuData.rute`), atau rute `app/modul/halaman`.
+- `appBeranda.tema.palet` dipasang di `body` sekali saat `beranda.js` dimuat, sehingga seluruh halaman aplikasi ikut palet itu. Font, sudut, dan kartu hanya berlaku di beranda.
+- Mesin menerima `config.tipe = {nama: function(b, M)}` untuk tipe bagian tambahan, `config.teksFn` untuk penanda teks tambahan, dan `config.seo = false` untuk mematikan JSON-LD.
+- Ilustrasi hero (`hero.gen`) memerlukan `gen.js` dan `gen.data.js`; keduanya membaca konfigurasi aktif dari `window.lpAktif` bila tidak ada `appLanding`.

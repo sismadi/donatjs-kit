@@ -8,10 +8,16 @@
    Tema (appLanding.tema = {palet, font, sudut, kartu}): palet dipasang di body (data-palet; definisi warna di style.css), font/sudut/kartu di pembungkus .lp-solo (aturan di landing.css).
    Gerak (appLanding.gerak = {hero, latar, kartu}): parallax dan interaksi kartu, opt-in; lihat controller.gerak.
    Hero (appLanding.hero = {layout, foto}; slides[] boleh menimpa layout, foto, fotoAlt): layout split (bawaan) | tengah | polos | foto. Foto hanya URL https, data:image, atau jalur dari akar situs.
+   Mesin bersama: lp.buat(config, nama) mengembalikan satu instance (model, view, controller.html/pasang). landing = lp.buat(appLanding, 'landing');
+   beranda.js membuat instance sendiri dari appBeranda (beranda.lpCfg) sehingga hero, tema, gerak, dan bagian beranda memakai kode yang sama.
+   Pemakai mesin boleh menambah tipe bagian lewat config.tipe = {nama: function(b, M) -> html} dan penanda teks lewat config.teksFn; config.seo = false mematikan JSON-LD.
    Menambah bagian = menambah entri data. Tipe bagian baru = satu fungsi di M.view.bagian. Komponen bersama: lihat ui di app.js. */
-if (window.appLanding) {
 (function() {
-    var A = appLanding, e = ui.esc, M = window.landing = {};
+    // mesin landing bersama: lp.buat(config, nama) -> {model, view, controller}. nama = jalur global instance (dipakai atribut onclick).
+    // Dipakai landing (appLanding) dan beranda.js (appBeranda yang memakai kunci landing); lihat beranda.lpCfg.
+    var lp = window.lp = {};
+    lp.buat = function(A, nama) {
+    var e = ui.esc, M = { nama: nama };
     M.st = { f: {}, list: { q: '', rpp: A.rpp || 10, page: 1 }, sim: null, defs: null };
 
     // bagian pertama menurut tipe (kosong bila tidak ada)
@@ -67,8 +73,12 @@ if (window.appLanding) {
         // {demo} dan {kontak} -> alamat dasar
         alamat: function(u) { return String(u == null ? '' : u).replace(/\{kontak\}/g, A.kontak || '').replace(/\{demo\}/g, A.demo || ''); },
         // {aplikasi} = jumlah baris katalog, {harga} = paket termurah
+        // A.teksFn (opsional) = penanda tambahan dari pemakai mesin ini, mis. {tunggu} di beranda
         teks: function(t) {
-            return String(t).replace(/\{aplikasi\}/g, M.model.all().length).replace(/\{harga\}/g, ui.uang(M.model.minHarga()));
+            t = A.teksFn ? A.teksFn(t) : String(t);
+            if (t.indexOf('{aplikasi}') >= 0) { t = t.replace(/\{aplikasi\}/g, M.model.all().length); }
+            if (t.indexOf('{harga}') >= 0) { t = t.replace(/\{harga\}/g, ui.uang(M.model.minHarga())); }
+            return t;
         },
         // data terstruktur (JSON-LD) dari data yang sama: Product, FAQPage, ItemList
         ld: function() {
@@ -93,13 +103,21 @@ if (window.appLanding) {
         defs: function() { if (!M.st.defs) { var k = cari1('katalog'); M.st.defs = ui.filterDefs(k.tb, [k.per], k.per); } return M.st.defs; },
         bar: function() {
             var k = cari1('katalog');
-            return { fn: 'landing.controller.filter', st: M.st.f, l: M.st.list, defs: M.view.defs(), rows: M.model.all, kolom: ui.cariDasar(k.tb), cari: { fn: 'landing.controller.kset', ph: k.cari } };
+            return { fn: '' + M.nama + '.controller.filter', st: M.st.f, l: M.st.list, defs: M.view.defs(), rows: M.model.all, kolom: ui.cariDasar(k.tb), cari: { fn: '' + M.nama + '.controller.kset', ph: k.cari } };
         },
         // atribut tema pada pembungkus .lp-solo (font, sudut, kartu); palet dipasang di body oleh controller.tema
         atribut: function() {
             return ['font', 'sudut', 'kartu'].map(function(k) { var v = M.model.tema(k); return v ? ' data-' + k + '="' + v + '"' : ''; }).join('');
         },
 
+        // variabel CSS hero pada .lp-solo: tinggi tetap slide (hero.tinggi, hero.tinggiPonsel) dan kepekatan lapisan foto (hero.gelap); landing.css membacanya
+        ukuran: function() {
+            var h = A.hero || {}, s = '', tinggi = function(v) { return typeof v === 'number' && v > 0 ? v + 'px' : (/^\d*\.?\d+(px|vh|rem|em)$/.test(String(v)) ? String(v) : ''); };
+            if (tinggi(h.tinggi)) { s += '--lpT:' + tinggi(h.tinggi) + ';'; }
+            if (tinggi(h.tinggiPonsel)) { s += '--lpTp:' + tinggi(h.tinggiPonsel) + ';'; }
+            if (h.gelap !== undefined && h.gelap !== null && h.gelap !== '' && isFinite(h.gelap)) { s += '--lpGelap:' + Math.max(0, Math.min(1, Number(h.gelap))) + ';'; }
+            return s ? ' style="' + s + '"' : '';
+        },
         // kartu gaya DonatJS: latar ikon svg/ (pola ui.renderKpi); isi = html yang sudah aman
         // o = { kol, kelas, ik }: ik = opsi ikon dari M.model.ik (pos, ukuran, warna, opa, anim, putar, tampil); tanpa ik = bawaan appLanding
         kartu: function(ikon, judul, isi, o) {
@@ -107,7 +125,9 @@ if (window.appLanding) {
             var ik = o.ik || M.model.ik(null, null);
             var kelas = (o.kelas ? ' ' + o.kelas : '') + M.model.kelasPos(M.model.pos(ik.pos));
             var img = ik.tampil === false || !ikon ? '' : '<img data-src="?' + M.model.src(ikon, ik) + '" alt="">';
-            return '<div class="' + (o.kol || 'col-1-3') + '"><div class="card shadow' + kelas + '"' + M.model.gaya(ik) + '>' + img + '<strong>' + judul + '</strong><div class="artikel">' + isi + '</div></div></div>';
+            // o.tujuan = kartu dapat diklik (tujuan seperti tombol: #id, https, kunci menu, atau rute app/modul/1)
+            var klik = o.tujuan ? ' role="link" tabindex="0" onclick="' + M.nama + '.controller.buka(\'' + e(o.tujuan) + '\')"' : '';
+            return '<div class="' + (o.kol || 'col-1-3') + '"><div class="card shadow' + kelas + (klik ? ' lp-klik' : '') + '"' + M.model.gaya(ik) + klik + '>' + img + '<strong>' + judul + '</strong><div class="artikel">' + isi + '</div></div></div>';
         },
         // kartu hasil ui.renderKpi (bagian angka): terapkan opsi ikon dengan mengganti kelas dan gambarnya
         kpiIkon: function(h, ikon, ik) {
@@ -118,7 +138,7 @@ if (window.appLanding) {
         },
         // tombol hero dan penutup: n = urutan (pertama menonjol, berikutnya garis)
         tombol: function(t, n) {
-            return '<button type="button" class="lp-btn ' + (n ? 'lp-btn-ghost' : 'lp-btn-accent') + '" onclick="landing.controller.buka(\'' + e(t[1]) + '\')">' + e(t[0]) + '</button>';
+            return '<button type="button" class="lp-btn ' + (n ? 'lp-btn-ghost' : 'lp-btn-accent') + '" onclick="' + M.nama + '.controller.buka(\'' + e(t[1]) + '\')">' + e(t[0]) + '</button>';
         },
         // daftar bercentang: item = teks atau [teks, 1|0]; 0 = tidak termasuk (ikon x, redup)
         ul: function(items, ikon, kelas) {
@@ -131,7 +151,7 @@ if (window.appLanding) {
             // b.tombol = [[label, tujuan], [label, tujuan]]: dua tombol di bawah teks (pertama terisi, kedua bergaris)
             // hanya array: pada tipe katalog, tombol = teks tombol kartu aplikasi (string), bukan tombol bagian
             var aksi = Array.isArray(b.tombol) ? '<div class="lp-aksi-sec">' + b.tombol.map(function(t, i) {
-                return '<button type="button" class="lp-btn ' + (i ? 'lp-btn-garis' : 'lp-btn-solid') + '" onclick="landing.controller.buka(\'' + e(t[1]) + '\')">' + e(M.model.teks(t[0])) + '</button>';
+                return '<button type="button" class="lp-btn ' + (i ? 'lp-btn-garis' : 'lp-btn-solid') + '" onclick="' + M.nama + '.controller.buka(\'' + e(t[1]) + '\')">' + e(M.model.teks(t[0])) + '</button>';
             }).join('') + '</div>' : '';
             return '<span class="lp-pill">' + e(b.eyebrow) + '</span><h2>' + M.model.sorot(b.judul) + '</h2>' + (b.teks ? '<p class="lp-sub">' + e(M.model.teks(b.teks)) + '</p>' : '') + aksi;
         },
@@ -151,15 +171,16 @@ if (window.appLanding) {
         sec: function(b, isi) { return '<section class="lp-section"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '>' + M.view.latar(b) + M.view.kepala(b) + isi + '</section>'; },
 
         navbar: function() {
-            var t = A.nav.tombol;
-            return ui.navbar(A.merek, A.nav.tautan, '<button type="button" class="lp-btn lp-btn-solid" onclick="landing.controller.buka(\'' + e(t[1]) + '\')">' + e(t[0]) + '</button>');
+            var t = (A.nav || {}).tombol;
+            if (!t) { return ui.navbar(A.merek, (A.nav || {}).tautan || []); }
+            return ui.navbar(A.merek, A.nav.tautan || [], '<button type="button" class="lp-btn lp-btn-solid" onclick="' + M.nama + '.controller.buka(\'' + e(t[1]) + '\')">' + e(t[0]) + '</button>');
         },
         slider: function() {
             return ui.slider(A.slides.map(function(x, i) {
                 var lay = M.model.layout(x), foto = lay === 'foto' ? M.model.gambar(x.foto || (A.hero || {}).foto) : '';
                 if (lay === 'foto' && !foto) { lay = 'split'; }   // layout foto tanpa gambar yang sah: kembali ke bawaan
                 return { kelas: x.kelas + (lay === 'split' ? '' : ' lh-' + lay), isi: (foto ? '<img class="lp-foto" src="' + e(foto) + '" alt="' + e(x.fotoAlt || '') + '"' + (i ? ' loading="lazy"' : '') + '>' : '') +
-                    '<div class="lp-slide-text"><span class="lp-pill">' + e(x.pill) + '</span><h1>' + M.model.sorot(x.judul) + '</h1><p>' + e(M.model.teks(x.teks)) + '</p><div class="lp-aksi">' + x.tombol.map(M.view.tombol).join('') + '</div></div>' +
+                    '<div class="lp-slide-text"><span class="lp-pill">' + e(x.pill || A.merek) + '</span><h1>' + M.model.sorot(x.judul) + '</h1><p>' + e(M.model.teks(x.teks)) + '</p><div class="lp-aksi">' + (x.tombol || []).map(M.view.tombol).join('') + '</div></div>' +
                     '<div class="lp-slide-art">' + (x.ikonPos ? '<span class="lp-hero-bg ik-' + e(x.ikonPos) + '"><img data-src="?' + e(x.latar || x.art) + '/460x460" alt=""></span>' : '') + '<span class="lp-ikon"><img data-src="?' + e(x.art) + '/150x150" alt=""></span></div>' };
             }), A.detik || 6);
         },
@@ -175,8 +196,8 @@ if (window.appLanding) {
             var rows = st.tiket.map(function(t, i) { return { id: i + 1, no: t.no, nama: t.nama, status: t.status }; });
             return '<small>' + e(s.sedang) + '</small><div class="kpi-val">' + (cur ? e(cur.no) + ' <small>' + e(s.ke) + ' ' + cur.lk + '</small>' : '-') + '</div>' +
                 ui.table([{ t: 'No', k: 'no' }, { t: 'Nama', k: 'nama' }, { t: 'Status', v: function(r) { return ui.badge(r.status, ui.warna(r.status)); } }], rows) +
-                '<div class="aksi-bar">' + ui.btn(s.tambah, 'plus', 'landing.controller.simTambah()', true) + ui.btn(s.lanjut, 'next', 'landing.controller.simLanjut()', !!(cur || tunggu), 'Info') + '</div>' +
-                '<small>' + e(s.catatan) + ' <a href="javascript:void(0)" onclick="landing.controller.buka(\'' + e(s.buka[1]) + '\')">' + e(s.buka[0]) + '</a></small>';
+                '<div class="aksi-bar">' + ui.btn(s.tambah, 'plus', '' + M.nama + '.controller.simTambah()', true) + ui.btn(s.lanjut, 'next', '' + M.nama + '.controller.simLanjut()', !!(cur || tunggu), 'Info') + '</div>' +
+                '<small>' + e(s.catatan) + ' <a href="javascript:void(0)" onclick="' + M.nama + '.controller.buka(\'' + e(s.buka[1]) + '\')">' + e(s.buka[0]) + '</a></small>';
         },
 
         // satu fungsi per tipe bagian
@@ -203,13 +224,14 @@ if (window.appLanding) {
             },
             // cara kerja: pohon berkas + cuplikan config di kiri, langkah bernomor di kanan (pola alur landing kit)
             langkah: function(b) {
-                return '<section class="lp-section" id="' + e(b.id) + '">' + M.view.latar(b) + '<div class="lp-about"><div>' + M.view.kepala(b) +
-                    '<pre class="lp-kode">' + e(b.tree.join('\n')) + '</pre><pre class="lp-kode">' + e(b.kode.join('\n')) + '</pre></div>' +
-                    '<ul>' + b.langkah.map(function(x, i) { return '<li><b>' + (i + 1) + '. ' + e(x[0]) + '</b><br><small>' + e(x[1]) + '</small></li>'; }).join('') + '</ul></div></section>';
+                return '<section class="lp-section"' + (b.id ? ' id="' + e(b.id) + '"' : '') + '>' + M.view.latar(b) + '<div class="lp-about"><div>' + M.view.kepala(b) +
+                    // tree dan kode opsional (tanpa keduanya, hanya judul dan teks di kiri)
+                    (b.tree ? '<pre class="lp-kode">' + e(b.tree.join('\n')) + '</pre>' : '') + (b.kode ? '<pre class="lp-kode">' + e(b.kode.join('\n')) + '</pre>' : '') + '</div>' +
+                    '<ul>' + b.langkah.map(function(x, i) { return '<li><b>' + (i + 1) + '. ' + e(x[0]) + '</b><br><small>' + e(M.model.teks(x[1])) + '</small></li>'; }).join('') + '</ul></div></section>';
             },
             kartu: function(b) {
                 return M.view.sec(b, '<div class="row card-container">' + b.item.map(function(x) {
-                    return M.view.kartu(x.ikon, e(x.judul), '<p>' + e(x.teks) + '</p>', { kol: 'col-1-' + (b.kolom || 3), ik: M.model.ik(x, b) });
+                    return M.view.kartu(x.ikon, e(x.judul), '<p>' + e(M.model.teks(x.teks)) + '</p>' + (x.info ? '<small class="lp-info">' + e(x.info) + '</small>' : ''), { kol: 'col-1-' + (b.kolom || 3), ik: M.model.ik(x, b), tujuan: x.tujuan });
                 }).join('') + '</div>');
             },
             katalog: function(b) {
@@ -217,7 +239,7 @@ if (window.appLanding) {
             },
             tag: function(b) { return M.view.sec(b, '<div class="lp-tags">' + b.item.map(function(x) { return '<span>' + e(x) + '</span>'; }).join('') + '</div>'); },
             harga: function(b) {
-                var btn = function(t, pick) { return ui.btn(t[0], 'cart', "landing.controller.buka('" + e(t[1]) + "')", true, pick ? 'Edit' : 'Info'); };
+                var btn = function(t, pick) { return ui.btn(t[0], 'cart', M.nama + ".controller.buka('" + e(t[1]) + "')", true, pick ? 'Edit' : 'Info'); };
                 var paket = b.paket.map(function(p) {
                     return M.view.kartu(p.ikon, e(p.nama), (p.tag ? '<span class="badge">' + e(p.tag) + '</span>' : '') + '<div class="kpi-val">' + ui.uang(p.harga) + '</div><small>' + e(p.ket) + '</small>' +
                         M.view.ul(p.isi, 'check') + btn(p.tombol, p.pick), { kelas: p.pick ? 'lp-pick' : '', ik: M.model.ik(p, b) });
@@ -227,7 +249,7 @@ if (window.appLanding) {
             },
             faq: function(b) {
                 return M.view.sec(b, '<div class="lp-faq">' + b.item.map(function(q, i) {
-                    return '<div class="lp-faq-item" id="lp-q' + i + '"><button type="button" aria-expanded="false" onclick="landing.controller.faq(' + i + ')">' + e(q[0]) + '<i></i></button><p>' + e(q[1]) + '</p></div>';
+                    return '<div class="lp-faq-item" id="lp-q' + i + '"><button type="button" aria-expanded="false" onclick="' + M.nama + '.controller.faq(' + i + ')">' + e(q[0]) + '<i></i></button><p>' + e(q[1]) + '</p></div>';
                 }).join('') + '</div>');
             },
             // kartu ajakan: ikon latar besar (b.ikon, bawaan donat) di posisi b.ikonPos
@@ -240,7 +262,7 @@ if (window.appLanding) {
         app: function(r, k) {
             var ik = (k.ikon && k.ikon[r[k.per]]) || k.ikonBawaan || 'database', u = A.demo + r[k.kunci];
             return M.view.kartu(ik, e(r.nama), '<p>' + e(r[k.desk]) + '</p><small>' + e(u.replace(/^https?:\/\//, '')) + '</small>' +
-                ui.btn(k.tombol, 'next', "landing.controller.buka('" + e(u) + "')", true, 'Info'), { kol: 'col-1-2', ik: M.model.ik(null, k) });
+                ui.btn(k.tombol, 'next', M.nama + ".controller.buka('" + e(u) + "')", true, 'Info'), { kol: 'col-1-2', ik: M.model.ik(null, k) });
         }
     };
 
@@ -250,18 +272,26 @@ if (window.appLanding) {
             var w = M.model.tema('palet');
             if (w) { document.body.setAttribute('data-palet', w); } else { document.body.removeAttribute('data-palet'); }
         },
-        landing: function() {
+        // html seluruh halaman (menu atas, hero, bagian, footer); palet dipasang lebih dulu karena svg.js membaca warna dari body
+        html: function() {
+            window.lpAktif = A;   // gen.js (ilustrasi hero) membaca konfigurasi aktif dari sini bila tidak ada appLanding
             M.controller.tema();
             var sim = cari1('sim'); if (sim) { M.st.sim = M.model.simAwal(sim); }
             M.st.list.page = 1;
             // slider di atas (bawaan) kecuali ada bagian {"tipe":"slide"}: slider dirender di urutan itu
             var slideDiBagian = A.bagian.some(function(b) { return b.tipe === 'slide'; });
-            d.gebi('content').innerHTML = '<div class="lp lp-solo"' + M.view.atribut() + '>' + M.view.navbar() + (slideDiBagian ? '' : M.view.slider()) +
-                A.bagian.map(function(b) { return M.view.jarak(b, (M.view.bagian[b.tipe] || function() { return ''; })(b)); }).join('') + M.view.footer() + '</div>';
+            // tipe bagian: bawaan mesin (M.view.bagian), lalu A.tipe[tipe](b, M) dari pemakai mesin (mis. kpi dan menu di beranda)
+            var tipe = function(t) { return M.view.bagian[t] || (A.tipe || {})[t] || function() { return ''; }; };
+            return '<div class="lp lp-solo"' + M.view.atribut() + M.view.ukuran() + '>' + M.view.navbar() + (slideDiBagian ? '' : M.view.slider()) +
+                A.bagian.map(function(b) { return M.view.jarak(b, tipe(b.tipe)(b, M)); }).join('') + M.view.footer() + '</div>';
+        },
+        // langkah sesudah html masuk ke halaman
+        pasang: function() {
             M.controller.logo();
             if (d.gebi('lp-apps')) { M.controller.draw(); }
-            ui.gambar(); ui.sliderMulai(); M.controller.seo(); M.controller.gerak();
+            ui.gambar(); ui.sliderMulai(); if (A.seo !== false) { M.controller.seo(); } M.controller.gerak();
         },
+        landing: function() { d.gebi('content').innerHTML = M.controller.html(); M.controller.pasang(); },
         view: function() { M.controller.landing(); },
         // parallax dan interaksi (appLanding.gerak); mati bila tidak diisi atau pengguna memilih prefers-reduced-motion. Pendengar lama dilepas tiap render.
         //   hero:  geser  = foto dan ikon latar hero bergeser lebih lambat dari gulir
@@ -339,6 +369,9 @@ if (window.appLanding) {
             u = M.model.alamat(u);
             if (u.charAt(0) === '#') { ui.gulir(u.slice(1)); }
             else if (/^https?:/.test(u)) { window.open(u, '_blank', 'noopener'); }
+            // kunci menu (menuData.rute) atau rute kit app/modul/halaman: pindah di dalam aplikasi, bukan muat ulang
+            else if (window.menu && menu.RUTE && menu.RUTE[u] && window.navigate) { navigate(menu.RUTE[u]); }
+            else if (window.navigate && /^[\w-]+\/[\w-]+\/[\w-]+$/.test(u)) { navigate(u); }
             else if (u) { window.location.href = u; }
         },
         faq: function(i) {
@@ -362,7 +395,7 @@ if (window.appLanding) {
             if (l.page > np) { l.page = np; }
             ui.filter(M.view.bar(), true);
             d.gebi('lp-apps').innerHTML = rows.length ? rows.slice((l.page - 1) * l.rpp, l.page * l.rpp).map(function(r) { return M.view.app(r, k); }).join('') : '<p>Tidak ada aplikasi yang cocok. Coba kata kunci lain.</p>';
-            ui.paging('lp-paging', l.page, np, rows.length, l.rpp, 'landing.controller.go');
+            ui.paging('lp-paging', l.page, np, rows.length, l.rpp, '' + M.nama + '.controller.go');
             ui.gambar();
         },
 
@@ -385,7 +418,13 @@ if (window.appLanding) {
         }
     };
 
-    // rute awal kit (beranda/beranda/1) = landing, bila aplikasi tidak memuat modul beranda
-    if (!window.beranda) { window.beranda = { controller: { beranda: M.controller.landing, view: M.controller.landing } }; }
+    return M;
+    };
+
+    // aplikasi landing: appLanding ada -> satu instance bernama landing. Aplikasi lain tidak terpengaruh.
+    if (window.appLanding) {
+        var L = window.landing = lp.buat(appLanding, 'landing');
+        // rute awal kit (beranda/beranda/1) = landing, bila aplikasi tidak memuat modul beranda
+        if (!window.beranda) { window.beranda = { controller: { beranda: L.controller.landing, view: L.controller.landing } }; }
+    }
 })();
-}
