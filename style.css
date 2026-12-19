@@ -82,7 +82,9 @@
 @media screen and (max-width: 700px) {
   .main {margin-left: 0px; padding: 60px 10px;}
   .menu { display: flex; justify-content: flex-end;  align-items: center; width: 100%;  height: auto; position: fixed; }
-  .menu .logo { width: auto; display: flex; align-items: center;}
+  .menu .logo { width: auto; display: flex; align-items: center; padding: 0 6px;}
+  .menu .logo svg, .menu .logo img { width: 38px !important; height: 38px !important; }   /* logo lebih kecil di bar atas */
+  .menu li.active { background-color: transparent; color: #fff; box-shadow: inset 0 -3px 0 #fff; }   /* menu aktif: latar transparan */
   .menu ul { display: flex; margin-left: auto; list-style: none;}
   .menu li { display: flex; justify-content: center; align-items: center; padding: 10px 15px; cursor: pointer; transition: all 0.3s ease;}
   .menu .sidebar-footer { display: none; }
