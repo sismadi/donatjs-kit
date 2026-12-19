@@ -63,16 +63,17 @@
     z-index: 0;
   }
 
-.menu > * { position: relative; z-index: 1;}
-@keyframes menuPatternMove {from { background-position: 0 300px; } to {background-position: 200px -300px; }
+.menu > * { position: relative; z-index: 1; }
+
+/* 600px = kelipatan 60px (background-size), jadi loop mulus */
+@keyframes menuPatternMove {
+  from { background-position: 0 0; }
+  to   { background-position: 0 -600px; }
 }
 
-  @keyframes menuPatternMove {
-    from { background-position: 0 0; }
-    to   { background-position: 0 -600px; }
-  }
-
-
+@media (prefers-reduced-motion: reduce) {
+  .menu::before { animation: none; }
+}
 
 .footer{ text-align: center; margin-top: 50px;}
 
