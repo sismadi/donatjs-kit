@@ -132,6 +132,12 @@
 
 /* cara kerja: blok kode (pohon berkas, cuplikan config) */
 .lp-kode { margin: 14px 0 0; padding: 14px 16px; overflow-x: auto; white-space: pre; border-radius: 10px; background: var(--pDarkColor); color: var(--pButtonColor); font: .85rem/1.7 ui-monospace, Menlo, Consolas, monospace; }
+/* Blok kode tidak boleh melebarkan halaman: kolom grid boleh menyempit (minmax(0, ...)) dan blok kode menggulir sendiri.
+   Tanpa ini, 1fr = minmax(auto, 1fr) dan baris terpanjang white-space: pre mendorong seluruh halaman keluar layar di ponsel. */
+.lp-about { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.lp-about > * { min-width: 0; }
+.lp-kode { box-sizing: border-box; max-width: 100%; font-size: clamp(.72rem, 3.2vw, .85rem); -webkit-overflow-scrolling: touch; }
+@media screen and (max-width: 900px) { .lp-about { grid-template-columns: minmax(0, 1fr); } }
 .lp-solo .card .artikel > .badge { align-self: flex-start; padding: 1px 10px; }
 
 /* ---- tema (appLanding.tema): font, sudut, kartu; palet ada di style.css (body[data-palet]) ----
