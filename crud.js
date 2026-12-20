@@ -6,6 +6,7 @@
    Tabel yang membuka tabel lain (cfg.anak): klik baris induk -> HALAMAN detail bertab (rute kunci/detail/param), satu tab per tabel anak;
    klik baris tabel anak -> bila tabel itu punya anak lagi, halaman detail berikutnya (tabs lagi, bisa bersarang); bila tidak -> drawer edit.
    param = id.tab.id.tab... (mis. 1.geser atau 1.geser.2); breadcrumb dan tombol Kembali naik satu tingkat.
+   cfg.taut = [{t: teks tombol, modul: kunci modul tujuan, kolom: kolom ref di tabel tujuan}]: tombol di drawer ringkasan yang membuka daftar modul tujuan, sudah disaring pada rekaman ini (mis. produk -> Detail: produk_detail dengan produk_id = produk terpilih).
    cfg.anak = ["tabel", {"tb":"tabel","anak":[...],"cols":[...]}]; satu tabel hanya boleh muncul satu kali per modul.
    Komponen bersama: lihat ui di app.js. */
 var crud = {
@@ -125,12 +126,19 @@ var crud = {
             edit: function(id, mode) {
                 var r = M.model.find(id); if (!r) { return; }
                 var ring = ui.detail(M.model.data().tipe.filter(function(t) { return t.nama !== 'hidden'; }).map(function(t) { return [ui.judul(t.id), ui.nilai(tb, t.id, r[t.id])]; }));
-                ui.drawer({ judul: ui.label(r) || (c.judul + ' #' + id), tb: tb, modul: key, row: r, mode: mode, aksi: M.controller.tombolAlur(id), ringkas: ring,
+                ui.drawer({ judul: ui.label(r) || (c.judul + ' #' + id), tb: tb, modul: key, row: r, mode: mode, aksi: M.controller.tombolAlur(id) + M.controller.tombolTaut(id), ringkas: ring,
                     back: key + '.controller.edit(' + id + ')', edit: key + '.controller.edit(' + id + ",'form')", hapus: key + '.controller.hapus(' + id + ')' });
             },
             tombolAlur: function(id) {
                 var r = M.model.find(id), i = c.alur ? c.alur.indexOf(r.status) : -1;
                 return i >= 0 && i < c.alur.length - 1 ? ui.btn('Lanjut: ' + c.alur[i + 1], 'check', key + '.controller.alur(' + id + ')', true, 'Add') : '';
+            },
+            // tombol tautan cfg.taut: buka daftar modul lain yang disaring pada rekaman ini
+            tombolTaut: function(id) { return (c.taut || []).map(function(t, i) { return ui.btn(e(t.t), t.ikon || 'menu', key + '.controller.taut(' + i + ',' + id + ')', true, 'Info'); }).join(''); },
+            taut: function(i, id) {
+                var t = c.taut[i], T = window[t.modul]; if (!T) { return; }
+                T.st.pra = {}; T.st.pra[t.kolom] = Number(id);
+                navigate(t.modul + '/' + t.modul + '/1');
             },
             // tombol Cetak: dokumen pertama untuk tabel ini di appCetak (jenis lain = chip di halaman cetak); kosong bila tidak ada
             tombolCetak: function(id) {
@@ -215,6 +223,13 @@ var crud = {
             if (!dari) {
                 M.st.list.q = ''; M.st.list.page = 1;
                 M.view.filters.forEach(function(f) { M.st.f[f.k] = f.angka ? 0 : ''; });
+            }
+            // dibuka dari tombol tautan modul lain (cfg.taut): semua filter dikosongkan, lalu disaring pada rekaman asal
+            if (M.st.pra) {
+                M.view.filters.forEach(function(f) { M.st.f[f.k] = f.angka ? 0 : ''; });
+                M.st.list.q = ''; M.st.list.page = 1;
+                Object.keys(M.st.pra).forEach(function(k) { M.st.f[k] = M.st.pra[k]; });
+                M.st.pra = null;
             }
             M.controller.lihat();
         };

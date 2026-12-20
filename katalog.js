@@ -14,6 +14,7 @@
        harga: true (harga produk, tetap) | "edit" (harga bisa diubah di keranjang) | false (tanpa harga: barang keluar, masuk, mutasi; kolom harga item tidak diisi),
        isi: { kolom: nilai } nilai tetap untuk kolom induk,
        form: [kolom induk yang dipilih di keranjang; ref = pilihan dari tabel induknya, option = pilihan, date/number/text = isian],
+       saring: { kolom form ref: { kolom tabel ref: nilai } } (pilihan hanya baris yang cocok, mis. { pelanggan_id: { kategori: "Pelanggan" } }),
        opsional: [kolom form yang boleh kosong; kolom ref dan option lain wajib], satu: [kolom form yang minimal salah satunya harus diisi],
        modul: kunci halaman daftar (tombol "Buka daftar" setelah simpan), cetak: kunci appCetak (tombol cetak) }
    Tabel item wajib punya kolom ref ke induk dan ke produk serta kolom jumlah (kolom harga hanya diisi bila ada). Induk wajib punya kolom nomor dan tgl; kegiatan bayar juga nama, metode, bayar, status.
@@ -93,10 +94,13 @@ if (window.appKatalog) {
         // ---- kolom form kegiatan (kolom induk yang dipilih di keranjang) ----
         opsional: function(kg, c) { return (kg.opsional || []).indexOf(c) >= 0; },
         // pilihan tabel ref: yang Nonaktif disembunyikan
-        pilihan: function(tb) { return ui.baris(tb).filter(function(r) { return r.status !== 'Nonaktif'; }); },
+        pilihan: function(tb, kg, c) {
+            var sr = kg && kg.saring && kg.saring[c] || {};
+            return ui.baris(tb).filter(function(r) { return r.status !== 'Nonaktif' && Object.keys(sr).every(function(x) { return r[x] == sr[x]; }); });
+        },
         awal: function(kg, c) {
             var t = ui.tipe(kg.induk, c);
-            if (t.nama === 'ref') { var p = M.model.pilihan(t.arr)[0]; return M.model.opsional(kg, c) || !p ? '' : String(p.id); }
+            if (t.nama === 'ref') { var p = M.model.pilihan(t.arr, kg, c)[0]; return M.model.opsional(kg, c) || !p ? '' : String(p.id); }
             if (t.nama === 'option') { return String(t.arr).split(',')[0]; }
             if (t.nama === 'date') { return M.model.hariIni(); }
             return '';
@@ -152,7 +156,7 @@ if (window.appKatalog) {
                 var t = ui.tipe(kg.induk, c), v = M.model.isi(c), id = 'kt-f-' + c, ctl, ops;
                 var lab = '<label for="' + id + '"><small>' + e(ui.judul(c)) + '</small></label>';
                 if (t.nama === 'ref' || t.nama === 'option') {
-                    ops = t.nama === 'ref' ? M.model.pilihan(t.arr).map(function(r) { return [r.id, ui.label(r)]; }) : String(t.arr).split(',').map(function(o) { return [o, o]; });
+                    ops = t.nama === 'ref' ? M.model.pilihan(t.arr, kg, c).map(function(r) { return [r.id, ui.label(r)]; }) : String(t.arr).split(',').map(function(o) { return [o, o]; });
                     ctl = '<select id="' + id + '" class="input" onchange="katalog.controller.isi(\'' + c + '\',this.value)">' + (M.model.opsional(kg, c) ? '<option value="">-</option>' : '') +
                         ops.map(function(o) { return '<option value="' + e(o[0]) + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + e(o[1]) + '</option>'; }).join('') + '</select>';
                 } else {
