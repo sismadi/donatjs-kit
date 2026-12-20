@@ -132,7 +132,7 @@ Bila domain butuh sesuatu yang tidak bisa dinyatakan lewat konfigurasi (rumus je
 2. Setelah disetujui, perluas modul bersama di `kit/` dengan opsi baru yang berlaku umum dan tidak mengubah perilaku konfigurasi lama (nilai bawaan opsi baru = tampilan lama). Jangan menambah berkas JS atau CSS di folder aplikasi.
 3. Dokumentasikan opsi baru di `kit/README.md` (dan kepala `config.js` contoh bila relevan), uji `kasir/`, `perpustakaan/`, dan `landing/` agar tidak rusak, dan laporkan perubahan kit sebagai dampak lintas aplikasi. Naikkan `?v=` di `index.html` dan `kitVersi` di `script.js` saat kit diunggah.
 
-Perubahan kit ditulis di satu tempat; semua aplikasi memakainya. `donat/`, `cetak/`, `svg/svg.js`, dan `svg/svg.css` adalah pustaka lintas proyek asal: ubah hanya di sumbernya. `svg/svg.data.js` hanya boleh bertambah. Di `index.html`, `cetak/cetak.css` dan `landing.css` dimuat setelah `style.css`; jangan dipindahkan.
+Perubahan kit ditulis di satu tempat; semua aplikasi memakainya. `donat/`, `cetak/`, `svg/svg.js`, dan `svg/svg.css` adalah pustaka lintas proyek asal: ubah hanya di sumbernya. `svg/svg.data.js` hanya boleh bertambah. `svg/gen.js` dan `svg/gen.data.js` bersumber di kit ini; `gen.data.js` juga hanya boleh bertambah karena aplikasi lain merujuk prop dan niche lewat nama. Di `index.html`, `cetak/cetak.css` dan `landing.css` dimuat setelah `style.css`; jangan dipindahkan.
 
 Pilih lapisan terkecil yang cukup. Contoh: opsi ikon kartu landing (ukuran, warna, animasi) cukup diselesaikan di `landing.js` dan `landing.css` karena `svg.js` sudah menerima ukuran, warna, dan animasi lewat `data-src`; opasitas dan rotasi lewat variabel CSS (`--ikonOpa`, `--ikonPutar`) karena `donat.css` memaksanya dengan `!important`. `app.js`, `svg.js`, dan `donat.css` tidak disentuh. Contoh lain: tema landing. Palet dipasang di `body` (bukan pembungkus landing) karena `svg.js` membaca warna ikon dari `getComputedStyle(document.body)`; font, sudut, dan kartu cukup atribut pada `.lp-solo` dan aturan di `landing.css`.
 
@@ -157,6 +157,12 @@ Pilih lapisan terkecil yang cukup. Contoh: opsi ikon kartu landing (ukuran, warn
 - Foto konten hero (`hero.foto`, `slides[].foto`) bukan ikon dan tidak lewat pustaka `svg/`; ia `<img src>` biasa yang divalidasi `landing.js` (URL `https`, `data:image`, atau jalur dari akar situs). Larangan gambar ikon eksternal di atas tetap berlaku.
 - Ikon lama, `svg.js`, dan `svg.css` tidak diubah. Perubahan hanya berupa penambahan entri di `svg.data.js`.
 - Ikon latar kartu landing diatur lewat kunci `ikon*` di `appLanding` (bagian 4), bukan dengan menulis `data-src` atau gaya sendiri. `svg.js` hanya menyalin `id` dan `class` dari `<img>` ke `<svg>`, jadi atribut `style` pada `<img>` hilang; gaya per kartu lewat variabel CSS pada `.card`.
+
+**Ilustrasi niche (`gen`, opsional)**
+
+- Terpisah dari ikon: `svg/gen.js` + `svg/gen.data.js` (±54 KB), dimuat hanya oleh aplikasi yang memakainya (hero ilustrasi atau `latar`), bukan bagian daftar skrip dasar. Urutan: `gen.data.js`, lalu `gen.js`; setelah `svg.js` dan `config.js`, sebelum `landing.js`.
+- Pemakaian: `<img data-gen="slug/varian/mode">` atau `hero.gen` di `appLanding`/`appBeranda`. Daftar bergambar: `svg/gen.html`. API publik yang dipakai aplikasi lain: `gen.prop`, `gen.svg`, `gen.uri`, `gen.slugs`, `gen.hero`, `gen.VARIAN`, dan `genData.props`, `genData.tone`. Jangan mengubah bentuknya tanpa memeriksa aplikasi yang merujuknya (mis. `aksen.js` di learn).
+- Kunci `window.lpAktif` diisi `landing.js` untuk `gen.js`; jangan dihapus.
 
 **Sebelum menambah ikon baru**
 

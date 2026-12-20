@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator Ilustrasi Niche</title>
+<style>
+:root { --pColor: #427aa1; --pLightColor: #ebf2fa; --pDarkColor: #064789; --pTextColor: #1d1d1f; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f2f2f2; color: var(--pTextColor); line-height: 1.5; }
+header { padding: 24px 20px 8px; text-align: center; }
+header h1 { margin: 0 0 4px; font-size: 1.7rem; }
+header p { margin: 0; color: #666; }
+main { max-width: 1200px; margin: 0 auto; padding: 8px 16px 60px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; position: sticky; top: 0; z-index: 5; background: #f2f2f2; padding: 8px 0; }
+.bar input[type=search], .bar select { padding: 9px 12px; border: 1px solid #ccc; border-radius: 8px; font: inherit; background: #fff; }
+.bar input[type=search] { flex: 1; min-width: 180px; }
+.bar label { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+.bar input[type=color] { width: 36px; height: 32px; padding: 0; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.cell { background: #fff; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+.cell:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+.cell div { padding: 8px 10px; font-size: .8rem; color: #555; }
+.cell b { color: var(--pTextColor); }
+h2 { font-size: 1.05rem; margin: 28px 0 10px; }
+.props { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.props .cell { padding: 8px; text-align: center; cursor: default; }
+.props svg { width: 100%; height: auto; display: block; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: #222; color: #fff; padding: 8px 16px; border-radius: 8px; opacity: 0; transition: .25s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+code { background: #e8edf3; padding: 1px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Generator Ilustrasi Niche</h1>
+  <p><code>&lt;img data-gen="slug/varian/mode"&gt;</code> diganti SVG inline yang mengikuti tema. Ikon: <a href="index.html">index.html</a></p>
+</header>
+<main>
+  <div class="bar">
+    <input id="cari" type="search" placeholder="Cari niche (mis. kasir, klinik)">
+    <label>Varian <select id="v"></select></label>
+    <label>Mode <select id="mode"><option value="scene">Scene 600x400</option><option value="prop">Prop 400x400</option></select></label>
+    <label>Palet <select id="palet"></select></label>
+    <label>Warna kustom <input id="warna" type="color" value="#427aa1" title="Mengganti palet dengan satu warna sendiri"></label>
+    <span id="jumlah"></span>
+  </div>
+  <div id="gal" class="grid"></div>
+  <h2>Semua prop (100x100)</h2>
+  <div id="props" class="props"></div>
+  <div id="toast" class="toast"></div>
+</main>
+<script src="gen.data.js"></script>
+<script src="gen.js"></script>
+<script>
+var $ = function(i) { return document.getElementById(i); };
+for (var i = 0; i < gen.VARIAN; i++) { $('v').insertAdjacentHTML('beforeend', '<option value="' + i + '">' + (i ? 'Varian ' + i : 'Bawaan') + '</option>'); }
+function gambar() {
+  var q = $('cari').value.trim().toLowerCase(), v = $('v').value, m = $('mode').value;
+  var l = gen.slugs().filter(function(s) { return s.indexOf(q) >= 0; });
+  $('gal').innerHTML = l.map(function(s) { return '<div class="cell" data-s="' + s + '"><img data-gen="' + s + '/' + v + '/' + m + '" alt="' + s + '"><div><b>' + s + '</b></div></div>'; }).join('');
+  $('jumlah').textContent = l.length + ' niche';
+}
+['cari', 'v', 'mode'].forEach(function(i) { $(i).addEventListener('input', gambar); });
+/* Palet: nilai SAMA dengan style.css (:root = laut; body[data-palet=...] untuk yang lain). Palet baru di style.css = tambah satu entri di sini. */
+var PAL = {
+  laut: { n: 'Laut', c: '#427aa1', d: '#064789', l: '#ebf2fa' },
+  hutan: { n: 'Hutan', c: '#2e7d5b', d: '#14532d', l: '#e8f5ee' },
+  senja: { n: 'Senja', c: '#c2410c', d: '#7c2d12', l: '#fdf0e6' },
+  anggur: { n: 'Anggur', c: '#8e4a9e', d: '#4a1d5c', l: '#f4eaf7' },
+  batu: { n: 'Batu', c: '#5b6770', d: '#1f2933', l: '#eef1f3' },
+  mawar: { n: 'Mawar', c: '#be185d', d: '#831843', l: '#fdecf1' },
+  emas: { n: 'Emas', c: '#a16207', d: '#5c3a05', l: '#faf3dc' }
+};
+function setWarna(c, d, l) {
+  var r = document.documentElement.style;
+  r.setProperty('--pColor', c); r.setProperty('--pDarkColor', d); r.setProperty('--pLightColor', l);
+}
+Object.keys(PAL).forEach(function(k) { $('palet').insertAdjacentHTML('beforeend', '<option value="' + k + '">' + PAL[k].n + '</option>'); });
+$('palet').addEventListener('input', function(e) {
+  var p = PAL[e.target.value]; setWarna(p.c, p.d, p.l); $('warna').value = p.c;
+});
+$('warna').addEventListener('input', function(e) {
+  var c = e.target.value;
+  setWarna(c, 'color-mix(in srgb, ' + c + ' 60%, black)', 'color-mix(in srgb, ' + c + ' 12%, white)');
+});
+setWarna(PAL.laut.c, PAL.laut.d, PAL.laut.l);
+$('gal').addEventListener('click', function(e) {
+  var c = e.target.closest('.cell'); if (!c) return;
+  var k = '<img data-gen="' + c.dataset.s + '/' + $('v').value + '/' + $('mode').value + '" alt="">';
+  (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).catch(function() {}).finally(function() {
+    var t = $('toast'); t.textContent = 'Disalin: ' + k; t.classList.add('show'); setTimeout(function() { t.classList.remove('show'); }, 1600); });
+});
+$('props').innerHTML = Object.keys(genData.props).map(function(p) { return '<div class="cell">' + gen.prop(p) + '<div>' + p + '</div></div>'; }).join('');
+gambar();
+</script>
+</body>
+</html>

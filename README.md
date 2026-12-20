@@ -29,7 +29,7 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md).
 - Laporan baca-saja dengan Cetak dan chip variasi.
 - Dokumen cetak (nota, struk, kwitansi, surat, bukti) dari satu definisi data, A4 tegak, lewat `cetak/`.
 - Menu: sidebar, bar bawah ponsel (maks 5 slot), menu kiri halaman yang menjadi tabs di layar kecil.
-- Tema warna lewat variabel CSS; pustaka ikon SVG (`svg/index.html` menampilkan semua ikon).
+- Tema warna lewat variabel CSS; pustaka ikon SVG (`svg/index.html` menampilkan semua ikon) dan, terpisah dan opsional, generator ilustrasi niche (`svg/gen.js` + `svg/gen.data.js`; `svg/gen.html` menampilkan semua).
 
 ## Membuat aplikasi baru
 
@@ -343,4 +343,4 @@ Opsi `tema` dan `hero` (palet, font, sudut, kartu, layout hero, foto hero) juga 
 - Tujuan tombol dan `kartu[].tujuan`: `#id`, alamat https, kunci menu (`menuData.rute`), atau rute `app/modul/halaman`.
 - `appBeranda.tema.palet` dipasang di `body` sekali saat `beranda.js` dimuat, sehingga seluruh halaman aplikasi ikut palet itu. Font, sudut, dan kartu hanya berlaku di beranda.
 - Mesin menerima `config.tipe = {nama: function(b, M)}` untuk tipe bagian tambahan, `config.teksFn` untuk penanda teks tambahan, dan `config.seo = false` untuk mematikan JSON-LD.
-- Ilustrasi hero (`hero.gen`) memerlukan `gen.js` dan `gen.data.js`; keduanya membaca konfigurasi aktif dari `window.lpAktif` bila tidak ada `appLanding`.
+- Ilustrasi hero (`hero.gen`) memerlukan `svg/gen.data.js` lalu `svg/gen.js` (opsional, tidak ikut daftar skrip dasar); keduanya membaca konfigurasi aktif dari `window.lpAktif` bila tidak ada `appLanding`. Pasang setelah `config.js` dan `svg.js`, sebelum `landing.js`: `<script src="https://kit.donat.id/svg/gen.data.js?v=..." defer></script>` lalu `gen.js`. Pemakaian di luar hero: `<img data-gen="slug/varian/mode">` (varian 0 sampai 17; mode `scene` atau `prop`; segmen ke-4 `slice` untuk latar).
