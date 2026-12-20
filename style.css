@@ -525,6 +525,12 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 @keyframes am-pudar { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .am-latar, .am-kotak { animation: none; } }
 
+/* ---- ukuran responsif mengikuti kontainer, bukan layar: halaman (.dash) dan isi drawer (.panel-body) adalah kontainer; @container di sini dan di donat.css ---- */
+.dash, .panel-body { container-type: inline-size; }
+#filter-cari, #filter-cari > div { min-width: 0; }
+#filter-cari input, .search input, .search select { min-width: 0; max-width: 100%; }
+.gPaging { flex-wrap: wrap; }
+
 /* ---- drawer Filter (ui.filter 'panel'): satu kolom ---- */
 .filter-panel { display: flex; flex-wrap: wrap; gap: 14px; }
 .filter-panel label { flex: 1 1 100% !important; min-width: 0 !important; display: flex; flex-direction: column; gap: 2px; }
@@ -557,6 +563,10 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 .side-panel .panel-body > .aksi-bar { order: -2; }
 .side-panel .panel-body > :has(> .gButton) { order: -1; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid var(--pBorder); }
 .side-panel .panel-body > :has(> .gButton) > .gButton { margin: 0; }
+/* baris tombol di akhir form atau pembungkus (profil, keranjang, pembayaran) ikut naik ke atas drawer */
+.side-panel .panel-body > :is(form, div):has(> .aksi-bar:last-child) { display: flex; flex-direction: column; }
+.side-panel .panel-body > :is(form, div):has(> .aksi-bar:last-child) > * { flex: 0 0 auto; }
+.side-panel .panel-body > :is(form, div) > .aksi-bar:last-child { order: -1; margin: 0 0 12px; }
 
 /* ---- halaman detail: menu samping (ui.subnav) + isi (ui.panel dengan nav), dipakai dkelas.js dan kuliah.js (jadwal kelas) ---- */
 .dt-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
@@ -568,7 +578,7 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 .dt-menu li.belum:not(.active) { opacity: .6; }
 .dt-main h3 { margin: 18px 0 8px; font-size: 1.05em; }
 .dt-main > h3:first-child, .dt-main > .aksi-bar + h3 { margin-top: 0; }
-@media screen and (max-width: 900px) {
+@container (max-width: 700px) {
   .dt-layout { grid-template-columns: minmax(0, 1fr); }
   .dt-layout > .dt-nav { position: static; }
   .dt-menu { display: flex; gap: 4px; overflow-x: auto; }
@@ -602,7 +612,7 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 
 /* ---- menu kiri halaman: desktop = daftar vertikal; <= 900 px = tabs gaya Master (tabs.css), sisanya di tombol menu ---- */
 .dt-nav .tabs-wrapper { display: none; }
-@media screen and (max-width: 900px) {
+@container (max-width: 700px) {
   .dt-nav .dt-menu { display: none; }
   .dt-nav .tabs-wrapper { display: flex; }
   .dt-layout > .dt-nav { padding: 0; margin-bottom: 0; background: transparent; box-shadow: none; }
@@ -626,7 +636,7 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 .tabbar button .n { font-size: .75rem; font-weight: 600; min-width: 1.5em; text-align: center; padding: 1px 6px; border-radius: 10px; background: #e3e6ea; }
 .tabbar button.aktif .n { background: var(--pColor); color: #fff; }
 .dt-main .aksi-bar button { width: auto; flex: 0 0 auto; }
-@media screen and (max-width: 450px) { .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; } .tabbar button { padding: 9px 12px; } }
+@container (max-width: 450px) { .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; } .tabbar button { padding: 9px 12px; } }
 
 /* ---- chip profil di kepala halaman ---- */
 .dash-head { flex-wrap: wrap; }

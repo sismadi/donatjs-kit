@@ -182,7 +182,7 @@ return '<select class="input" style="flex:1;min-width:' + (min || 160) + 'px" on
 
 // kolom cari + baris per halaman; l = {q, rpp, page}
 search: function(fn, l, ph) {
-return '<input class="input" style="flex:2;min-width:180px" type="text" placeholder="' + ph + '" value="' + ui.esc(l.q) + '" onkeyup="' + fn + '(\'q\',this.value)">' +
+return '<input class="input" style="flex:2;min-width:0" type="text" placeholder="' + ph + '" value="' + ui.esc(l.q) + '" onkeyup="' + fn + '(\'q\',this.value)">' +
 (l.rpp ? '<select class="input" onchange="' + fn + '(\'rpp\',this.value)">' + [5, 10, 50].map(function(n) { return '<option' + (n == l.rpp ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' : '');
 },
 
@@ -245,10 +245,11 @@ aktif.map(function(a) { return ui.chip(e(a.t) + ' <img data-src="?x/12x12/#fff" 
 (aktif.length ? ui.chip('Reset', false, o.fn + "('*','')", ' title="Hapus semua filter dan pencarian"') : '');
 if (isi === 'panel') {   // isi drawer Filter (o.drawer): pilihan filter + baris per halaman + Reset/Selesai
 var rpp = [5, 10, 50].indexOf(l.rpp) < 0 ? [l.rpp, 5, 10, 50].sort(function(a, b) { return a - b; }) : [5, 10, 50];
-return '<div class="filter-panel"><div id="filter-info" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + info + '</div>' +
+return '<div class="aksi-bar">' + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') + '</div>' +
+'<div class="filter-panel"><div id="filter-info" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + info + '</div>' +
 '<div id="filter-sel" style="display:contents">' + sel + '</div>' +
 '<label>' + label('Baris per halaman') + '<select class="input" onchange="' + o.cari.fn + '(\'rpp\',this.value)">' + rpp.map(function(n) { return '<option' + (n == l.rpp ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
-'<div class="aksi-bar" style="flex-basis:100%;margin-top:6px">' + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') + '</div></div>';
+'</div>';
 }
 if (isi) {
 var fs = d.gebi('filter-sel'); if (fs) { fs.innerHTML = sel; }   // drawer Filter bisa sedang tertutup
@@ -262,7 +263,7 @@ return '<div id="filter-cari" style="flex:1 1 100%;display:flex;flex-direction:c
 '<div style="display:flex;gap:8px">' + ui.search(o.cari.fn, { q: l.q }, o.cari.ph) + '</div></div>';   // info, chip aktif, dan Reset ada di drawer
 }
 return '<div id="filter-sel" style="display:contents">' + sel + '</div>' +
-'<div id="filter-cari" style="flex:2;min-width:240px;display:flex;flex-direction:column;gap:2px">' + label('Pencarian') +
+'<div id="filter-cari" style="flex:2 1 min(240px,100%);display:flex;flex-direction:column;gap:2px">' + label('Pencarian') +
 '<div style="display:flex;gap:8px">' + ui.search(o.cari.fn, l, o.cari.ph) + '</div></div>' +
 '<div id="filter-info" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + info + '</div>';
 },
