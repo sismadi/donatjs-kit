@@ -182,10 +182,11 @@ return '<select ' + (attr ? attr + ' ' : '') + 'class="input" style="flex:1;min-
 },
 
 /* tombol ikon bulat dengan badge opsional, sama dengan lonceng notifikasi (.nf-bell + .nf-badge di style.css).
-   ikon = nama ikon svg/, label = judul dan aria-label, act = isi onclick, o = {n: angka badge (tanpa n = tanpa badge; 0 = badge tersembunyi), attr: atribut tambahan}. */
+   ikon = nama ikon svg/, label = judul dan aria-label, act = isi onclick,
+   o = {n: angka badge (tanpa n = tanpa badge; 0 = badge tersembunyi), attr: atribut tambahan, warna: warna ikon seperti data-src svg.js, mis. 'var(--aksi-add)' = hijau tombol Tambah; kosong = warna tema}. */
 tombolIkon: function(ikon, label, act, o) {
 o = o || {};
-return '<button type="button" class="nf-bell"' + (o.attr ? ' ' + o.attr : '') + ' title="' + label + '" aria-label="' + label + '" onclick="' + act + '"><img data-src="?' + ikon + '/32x32" alt="">' +
+return '<button type="button" class="nf-bell"' + (o.attr ? ' ' + o.attr : '') + ' title="' + label + '" aria-label="' + label + '" onclick="' + act + '"><img data-src="?' + ikon + '/32x32' + (o.warna ? '/' + o.warna : '') + '" alt="">' +
 (o.n == null ? '' : '<span class="nf-badge"' + (o.n ? '' : ' hidden') + '>' + o.n + '</span>') + '</button>';
 },
 
@@ -203,6 +204,7 @@ return '<input class="input" style="flex:2;min-width:0" type="text" placeholder=
                  angka: true bila nilai angka (kosong = 0), tipe: 'sel' (bawaan) | 'chip', min: lebar minimum}] }
    Hitungan di tiap opsi = jumlah baris bila opsi itu dipilih (filter lain dan pencarian tetap berlaku). Di bawahnya: "Menampilkan n dari N data", chip filter aktif, Reset.
    Panggilan pertama mengembalikan html; filter(o, true) menyegarkan pilihan dan info yang sudah ada di halaman (panggil dari draw modul).
+   o.ringkas = true (bersama drawer): kotak cari saja, tanpa label "Pencarian" dan tanpa baris sendiri, melebar mengisi sisa baris supaya sebaris dengan ikon aksi (ui.aksiTabel ikon, ui.tombolIkon).
    o.drawer = true: di halaman hanya pencarian; info (Menampilkan n dari N, chip aktif, Reset), pilihan filter, dan baris per halaman ada di drawer, isinya dari filter(o, 'panel') (dibuka lewat menu Lainnya, lihat ui.aksiTabel).
    Tanpa o.defs: bentuk lama o = {fn, st, sel: [{k, arr, label, all, allVal, min}], chip: {k, semua, n, items}}. Contoh: mkuliah.js. */
 filter: function(o, isi) {
@@ -266,6 +268,9 @@ var fi = d.gebi('filter-info'); if (fi) { fi.innerHTML = info; }
 var inp = d.qs('#filter-cari input');
 if (inp && inp.value !== l.q) { inp.value = l.q; }
 return '';
+}
+if (o.drawer && o.ringkas) {
+return '<div id="filter-cari" style="flex:1 1 0;min-width:0;display:flex;gap:8px">' + ui.search(o.cari.fn, { q: l.q }, o.cari.ph).replace('<input ', '<input aria-label="' + e(o.cari.ph) + '" ') + '</div>';
 }
 if (o.drawer) {   // info, pilihan filter, dan baris per halaman pindah ke drawer (isi = 'panel'); di halaman tinggal pencarian
 return '<div id="filter-cari" style="flex:1 1 100%;display:flex;flex-direction:column;gap:2px">' + label('Pencarian') +
