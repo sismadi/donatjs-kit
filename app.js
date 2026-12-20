@@ -181,6 +181,14 @@ sel: function(fn, k, html, min, attr) {
 return '<select ' + (attr ? attr + ' ' : '') + 'class="input" style="flex:1;min-width:' + (min || 160) + 'px" onchange="' + fn + '(\'' + k + '\',this.value)">' + html + '</select>';
 },
 
+/* tombol ikon bulat dengan badge opsional, sama dengan lonceng notifikasi (.nf-bell + .nf-badge di style.css).
+   ikon = nama ikon svg/, label = judul dan aria-label, act = isi onclick, o = {n: angka badge (tanpa n = tanpa badge; 0 = badge tersembunyi), attr: atribut tambahan}. */
+tombolIkon: function(ikon, label, act, o) {
+o = o || {};
+return '<button type="button" class="nf-bell"' + (o.attr ? ' ' + o.attr : '') + ' title="' + label + '" aria-label="' + label + '" onclick="' + act + '"><img data-src="?' + ikon + '/32x32" alt="">' +
+(o.n == null ? '' : '<span class="nf-badge"' + (o.n ? '' : ' hidden') + '>' + o.n + '</span>') + '</button>';
+},
+
 // kolom cari + baris per halaman; l = {q, rpp, page}
 search: function(fn, l, ph) {
 return '<input class="input" style="flex:2;min-width:0" type="text" placeholder="' + ph + '" value="' + ui.esc(l.q) + '" onkeyup="' + fn + '(\'q\',this.value)">' +
@@ -578,7 +586,8 @@ ui.laporan = function(judul, sub, cols, rows, bar) {
    o = { judul: nama berkas dan judul, tb: tabel dataset (kosong = tabel baca-saja seperti laporan: tanpa Impor), rows: fungsi -> baris terfilter (semua halaman),
          cols: kolom ui.table (untuk Cetak; laporan: juga untuk Ekspor), tetap: {kolom: nilai} kunci asing induk (tab anak),
          sesudah: fungsi penyegar halaman (setelah Impor),
-         filter: fungsi pembuka drawer Filter (kosong = menu tanpa item Filter), nFilter: fungsi -> jumlah filter aktif (ditampilkan di item Filter)}.
+         filter: fungsi pembuka drawer Filter (kosong = menu tanpa item Filter), nFilter: fungsi -> jumlah filter aktif (ditampilkan di item Filter),
+         ikon: true = tombol berupa ikon saja (tanpa teks "Lainnya"; badge = jumlah filter aktif bila ada), menu: daftar item yang tampil dari ['filter', 'ekspor', 'impor', 'cetak'] (bawaan: semua).
    Ekspor = semua kolom dataset[tb].tipe (id ikut agar bisa diimpor kembali sebagai pembaruan), mengikuti filter dan pencarian; daftar kosong = templat impor.
    Impor = tinjau dulu (baris baru, diperbarui, galat) lalu simpan lewat d.service.req; baris dengan id yang ada diperbarui, selain itu ditambahkan.
    CSV: pemisah ui.csv.PEMISAH (Excel lokal Indonesia memakai titik koma; impor mengenali koma, titik koma, dan tab), UTF-8 + BOM. */
@@ -586,20 +595,24 @@ ui.tbl = {};
 // Tampil sebagai satu tombol "Lainnya": popover di bawah tombol (desktop) atau bottom sheet (layar <= 700 px); isi menu dibangun saat dibuka (ui.menuAksi)
 ui.aksiTabel = function(id, o) {
     ui.tbl[id] = o;
-    return ui.btn('Lainnya', 'kebab', "ui.menuAksi(this,'" + id + "')", true, 'Info').replace('<button ', '<button type="button" aria-haspopup="menu" aria-expanded="false" ');
+    var aksi = "ui.menuAksi(this,'" + id + "')";
+    if (o.ikon) { return ui.tombolIkon('kebab', 'Lainnya', aksi, { n: o.nFilter ? o.nFilter() : null, attr: 'aria-haspopup="menu" aria-expanded="false"' }); }
+    return ui.btn('Lainnya', 'kebab', aksi, true, 'Info').replace('<button ', '<button type="button" aria-haspopup="menu" aria-expanded="false" ');
 };
 
 ui.menuAksi = function(btn, id) {
     var o = ui.tbl[id], ada = document.getElementById('aksimenu'), sama = ada && ada._btn === btn;
     ui.tutupAksi();
     if (!o || sama) { return; }
+    var ada = function(k) { return !o.menu || o.menu.indexOf(k) >= 0; };
     var a = "('" + id + "')", it = function(label, icon, fn) {
         return '<button type="button" role="menuitem" class="am-item" onclick="ui.tutupAksi();' + fn + a + '"><img data-src="?' + icon + '/32x32" alt=""> <span>' + label + '</span></button>';
     };
     var m = document.createElement('div');
     m.id = 'aksimenu'; m.className = 'aksimenu'; m._btn = btn;
     m.innerHTML = '<div class="am-latar" onclick="ui.tutupAksi()"></div><div class="am-kotak" role="menu"><i class="am-pegang"></i>' +
-        (o.filter ? it('Filter' + (o.nFilter && o.nFilter() ? ' (' + o.nFilter() + ')' : ''), 'filter', 'ui.bukaFilter') : '') + it('Ekspor CSV', 'download', 'ui.ekspor') + (o.tb ? it('Impor CSV', 'upload', 'ui.impor') : '') + it('Cetak', 'printer', 'ui.cetakTabel') + '</div>';
+        (o.filter && ada('filter') ? it('Filter' + (o.nFilter && o.nFilter() ? ' (' + o.nFilter() + ')' : ''), 'filter', 'ui.bukaFilter') : '') + (ada('ekspor') ? it('Ekspor CSV', 'download', 'ui.ekspor') : '') +
+        (o.tb && ada('impor') ? it('Impor CSV', 'upload', 'ui.impor') : '') + (ada('cetak') ? it('Cetak', 'printer', 'ui.cetakTabel') : '') + '</div>';
     document.body.appendChild(m);
     ui.gambar();
     btn.setAttribute('aria-expanded', 'true');

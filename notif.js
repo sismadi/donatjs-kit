@@ -34,7 +34,7 @@ var notif = {
     // lonceng + badge; dipanggil ui.head (kepala halaman) dan ui.navbar (menu atas landing)
     bell: function() {
         var n = notif.model.belum();
-        return '<button type="button" class="nf-bell" title="Notifikasi" aria-label="Notifikasi" onclick="notif.controller.buka()"><img data-src="?bel/32x32" alt=""><span class="nf-badge"' + (n ? '' : ' hidden') + '>' + n + '</span></button>';
+        return '<button type="button" class="nf-bell" data-notif title="Notifikasi" aria-label="Notifikasi" onclick="notif.controller.buka()"><img data-src="?bel/32x32" alt=""><span class="nf-badge"' + (n ? '' : ' hidden') + '>' + n + '</span></button>';
     },
 
     view: {
@@ -65,10 +65,10 @@ var notif = {
             if (n && n.rute) { navigate(n.rute); } else if (n && n.modul) { navigate(n.modul + '/' + n.modul + '/1'); } else { notif.controller.buka(); }
         },
         semua: function() { notif.model.tandaiSemua(); notif.controller.buka(); d.info('Semua pemberitahuan ditandai dibaca'); },
-        // samakan angka di semua lonceng yang tampil
+        // samakan angka di semua lonceng notifikasi yang tampil (badge ikon lain, mis. keranjang, tidak disentuh)
         badge: function() {
             var n = notif.model.belum();
-            document.querySelectorAll('.nf-badge').forEach(function(b) { b.textContent = n; b.hidden = !n; });
+            document.querySelectorAll('[data-notif] .nf-badge').forEach(function(b) { b.textContent = n; b.hidden = !n; });
         }
     }
 };
