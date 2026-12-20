@@ -1,6 +1,6 @@
 /* Laporan (generik, salinan lokal pengganti laporan.js kit): rekap per kelompok dari appLaporan (config.js).
    Menambah: filter periode dan rentang tanggal, pencarian, urutan, total, klik baris = daftar dokumen (panel samping, lalu buka dokumennya),
-   pindah antar laporan sejenis lewat chip jenis laporan (tanpa kembali ke menu), Ekspor CSV dan Cetak (ui.aksiTabel kit).
+   pindah antar laporan sejenis lewat chip jenis laporan (tanpa kembali ke menu), Filter (drawer), Ekspor CSV dan Cetak lewat menu Lainnya (ui.aksiTabel kit); kotak cari tetap di halaman.
    Rute: lap/<kunci>/<param>, param = "<laporan>.<chip>" atau "<chip>" (chip "semua" = tanpa saringan). Kunci mana pun memuat laporan mana pun
    dalam kelompok yang sama; menu hanya perlu satu entri per kelompok (menuData.rute memetakan laporan lain ke entri kelompoknya).
    appLaporan[kunci] = { judul, singkat, sub, grup, awal, tb, per, pJudul, lbl, kolom, chip, tgl, rinci }
@@ -21,7 +21,7 @@ if (window.appLaporan) {
     var URUT = [['', 'Urut nama'], ['besar', 'Nilai terbesar'], ['kecil', 'Nilai terkecil']];
     var p2 = function(n) { return (n < 10 ? '0' : '') + n; };
     var iso = function(t) { return t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate()); };
-    var tgl = function(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; };
+    var tgl = ui.tgl;   // format DD/MM/YYYY dari kit
     var coba = function(f, lain) { try { return f(); } catch (x) { return lain; } };
 
     // chip, periode, tanggal, pencarian, urutan; periode dan tanggal dibawa antar laporan, pencarian dan urutan kembali kosong saat ganti laporan
@@ -127,6 +127,8 @@ if (window.appLaporan) {
             var mk = M.model.modul(c.tb), cols = c.rinci || (mk && appModul[mk].cols) || ui.kolomDasar(c.tb, 6);
             return ui.kolom(c.tb, cols, hitung.kol);
         },
+        // jumlah filter aktif di drawer dan chip (pencarian tidak dihitung: kotaknya di halaman)
+        nFilter: function(c) { var S = M.st; return (S.chip !== 'semua' ? 1 : 0) + (S.per !== 'semua' ? 1 : 0) + (S.urut ? 1 : 0); },
         // judul kolom pertama
         judulGrup: function(c) { return c.pJudul || ui.judul(c.per); }
     };
@@ -143,6 +145,7 @@ if (window.appLaporan) {
             d.gebi('content').innerHTML = ui.panel(ui.head(c.judul, c.sub || ''), M.view.atas(c) + '<div id="lap-isi">' + M.view.isi(c) + '</div>', menuKiri);
             if (ui.tabsFit) { ui.tabsFit(); }
             if (ui.gambar) { ui.gambar(); }
+            if (d.qs('#panel.active #lap-filter')) { M.controller.filter(); }   // drawer Filter yang terbuka ikut disegarkan (ganti laporan, atur ulang)
         },
         // sumber ui.aksiTabel (Ekspor CSV dan Cetak kit): kolom {t, k, s}, baris = teks tampil sesuai saringan saat ini; baris Total ikut
         tabel: function(c) {
@@ -161,18 +164,26 @@ if (window.appLaporan) {
             var S = M.st, k = S.key, sd = M.model.saudara(c), ch = M.model.chips(c), ada = !!M.model.kolTgl(c), off = ada ? '' : ' disabled';
             var jenis = sd.length > 1 ? '<div class="aksi-bar lap-ui" style="flex-wrap:wrap">' + sd.map(function(x) { return ui.chip(e(L[x].singkat || L[x].judul), x === k, M.view.go(x, 'semua')); }).join('') + '</div>' : '';
             var saring = ch.length ? ui.chip('Semua', S.chip === 'semua', M.view.go(k, 'semua')) + ch.map(function(x) { return ui.chip(e(x[1]), S.chip === x[0], M.view.go(k, x[0])); }).join('') : '';
-            var aksi = '<div class="aksi-bar lap-ui" style="flex-wrap:wrap">' + saring + ui.aksiTabel('laporan', M.view.tabel(c)) + '</div>';
-            var f = function(lbl, isi, gaya) { return '<div style="' + (gaya || '') + '"><label><small>' + lbl + '</small></label>' + isi + '</div>'; };
-            var opt = function(a, v) { return a.map(function(o) { return '<option value="' + e(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + e(o[1]) + '</option>'; }).join(''); };
-            var filter = '<div class="lap-ui" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px">' +
-                f('Periode', '<select id="lap-per" class="input"' + off + ' onchange="lap.controller.set(\'per\',this.value)">' + opt(PRESET, S.per) + '</select>') +
-                f('Dari', '<input id="lap-dari" type="date" class="input"' + off + ' value="' + e(S.dari) + '" onchange="lap.controller.set(\'dari\',this.value)">') +
-                f('Sampai', '<input id="lap-sampai" type="date" class="input"' + off + ' value="' + e(S.sampai) + '" onchange="lap.controller.set(\'sampai\',this.value)">') +
-                f('Cari', '<input id="lap-q" type="search" class="input" style="width:100%" placeholder="Cari ' + e(M.model.judulGrup(c).toLowerCase()) + ' atau nomor dokumen" value="' + e(S.q) + '" oninput="lap.controller.set(\'q\',this.value)">', 'flex:1;min-width:200px') +
-                f('Urutan', '<select id="lap-urut" class="input" onchange="lap.controller.set(\'urut\',this.value)">' + opt(URUT, S.urut) + '</select>') +
-                '<div>' + ui.btn('Atur ulang', 'x', 'lap.controller.reset()', true, 'Cancel') + '</div></div>';
+            // Lainnya = Filter (drawer), Ekspor CSV, Cetak; kotak cari tetap di halaman
+            var tabel = Object.assign(M.view.tabel(c), { filter: M.controller.filter, nFilter: function() { return M.model.nFilter(c); } });
+            var aksi = '<div class="aksi-bar lap-ui" style="flex-wrap:wrap">' + saring + ui.aksiTabel('laporan', tabel) + '</div>';
+            var cari = '<div class="lap-ui" style="display:flex;margin:0 0 12px">' +
+                ui.search('lap.controller.set', { q: S.q }, 'Cari ' + e(M.model.judulGrup(c).toLowerCase()) + ' atau nomor dokumen').replace('<input ', '<input id="lap-q" aria-label="Cari" ') + '</div>';
             // sembunyikan kontrol saat dicetak
-            return '<style>@media print{.lap-ui{display:none!important}}</style>' + jenis + aksi + filter;
+            return '<style>@media print{.lap-ui{display:none!important}}</style>' + jenis + aksi + cari;
+        },
+        // isi drawer Filter: periode, rentang tanggal, urutan; pola sama dengan ui.filter(o, 'panel') kit (label kecil di atas kontrol)
+        filter: function(c) {
+            var S = M.st, off = M.model.kolTgl(c) ? '' : ' disabled';
+            var f = function(lbl, isi) { return '<label style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px"><small style="opacity:.7">' + lbl + '</small>' + isi + '</label>'; };
+            var pil = function(a, v) { return ui.opt(a.map(function(o) { return { id: o[0], t: o[1] }; }), v, function(x) { return x.t; }); };
+            var tg = function(id, k, v) { return '<input id="' + id + '" type="date" class="input"' + off + ' value="' + e(v) + '" onchange="lap.controller.set(\'' + k + '\',this.value)">'; };
+            return '<div id="lap-filter"><div class="aksi-bar">' + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') + ui.btn('Atur ulang', 'x', 'lap.controller.reset()', true, 'Cancel') + '</div>' +
+                '<div class="filter-panel">' +
+                f('Periode', ui.sel('lap.controller.set', 'per', pil(PRESET, S.per)).replace('<select ', '<select id="lap-per"' + off + ' ')) +
+                f('Dari', tg('lap-dari', 'dari', S.dari)) + f('Sampai', tg('lap-sampai', 'sampai', S.sampai)) +
+                f('Urutan', ui.sel('lap.controller.set', 'urut', pil(URUT, S.urut)).replace('<select ', '<select id="lap-urut" ')) +
+                '</div></div>';
         },
         // keterangan filter aktif, tabel hasil, dan petunjuk
         isi: function(c) {
@@ -220,6 +231,11 @@ if (window.appLaporan) {
         },
         gambar: function() { var el = d.gebi('lap-isi'); if (el) { el.innerHTML = M.view.isi(L[M.st.key]); if (ui.gambar) { ui.gambar(); } } },
         view: function() { M.controller.gambar(); },
+        // buka drawer Filter (dari menu Lainnya)
+        filter: function() {
+            var c = L[M.st.key]; if (!c) { return; }
+            d.sidePanel('Filter | ' + c.judul, M.view.filter(c)); if (ui.gambar) { ui.gambar(); }
+        },
         // periode, pencarian, urutan, dan chip kembali ke bawaan
         reset: function() {
             var S = M.st; S.per = 'semua'; S.dari = ''; S.sampai = ''; S.q = ''; S.urut = '';
