@@ -176,8 +176,9 @@ arr.map(function(x) { return '<option value="' + ui.esc(x.id) + '"' + (x.id == v
 },
 
 // fn = nama fungsi controller (k, v); k = kunci filter
-sel: function(fn, k, html, min) {
-return '<select class="input" style="flex:1;min-width:' + (min || 160) + 'px" onchange="' + fn + '(\'' + k + '\',this.value)">' + html + '</select>';
+// attr (opsional) = atribut tambahan pada <select>, mis. 'id="x" disabled'
+sel: function(fn, k, html, min, attr) {
+return '<select ' + (attr ? attr + ' ' : '') + 'class="input" style="flex:1;min-width:' + (min || 160) + 'px" onchange="' + fn + '(\'' + k + '\',this.value)">' + html + '</select>';
 },
 
 // kolom cari + baris per halaman; l = {q, rpp, page}
@@ -266,6 +267,46 @@ return '<div id="filter-sel" style="display:contents">' + sel + '</div>' +
 '<div id="filter-cari" style="flex:2 1 min(240px,100%);display:flex;flex-direction:column;gap:2px">' + label('Pencarian') +
 '<div style="display:flex;gap:8px">' + ui.search(o.cari.fn, l, o.cari.ph) + '</div></div>' +
 '<div id="filter-info" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + info + '</div>';
+},
+
+/* ===== bagian drawer Filter yang dipakai bersama (laporan.js, dan modul lain yang butuh periode) =====
+   ui.periode.pilihan = [[kode, teks]]; ui.periode.rentang(kode) = [dari, sampai] (YYYY-MM-DD), kosong = tanpa batas ('semua', 'rentang').
+   ui.filterField(label, html, min) = satu kontrol dengan label kecil di atas (pola ui.filter 'panel').
+   ui.filterPanel(isi, o) = kerangka drawer: tombol Selesai (+ Atur ulang bila o.reset) lalu .filter-panel berisi isi; o = {id, reset: 'fn()'}.
+   ui.filterTanggal(o) = Periode + Dari + Sampai; o = {fn: nama fungsi (k, v) dengan k per | dari | sampai, per, dari, sampai, off: true = nonaktif, id: awalan id elemen (id + 'per' | 'dari' | 'sampai')}. */
+periode: {
+pilihan: [['semua', 'Semua periode'], ['hari', 'Hari ini'], ['7', '7 hari terakhir'], ['30', '30 hari terakhir'], ['bulan', 'Bulan ini'], ['bulanlalu', 'Bulan lalu'],
+['kuartal', 'Kuartal ini'], ['tahun', 'Tahun ini'], ['tahunlalu', 'Tahun lalu'], ['rentang', 'Rentang tanggal']],
+rentang: function(p) {
+var n = new Date(), y = n.getFullYear(), m = n.getMonth(), h = n.getDate(), q = Math.floor(m / 3) * 3;
+var p2 = function(v) { return (v < 10 ? '0' : '') + v; };
+var t = function(a, b, c) { var x = new Date(a, b, c); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()); };
+switch (p) {
+case 'hari': return [t(y, m, h), t(y, m, h)];
+case '7': return [t(y, m, h - 6), t(y, m, h)];
+case '30': return [t(y, m, h - 29), t(y, m, h)];
+case 'bulan': return [t(y, m, 1), t(y, m + 1, 0)];
+case 'bulanlalu': return [t(y, m - 1, 1), t(y, m, 0)];
+case 'kuartal': return [t(y, q, 1), t(y, q + 3, 0)];
+case 'tahun': return [t(y, 0, 1), t(y, 11, 31)];
+case 'tahunlalu': return [t(y - 1, 0, 1), t(y - 1, 11, 31)];
+}
+return ['', ''];
+}
+},
+filterField: function(label, html, min) {
+return '<label style="flex:1;min-width:' + (min || 150) + 'px;display:flex;flex-direction:column;gap:2px"><small style="opacity:.7">' + label + '</small>' + html + '</label>';
+},
+filterPanel: function(isi, o) {
+o = o || {};
+return '<div' + (o.id ? ' id="' + o.id + '"' : '') + '><div class="aksi-bar">' + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') +
+(o.reset ? ui.btn('Atur ulang', 'x', o.reset, true, 'Cancel') : '') + '</div><div class="filter-panel">' + isi + '</div></div>';
+},
+filterTanggal: function(o) {
+var off = o.off ? ' disabled' : '', id = o.id || 'flt-';
+var pil = ui.opt(ui.periode.pilihan.map(function(x) { return { id: x[0], t: x[1] }; }), o.per, function(x) { return x.t; });
+var tg = function(k, v) { return '<input id="' + id + k + '" type="date" class="input"' + off + ' value="' + ui.esc(v) + '" onchange="' + o.fn + '(\'' + k + '\',this.value)">'; };
+return ui.filterField('Periode', ui.sel(o.fn, 'per', pil, null, 'id="' + id + 'per"' + off)) + ui.filterField('Dari', tg('dari', o.dari)) + ui.filterField('Sampai', tg('sampai', o.sampai));
 },
 
 // true bila nilai filter v sedang dipakai (bukan kosong / 0)

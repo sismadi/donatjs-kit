@@ -16,11 +16,7 @@
 if (window.appLaporan) {
 (function() {
     var L = appLaporan, e = ui.esc, M = window.lap = {};
-    var PRESET = [['semua', 'Semua periode'], ['hari', 'Hari ini'], ['7', '7 hari terakhir'], ['30', '30 hari terakhir'], ['bulan', 'Bulan ini'], ['bulanlalu', 'Bulan lalu'],
-        ['kuartal', 'Kuartal ini'], ['tahun', 'Tahun ini'], ['tahunlalu', 'Tahun lalu'], ['rentang', 'Rentang tanggal']];
     var URUT = [['', 'Urut nama'], ['besar', 'Nilai terbesar'], ['kecil', 'Nilai terkecil']];
-    var p2 = function(n) { return (n < 10 ? '0' : '') + n; };
-    var iso = function(t) { return t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate()); };
     var tgl = ui.tgl;   // format DD/MM/YYYY dari kit
     var coba = function(f, lain) { try { return f(); } catch (x) { return lain; } };
 
@@ -28,21 +24,8 @@ if (window.appLaporan) {
     M.st = { key: '', entri: '', chip: 'semua', per: 'semua', dari: '', sampai: '', q: '', urut: '', hasil: null };
 
     M.model = {
-        // [dari, sampai] (YYYY-MM-DD) untuk satu pilihan periode; kosong = tanpa batas
-        rentang: function(p) {
-            var n = new Date(), y = n.getFullYear(), m = n.getMonth(), h = n.getDate(), t = function(a, b, c) { return iso(new Date(a, b, c)); }, q = Math.floor(m / 3) * 3;
-            switch (p) {
-                case 'hari': return [t(y, m, h), t(y, m, h)];
-                case '7': return [t(y, m, h - 6), t(y, m, h)];
-                case '30': return [t(y, m, h - 29), t(y, m, h)];
-                case 'bulan': return [t(y, m, 1), t(y, m + 1, 0)];
-                case 'bulanlalu': return [t(y, m - 1, 1), t(y, m, 0)];
-                case 'kuartal': return [t(y, q, 1), t(y, q + 3, 0)];
-                case 'tahun': return [t(y, 0, 1), t(y, 11, 31)];
-                case 'tahunlalu': return [t(y - 1, 0, 1), t(y - 1, 11, 31)];
-            }
-            return ['', ''];
-        },
+        // [dari, sampai] (YYYY-MM-DD) untuk satu pilihan periode; kosong = tanpa batas (dari ui.periode kit)
+        rentang: function(p) { return ui.periode.rentang(p); },
         // kolom tanggal laporan c ('' = tanpa periode)
         kolTgl: function(c) {
             if (c.tgl === false) { return ''; }
@@ -172,18 +155,13 @@ if (window.appLaporan) {
             // sembunyikan kontrol saat dicetak
             return '<style>@media print{.lap-ui{display:none!important}}</style>' + jenis + aksi + cari;
         },
-        // isi drawer Filter: periode, rentang tanggal, urutan; pola sama dengan ui.filter(o, 'panel') kit (label kecil di atas kontrol)
+        // isi drawer Filter: periode, rentang tanggal (ui.filterTanggal), urutan; kerangka dan label dari ui.filterPanel / ui.filterField kit
         filter: function(c) {
-            var S = M.st, off = M.model.kolTgl(c) ? '' : ' disabled';
-            var f = function(lbl, isi) { return '<label style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px"><small style="opacity:.7">' + lbl + '</small>' + isi + '</label>'; };
-            var pil = function(a, v) { return ui.opt(a.map(function(o) { return { id: o[0], t: o[1] }; }), v, function(x) { return x.t; }); };
-            var tg = function(id, k, v) { return '<input id="' + id + '" type="date" class="input"' + off + ' value="' + e(v) + '" onchange="lap.controller.set(\'' + k + '\',this.value)">'; };
-            return '<div id="lap-filter"><div class="aksi-bar">' + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') + ui.btn('Atur ulang', 'x', 'lap.controller.reset()', true, 'Cancel') + '</div>' +
-                '<div class="filter-panel">' +
-                f('Periode', ui.sel('lap.controller.set', 'per', pil(PRESET, S.per)).replace('<select ', '<select id="lap-per"' + off + ' ')) +
-                f('Dari', tg('lap-dari', 'dari', S.dari)) + f('Sampai', tg('lap-sampai', 'sampai', S.sampai)) +
-                f('Urutan', ui.sel('lap.controller.set', 'urut', pil(URUT, S.urut)).replace('<select ', '<select id="lap-urut" ')) +
-                '</div></div>';
+            var S = M.st, pil = ui.opt(URUT.map(function(o) { return { id: o[0], t: o[1] }; }), S.urut, function(x) { return x.t; });
+            return ui.filterPanel(
+                ui.filterTanggal({ fn: 'lap.controller.set', per: S.per, dari: S.dari, sampai: S.sampai, off: !M.model.kolTgl(c), id: 'lap-' }) +
+                ui.filterField('Urutan', ui.sel('lap.controller.set', 'urut', pil, null, 'id="lap-urut"')),
+                { id: 'lap-filter', reset: 'lap.controller.reset()' });
         },
         // keterangan filter aktif, tabel hasil, dan petunjuk
         isi: function(c) {
