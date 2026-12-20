@@ -407,8 +407,10 @@ font-size: 16px;
 .search button{ border: none; background: transparent;}
 
 
+/* tombol .button selebar kontainer bila kontainernya sempit (.dash dan .panel-body di style.css), bukan menurut lebar layar */
+@container (max-width: 400px) { .button { width: 100%; margin: 0; margin-bottom: 5px; } }
+@supports not (container-type: inline-size) { @media screen and (max-width: 450px) { .button { width: 100%; margin: 0; margin-bottom: 5px; } } }
 @media screen and (max-width: 450px) {
-.button { width: 100%; margin: 0; margin-bottom: 5px;}
 .footer {  margin-bottom: 30px;}
 .modal{ width: 100%;}
 }
