@@ -193,7 +193,7 @@ var beranda = {
                 '<ul class="pf-info">' + info.map(function(x) { return '<li><img data-src="?' + x[0] + '/32x32" alt="" width="26" height="26"><span>' + x[1] + '</span></li>'; }).join('') + '</ul>' +
                 '<p class="pf-bio">' + e(p.bio) + '</p>' + lengkap + '<div class="pf-btns">' + ui.btn('Ubah Profil', 'pen', 'beranda.controller.ubah()', true, 'Edit') + ui.btn('Ubah Foto', 'camera', 'beranda.controller.foto()', true, 'Info') +
                 (m.foto() ? ui.btn('Hapus Foto', 'trush', 'beranda.controller.hapusFoto()', true, 'Delete') : '') + ui.btn('Buka Dashboard', 'chart', "navigate('beranda/dashboard/1')", true, 'Info') + '</div>';
-            var status = ui.kisi(tiles.map(function(t) { return ui.kartu(t[2], e(t[0]), '<span class="kpi-val">' + t[1] + '</span>', { aksen: t[3] }); }), 2);
+            var status = ui.kisi(tiles.map(function(t) { return ui.kartu(t[2], e(t[0]), '<span class="kpi-val">' + t[1] + '</span>', { aksen: t[3] }); }), 4);
             var hak = '<p>Peran <b>' + e(p.peran) + '</b> dapat membuka' + kelola + ' kelompok menu berikut.</p><ul class="legend">' +
                 akses.map(function(n) { var k = menu.anak(n.id); return '<li onclick="navigate(\'' + e(menu.path(k[0])) + '\')" style="cursor:pointer"><i style="background:' + ui.warna('Aktif') + '"></i><span>' + e(n.nama) + '</span><b>' + k.length + ' halaman</b></li>'; }).join('') + '</ul>';
             d.gebi('content').innerHTML = '<div class="dash"' + ui.temaAttr() + '>' + ui.head('Profil', 'Akun dan hak akses') + '<div class="pf-layout">' + ui.kartu('', '', side, { kelas: 'pf-side tetap' }) +
