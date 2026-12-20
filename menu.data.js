@@ -1,5 +1,5 @@
 /* Data menu (urutan = urutan di sidebar). Dibaca menu.js.
-   parent_id 0 = menu utama (satu item di sidebar; singkat = label layar kecil; slot = urutan di bar bawah ponsel <= 450 px, slot yang sama digabung jadi satu tombol "Lainnya" yang membuka sheet, maks 5 slot); parent_id grup = menu kiri halaman (ui.subnav).
+   parent_id 0 = menu utama (satu item di sidebar; singkat = label layar kecil; slot = urutan 5 slot di layar <= 700 px (bar bawah <= 450 px, bar atas 451-700 px), slot yang sama digabung jadi satu tombol "Lainnya" (bottom sheet di bar bawah, panel turun di bar atas), maks 5 slot; slot tengah = lingkaran di bar bawah); parent_id grup = menu kiri halaman (ui.subnav).
    url = kunci menu; "rute" memetakan url ke rute DonatJS (modul/fungsi/param). Data saja, tanpa fungsi. */
 var menuData = {
   "rute": { "beranda": "beranda/beranda/1", "dashboard": "beranda/dashboard/1", "profil": "beranda/profil/1", "m_kategori-m_kategori": "m_kategori/m_kategori/1", "m_barang-m_barang": "m_barang/m_barang/1", "m_dokumen-m_dokumen": "m_dokumen/m_dokumen/1", "lap-rekap": "lap/rekap/1", "lap-bulanan": "lap/bulanan/semua" },

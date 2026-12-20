@@ -28,7 +28,7 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md).
 - **Landing generik** (`landing.js` + `landing.css`, dibaca dari `appLanding`): slider, angka, simulasi alur, perbandingan, kartu fitur, katalog berfilter, harga, FAQ, ajakan. Ikon latar kartu bisa diatur dari data (posisi, ukuran, warna, opasitas, animasi, rotasi, tampil). **Tema** (palet, font, sudut, gaya kartu) dan **layout hero** (split, tengah, polos, foto) juga dari data.
 - Laporan baca-saja dengan Cetak dan chip variasi.
 - Dokumen cetak (nota, struk, kwitansi, surat, bukti) dari satu definisi data, A4 tegak, lewat `cetak/`.
-- Menu: sidebar, bar bawah ponsel (maks 5 slot), menu kiri halaman yang menjadi tabs di layar kecil.
+- Menu: sidebar; di layar <= 700 px menjadi 5 slot (bar bawah <= 450 px, bar atas 451-700 px; tombol Lainnya = bottom sheet / panel turun dari bar atas); menu kiri halaman yang menjadi tabs di layar kecil.
 - Tema warna lewat variabel CSS; pustaka ikon SVG (`svg/index.html` menampilkan semua ikon) dan, terpisah dan opsional, generator ilustrasi niche (`svg/gen.js` + `svg/gen.data.js`; `svg/gen.html` menampilkan semua).
 - **Aksen warna dan latar gen.js** (`aksen.js`): skrip biasa (bukan modul, jadi aman dimuat lintas domain tanpa CORS), dimuat paling akhir dengan `defer` setelah `svg/gen.data.js` dan `svg/gen.js`; dibaca dari `appAksen` dan `appAksenPalet` di `config.js`. Matikan sementara dengan `?polos`. Manual `latar: []`: `README-latar.md`.
 
@@ -161,7 +161,7 @@ Status alur (grafik status, kartu profil) diambil dari `alur` di `appModul`.
 
 ### `menuData`
 
-`menuData = { rute, nav }`. `rute` memetakan kunci menu ke rute (`"m_produk-m_produk": "m_produk/m_produk/1"`, laporan `"lap-bulanan": "lap/bulanan/semua"`). `nav`: `parent_id` 0 = menu utama (sidebar), selain itu = menu kiri halaman dalam grup; `slot` = urutan di bar bawah ponsel (slot sama digabung jadi "Lainnya", maks 5 slot); `singkat` = label layar kecil; `url` = kunci di `rute`; `ikon` = nama ikon `svg/`. Menu `beranda`, `dashboard`, `profil` wajib ada di `rute`.
+`menuData = { rute, nav }`. `rute` memetakan kunci menu ke rute (`"m_produk-m_produk": "m_produk/m_produk/1"`, laporan `"lap-bulanan": "lap/bulanan/semua"`). `nav`: `parent_id` 0 = menu utama (sidebar), selain itu = menu kiri halaman dalam grup; `slot` = urutan 5 slot di layar <= 700 px, bar bawah (<= 450 px) dan bar atas (451-700 px) (slot sama digabung jadi "Lainnya", maks 5 slot; tanpa `slot` semua menu jatuh ke satu tombol Lainnya); `singkat` = label layar kecil; `url` = kunci di `rute`; `ikon` = nama ikon `svg/`. Menu `beranda`, `dashboard`, `profil` wajib ada di `rute`.
 
 ### `appLanding` (halaman landing, opsional)
 

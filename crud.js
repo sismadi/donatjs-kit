@@ -59,7 +59,7 @@ var crud = {
             cari: c.cari || ui.cariDasar(tb),
             filters: ui.filterDefs(tb, fil, ui.kunciChip(tb, fil)),
             cols: ui.kolom(tb, c.cols || ui.kolomDasar(tb, crud.MAKS_KOLOM), hitung.kol),
-            bar: function() { return { fn: key + '.controller.filter', st: M.st.f, l: M.st.list, defs: M.view.filters, rows: M.model.all, kolom: M.view.cari, cari: { fn: key + '.controller.kset', ph: 'Cari ' + c.judul }, drawer: true, ringkas: true }; },
+            bar: function() { return { fn: key + '.controller.filter', st: M.st.f, l: M.st.list, defs: M.view.filters, rows: M.model.all, kolom: M.view.cari, cari: { fn: key + '.controller.kset', ph: 'Cari ' + c.judul }, drawer: true }; },
             // sumber menu tabel Ekspor / Impor / Cetak untuk daftar utama (ui.aksiTabel)
             tabel: function() { return { tb: tb, judul: c.judul, cols: M.view.cols, rows: M.model.rows, sesudah: M.controller.view, filter: M.controller.panel,
                 nFilter: function() { return M.view.filters.filter(function(f) { return ui.filterAktif(M.st.f[f.k]); }).length; } }; },
@@ -103,11 +103,10 @@ var crud = {
 
             lihat: function() {
                 d.gebi('content').innerHTML = ui.listPage(ui.head(c.judul, c.sub || ''),
-                    '<div style="display:flex;flex:1 1 100%;gap:8px;align-items:center">' + ui.filter(M.view.bar()) + ui.aksiTabel(key, Object.assign(M.view.tabel(), { ikon: true })) +
-                    ui.tombolIkon('plus', 'Tambah', key + '.controller.tambah()', { warna: 'var(--aksi-add)' }) + '</div>', menu.subnav());
+                    '<div class="aksi-bar" style="flex-basis:100%">' + ui.btn('Tambah', 'plus', key + '.controller.tambah()', true) + ui.aksiTabel(key, M.view.tabel()) + '</div>' + ui.filter(M.view.bar()), menu.subnav());
                 ui.tabsFit(); M.controller.draw();
             },
-            // drawer Filter (dari menu ikon Lainnya): pilihan filter dan baris per halaman; di halaman hanya kotak cari, menu ikon, dan ikon Tambah (hijau)
+            // drawer Filter (dari menu Lainnya): pilihan filter dan baris per halaman; pencarian tetap di halaman
             panel: function() { d.sidePanel('Filter ' + c.judul, ui.filter(M.view.bar(), 'panel')); ui.gambar(); },
             filter: function(k, v) { ui.filterSet(M.st.f, M.st.list, k, v, M.view.filters); M.controller.draw(); },
             kset: function(k, v) { ui.query(M.st.list, k, v); M.controller.draw(); },

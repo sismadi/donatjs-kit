@@ -103,13 +103,15 @@
 .footer{ text-align: center; margin-top: 50px;}
 
 @media screen and (max-width: 700px) {
-  .main {margin-left: 0px; padding: 60px 10px;}
+  .main {margin-left: 0px; padding: 66px 10px;}
   .menu { display: flex; justify-content: flex-end;  align-items: center; width: 100%;  height: auto; position: fixed; }
   .menu .logo { width: auto; display: flex; align-items: center; padding: 0 6px;}
   .menu .logo svg, .menu .logo img { width: 38px !important; height: 38px !important; }   /* logo lebih kecil di bar atas */
   .menu li.active { background-color: transparent; color: #fff; box-shadow: inset 0 -3px 0 #fff; }   /* menu aktif: latar transparan */
-  .menu ul { display: flex; margin-left: auto; list-style: none;}
-  .menu li { display: flex; justify-content: center; align-items: center; padding: 10px 15px; cursor: pointer; transition: all 0.3s ease;}
+  .menu ul { display: flex; flex: 1 1 0; min-width: 0; margin: 0 0 0 4px; padding: 0; list-style: none;}   /* 5 slot membagi lebar bar (menu.js: RINGKAS) */
+  .menu li { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 6px 2px; cursor: pointer; transition: all 0.3s ease; font-size: 11px; line-height: 1.1; white-space: nowrap; }
+  .menu li svg { width: 22px; height: 22px; }
+  .menu li .sg { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .menu .sidebar-footer { display: none; }
   .menu .sidebar-header p { display: none; }
   
@@ -433,6 +435,7 @@ input, select, textarea, button { font-size: 1rem; line-height: 1.4; }
 
 /* ---- sidebar: grup menu + submenu ---- */
 .menu #leftmenu { flex: 0 0 auto; overflow: visible; }
+@media screen and (max-width: 700px) { .menu #leftmenu { flex: 1 1 0; } }   /* bar atas/bawah: 5 slot membagi lebar */
 /* desktop: sidebar ikut memanjang ke bawah mengikuti isi menu (tanpa scrollbar), tinggi sama dengan konten */
 @media screen and (min-width: 701px) {
   body { display: flex; align-items: stretch; min-height: 100vh; }
@@ -660,9 +663,9 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 .lp-stats b { white-space: nowrap; font-size: clamp(1.3em, 2.4vw, 1.9em); }
 
 
-/* ---- bar bawah ponsel (<= 450 px): sheet "Lainnya" untuk grup menu yang tidak punya slot sendiri ---- */
+/* ---- sheet "Lainnya" untuk grup menu yang tidak punya slot sendiri: <= 450 px bottom sheet dari bar bawah; 451-700 px (.atas) panel turun dari bar atas ---- */
 .lainnya { display: none; }
-@media screen and (max-width: 450px) {
+@media screen and (max-width: 700px) {
   .lainnya { display: block; position: fixed; inset: 0; z-index: 1000; visibility: hidden; }
   .lainnya.open { visibility: visible; }
   .lainnya-bg { position: absolute; inset: 0; background: var(--pShadow); opacity: 0; transition: opacity .2s ease; }
@@ -680,6 +683,12 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
   .lainnya-box li svg path { fill: var(--pButtonColor); }
   .lainnya-box li b { display: block; }
   .lainnya-box li small { color: var(--pMuted); }
+  /* bar atas (451-700 px): panel rata kanan tepat di bawah bar; --menu-bawah diisi menu.buka() */
+  .lainnya.atas { top: var(--menu-bawah, 60px); }   /* lapisan mulai di bawah bar, jadi bar (termasuk tombol Lainnya) tetap bisa diketuk */
+  .lainnya.atas .lainnya-box { top: 0; bottom: auto; left: auto; right: 8px; width: min(320px, calc(100% - 16px)); padding: 8px 12px 10px;
+    border-radius: 0 0 14px 14px; max-height: calc(100% - 8px); overflow-y: auto; transform: translateY(-12px); opacity: 0; transition: transform .2s ease, opacity .2s ease; }
+  .lainnya.atas.open .lainnya-box { transform: none; opacity: 1; }
+  .lainnya.atas .lainnya-grip { display: none; }
 }
 
 /* ---- posisi ikon latar kartu: bawaan pojok kanan bawah (donat.css); tambahkan kelas pada .card ----

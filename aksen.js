@@ -84,7 +84,10 @@
   }
   html.aksen.aksen-tombol .lp-btn-solid:hover{transform:translateY(-1px);box-shadow:0 10px 20px -8px color-mix(in srgb,var(--aksen-emas) 90%,transparent)}
   /* menu aktif dan lencana */
+  /* garis aksen menu aktif mengikuti posisi bar: desktop (sidebar) = kiri, tablet 451-700 px (bar atas) = bawah, mobile <= 450 px (bar bawah) = atas; lingkaran tengah tidak bergaris */
   html.aksen.aksen-menu .menu li.active{box-shadow:inset 4px 0 0 var(--aksen-emas)}
+  @media screen and (max-width:700px){html.aksen.aksen-menu .menu li.active{box-shadow:inset 0 -4px 0 var(--aksen-emas)}}
+  @media screen and (max-width:450px){html.aksen.aksen-menu .menu li.active{box-shadow:inset 0 4px 0 var(--aksen-emas)}html.aksen.aksen-menu .menu li.item.active{box-shadow:none}}
   html.aksen.aksen-menu .dt-menu li.active{border-left-color:var(--aksen-emas)}
   html.aksen .nf-badge{background:var(--aksen-emas);color:var(--aksen-tinta)}
   /* label kecil di hero */

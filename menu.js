@@ -1,4 +1,4 @@
-/* Menu aplikasi dari menu.data.js (menuData: nav + rute). Sidebar datar: tiap grup = satu item. Di ponsel (<= 450 px) menjadi bar bawah 5 slot (field slot di menu.data.js; slot yang sama = tombol Lainnya + sheet; slot tengah = lingkaran);
+/* Menu aplikasi dari menu.data.js (menuData: nav + rute). Sidebar datar: tiap grup = satu item. Di layar <= 700 px menjadi 5 slot (field slot di menu.data.js; slot yang sama = tombol Lainnya): <= 450 px bar bawah (Lainnya = bottom sheet, slot tengah = lingkaran), 451-700 px bar atas (Lainnya = panel turun dari bar);
    isi grup tampil sebagai menu kiri halaman lewat ui.subnav (pola dkelas.js), di layar <= 900 px menjadi tabs gaya Master (ui.tabs). Menu baru: tambahkan di menu.data.js, bukan di index.html.
    Komponen bersama: lihat ui di app.js. */
 var menu = {
@@ -22,17 +22,20 @@ var menu = {
     // grup (menu utama) dari item n
     induk: function(n) { return n && n.parent_id ? menu.nav().find(function(x) { return x.id == n.parent_id; }) : n; },
 
-    // ---- bar bawah ponsel (<= 450 px): maks 5 slot; grup dengan slot sama digabung jadi satu tombol "Lainnya" (sheet) ----
+    // ---- layar ringkas (<= 700 px): maks 5 slot; grup dengan slot sama digabung jadi satu tombol "Lainnya".
+    //      <= 450 px = bar bawah (sheet dari bawah, slot tengah = lingkaran); 451-700 px = bar atas (panel turun dari bar) ----
+    RINGKAS: '(max-width: 700px)',
     MOBILE: '(max-width: 450px)',
     LAINNYA: { nama: 'Lainnya', singkat: 'Lainnya', ikon: 'kebab' },
-    ponsel: function() { return !!(window.matchMedia && window.matchMedia(menu.MOBILE).matches); },
+    ponsel: function() { return !!(window.matchMedia && window.matchMedia(menu.RINGKAS).matches); },
+    bawah: function() { return !!(window.matchMedia && window.matchMedia(menu.MOBILE).matches); },
     // kelompok per slot, urut slot: [{slot, items:[menu utama]}]
     slot: function() {
         var m = {};
         menu.anak(0).forEach(function(n) { var k = n.slot || 99; (m[k] = m[k] || []).push(n); });
         return Object.keys(m).map(Number).sort(function(a, b) { return a - b; }).map(function(k) { return { slot: k, items: m[k] }; });
     },
-    // kunci li menu utama yang aktif untuk grup g ('more' bila g ikut tombol Lainnya di ponsel)
+    // kunci li menu utama yang aktif untuk grup g ('more' bila g ikut tombol Lainnya di layar ringkas)
     kunciLi: function(g) {
         if (!g) { return ''; }
         if (menu.ponsel()) { var s = menu.slot().find(function(x) { return x.items.some(function(i) { return i.id == g.id; }); }); if (s && s.items.length > 1) { return 'more' + s.slot; } }
@@ -67,6 +70,11 @@ var menu = {
         var e = ui.esc, g = menu.induk(menu.aktif());
         var sh = document.getElementById('lainnya');
         if (!sh) { sh = document.createElement('div'); sh.id = 'lainnya'; sh.className = 'lainnya'; document.body.appendChild(sh); }
+        // bar atas: ketuk Lainnya lagi menutup panel
+        if (!menu.bawah() && sh.classList.contains('open') && sh.getAttribute('data-k') == k) { menu.tutup(); return; }
+        var bar = document.querySelector('.menu'), atas = !menu.bawah();
+        sh.className = 'lainnya' + (atas ? ' atas' : ''); sh.setAttribute('data-k', k);
+        if (atas && bar) { sh.style.setProperty('--menu-bawah', Math.round(bar.getBoundingClientRect().bottom) + 'px'); }
         sh.innerHTML = '<div class="lainnya-bg" onclick="menu.tutup()"></div><div class="lainnya-box" role="dialog" aria-label="Menu lainnya"><div class="lainnya-grip"></div><h3>Menu ' + e(menu.LAINNYA.nama) + '</h3><ul>' +
             s.items.map(function(n) {
                 var kids = menu.anak(n.id), p = kids.length ? menu.path(kids[0]) : menu.path(n);
@@ -96,6 +104,9 @@ var menu = {
     window.navigate = function(path) { d.closePanel(); menu.tutup(); asli(path); menu.sync(); };
     window.addEventListener('popstate', function() { menu.sync(); });
     document.addEventListener('DOMContentLoaded', function() { menu.build(); });
-    // pindah desktop <-> ponsel (putar layar, ubah ukuran): susun ulang menu utama
-    if (window.matchMedia) { var mq = window.matchMedia(menu.MOBILE), ulang = function() { menu.tutup(); menu.build(); }; if (mq.addEventListener) { mq.addEventListener('change', ulang); } else if (mq.addListener) { mq.addListener(ulang); } }
+    // pindah desktop <-> layar ringkas (<= 700 px) atau bar atas <-> bar bawah (<= 450 px): tutup sheet, susun ulang menu utama
+    if (window.matchMedia) {
+        var ulang = function() { menu.tutup(); menu.build(); };
+        [menu.RINGKAS, menu.MOBILE].forEach(function(q) { var mq = window.matchMedia(q); if (mq.addEventListener) { mq.addEventListener('change', ulang); } else if (mq.addListener) { mq.addListener(ulang); } });
+    }
 })();

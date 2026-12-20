@@ -1,6 +1,5 @@
 /* Katalog kasir (generik): kartu produk, keranjang di drawer, pembayaran Tunai atau QRIS, dan kegiatan lain (jual, beli, keluar, masuk, retur, mutasi, dst). Semua dibaca dari appKatalog di config.js; tidak ada teks atau tabel domain di kode ini.
    Tanpa CSS baru: kartu memakai .card.shadow + .card-container (donat.css; ikon latar = aturan .card > svg), keranjang memakai ui.table, ui.detail, ui.chip, ui.btn.
-   Di halaman: kotak cari, menu ikon (ui.aksiTabel, isinya Filter) dan ikon keranjang + badge (ui.tombolIkon, sama dengan lonceng). Chip kategori ada di drawer Filter (ui.filterPanel, ui.filterChip).
    Aktif hanya bila appKatalog ada, jadi aplikasi lain tidak terpengaruh.
    appKatalog = { judul, sub, tb: tabel produk, harga: kolom harga, stok: kolom stok (opsional), chip: kolom ref kategori (opsional),
      ikon: ikon svg/ kartu, teks, atau peta {nama kategori: ikon, "*": ikon bawaan} (bawaan "cart"),
@@ -79,8 +78,6 @@ if (window.appKatalog) {
             else if (c) { c.n = n; } else { M.st.cart.push({ id: r.id, n: n }); }
             return true;
         },
-        // ada filter kategori bila kolom chip bertipe ref
-        adaFilter: function() { return !!K.chip && ui.tipe(K.tb, K.chip).nama === 'ref'; },
         hariIni: function() { var n = new Date(), p = function(x) { return ('0' + x).slice(-2); }; return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); },
         // nomor berikutnya: awalan + urutan 3 digit + / + tahun
         nomor: function() {
@@ -137,22 +134,15 @@ if (window.appKatalog) {
                 '<div class="artikel"><b>' + ui.uang(r[K.harga]) + '</b><small>' + e(r.kode || '') + (s === Infinity ? '' : (r.kode ? ' | ' : '') + (habis ? 'Stok habis' : 'Stok ' + s)) + '</small>' +
                 (n ? '<div><span class="badge">Di keranjang: ' + n + '</span></div>' : '') + '</div></div></div>';
         },
-        // isi drawer Filter: chip kategori (Semua + satu per kategori), lalu Selesai dan Atur ulang
-        filter: function() {
-            var items = [{ t: 'Semua', on: !M.st.kat, act: 'katalog.controller.kat(0)' }].concat(ui.baris(ui.tipe(K.tb, K.chip).arr).map(function(x) {
-                return { t: e(ui.label(x)), on: M.st.kat == x.id, act: 'katalog.controller.kat(' + x.id + ')' };
-            }));
-            return ui.filterPanel(ui.filterChip(e(ui.judul(K.chip)), items), { id: 'kt-filter', reset: 'katalog.controller.reset()' });
+        chip: function() {
+            if (!K.chip || ui.tipe(K.tb, K.chip).nama !== 'ref') { return ''; }
+            return ui.chip('Semua', !M.st.kat, 'katalog.controller.kat(0)') + ui.baris(ui.tipe(K.tb, K.chip).arr).map(function(x) {
+                return ui.chip(e(ui.label(x)), M.st.kat == x.id, 'katalog.controller.kat(' + x.id + ')');
+            }).join('');
         },
-        // menu ikon (titik tiga) berisi Filter; kosong bila katalog tanpa filter kategori
-        aksi: function() {
-            if (!M.model.adaFilter()) { return ''; }
-            return ui.aksiTabel('katalog', { judul: K.judul, ikon: true, menu: ['filter'], filter: M.controller.filter, nFilter: function() { return M.st.kat ? 1 : 0; } });
-        },
-        // ikon keranjang + badge jumlah barang (ui.tombolIkon, sama dengan lonceng)
         tombolKeranjang: function() {
-            var g = M.model.keg().nama;
-            return ui.tombolIkon('cart', 'Keranjang' + (KG.length > 1 && g ? ' ' + e(g) : ''), 'katalog.controller.keranjang()', { n: M.model.banyak() });
+            var n = M.model.banyak(), g = M.model.keg().nama;
+            return ui.btn('Keranjang' + (KG.length > 1 && g ? ' ' + e(g) : '') + (n ? ' <span class="badge">' + n + '</span>' : ''), 'cart', 'katalog.controller.keranjang()', true, 'Edit');
         },
         // kolom Kegiatan: satu chip per kegiatan (hanya bila ada lebih dari satu)
         kegiatan: function() {
@@ -232,8 +222,8 @@ if (window.appKatalog) {
             var p = String(param || '').toLowerCase();
             KG.forEach(function(g, i) { if (p && String(g.nama).toLowerCase() === p) { M.st.keg = i; } });
             d.gebi('content').innerHTML = ui.panel(ui.head(K.judul, K.sub || ''),
-                '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px"><input id="kt-cari" class="input" style="flex:1;min-width:180px" type="text" placeholder="Cari produk" aria-label="Cari produk" value="' + e(M.st.q) + '" oninput="katalog.controller.cari(this.value)"><span id="kt-aksi"></span><span id="kt-cartbtn"></span></div>' +
-                '<div id="kt-grid" class="row card-container"></div>', menu.subnav());
+                '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px"><input id="kt-cari" class="input" style="flex:1;min-width:180px" type="text" placeholder="Cari produk" aria-label="Cari produk" value="' + e(M.st.q) + '" oninput="katalog.controller.cari(this.value)"><span id="kt-cartbtn"></span></div>' +
+                '<div id="kt-chip" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px"></div><div id="kt-grid" class="row card-container"></div>', menu.subnav());
             ui.tabsFit(); M.controller.draw();
             // lebar kontainer berubah (drawer buka/tutup, ubah ukuran): susun ulang kartu bila jumlah kolom berubah
             if (M.obs) { M.obs.disconnect(); }
@@ -252,7 +242,7 @@ if (window.appKatalog) {
         },
         draw: function() {
             if (!d.gebi('kt-grid')) { return; }
-            d.gebi('kt-aksi').innerHTML = M.view.aksi();
+            d.gebi('kt-chip').innerHTML = M.view.chip();
             d.gebi('kt-cartbtn').innerHTML = M.view.tombolKeranjang();
             M.controller.grid(); ui.gambar();
         },
@@ -262,12 +252,7 @@ if (window.appKatalog) {
             if (d.qs('#panel.active #kt-keranjang')) { M.controller.keranjang(); }
         },
         cari: function(v) { M.st.q = v; M.controller.grid(); },
-        // pilih kategori; drawer Filter yang terbuka ikut disegarkan
-        kat: function(id) { M.st.kat = Number(id); M.controller.draw(); if (d.qs('#panel.active #kt-filter')) { M.controller.filter(); } },
-        // buka drawer Filter (dari menu ikon)
-        filter: function() { d.sidePanel('Filter | ' + K.judul, M.view.filter()); ui.gambar(); },
-        // kategori dan pencarian kembali ke bawaan
-        reset: function() { M.st.kat = 0; M.st.q = ''; var c = d.gebi('kt-cari'); if (c) { c.value = ''; } M.controller.draw(); M.controller.filter(); },
+        kat: function(id) { M.st.kat = Number(id); M.controller.draw(); },
         tambah: function(id) { if (!M.model.ubah(id, 1)) { d.info('Stok tidak cukup'); return; } M.controller.segar(); },
         ubah: function(id, dl) { if (!M.model.ubah(id, dl)) { d.info('Stok tidak cukup'); return; } M.controller.segar(); },
         hapus: function(id) { M.st.cart = M.st.cart.filter(function(c) { return c.id != id; }); M.controller.segar(); },
