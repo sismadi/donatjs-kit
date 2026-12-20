@@ -1,6 +1,6 @@
 /* Laporan (generik, salinan lokal pengganti laporan.js kit): rekap per kelompok dari appLaporan (config.js).
    Menambah: filter periode dan rentang tanggal, pencarian, urutan, total, klik baris = daftar dokumen (panel samping, lalu buka dokumennya),
-   pindah antar laporan sejenis lewat chip jenis laporan (tanpa kembali ke menu), Filter (drawer), Ekspor CSV dan Cetak lewat menu Lainnya (ui.aksiTabel kit); kotak cari tetap di halaman.
+   pindah antar laporan sejenis lewat chip jenis laporan (tanpa kembali ke menu), Filter (drawer: chip saringan, periode, urutan), Ekspor CSV dan Cetak lewat menu Lainnya (ui.aksiTabel kit); kotak cari tetap di halaman.
    Rute: lap/<kunci>/<param>, param = "<laporan>.<chip>" atau "<chip>" (chip "semua" = tanpa saringan). Kunci mana pun memuat laporan mana pun
    dalam kelompok yang sama; menu hanya perlu satu entri per kelompok (menuData.rute memetakan laporan lain ke entri kelompoknya).
    appLaporan[kunci] = { judul, singkat, sub, grup, awal, tb, per, pJudul, lbl, kolom, chip, tgl, rinci }
@@ -117,7 +117,7 @@ if (window.appLaporan) {
     };
 
     M.view = {
-        // satu halaman penuh: chip jenis laporan, chip saringan, filter, lalu isi
+        // satu halaman penuh: chip jenis laporan, menu Lainnya (Filter di drawer), kotak cari, lalu isi
         halaman: function(entri, k, chip) {
             var c = L[k]; if (!c) { return; }
             if (M.st.key !== k) { M.st.q = ''; M.st.urut = ''; M.st.key = k; }
@@ -144,21 +144,24 @@ if (window.appLaporan) {
         },
         go: function(k, chip) { return "navigate('lap/" + M.st.entri + '/' + k + '.' + encodeURIComponent(chip) + "')"; },
         atas: function(c) {
-            var S = M.st, k = S.key, sd = M.model.saudara(c), ch = M.model.chips(c), ada = !!M.model.kolTgl(c), off = ada ? '' : ' disabled';
+            var S = M.st, k = S.key, sd = M.model.saudara(c);
             var jenis = sd.length > 1 ? '<div class="aksi-bar lap-ui" style="flex-wrap:wrap">' + sd.map(function(x) { return ui.chip(e(L[x].singkat || L[x].judul), x === k, M.view.go(x, 'semua')); }).join('') + '</div>' : '';
-            var saring = ch.length ? ui.chip('Semua', S.chip === 'semua', M.view.go(k, 'semua')) + ch.map(function(x) { return ui.chip(e(x[1]), S.chip === x[0], M.view.go(k, x[0])); }).join('') : '';
-            // Lainnya = Filter (drawer), Ekspor CSV, Cetak; kotak cari tetap di halaman
+            // Lainnya = Filter (drawer: chip saringan, periode, urutan), Ekspor CSV, Cetak; kotak cari tetap di halaman
             var tabel = Object.assign(M.view.tabel(c), { filter: M.controller.filter, nFilter: function() { return M.model.nFilter(c); } });
-            var aksi = '<div class="aksi-bar lap-ui" style="flex-wrap:wrap">' + saring + ui.aksiTabel('laporan', tabel) + '</div>';
+            var aksi = '<div class="aksi-bar lap-ui" style="flex-wrap:wrap">' + ui.aksiTabel('laporan', tabel) + '</div>';
             var cari = '<div class="lap-ui" style="display:flex;margin:0 0 12px">' +
                 ui.search('lap.controller.set', { q: S.q }, 'Cari ' + e(M.model.judulGrup(c).toLowerCase()) + ' atau nomor dokumen').replace('<input ', '<input id="lap-q" aria-label="Cari" ') + '</div>';
             // sembunyikan kontrol saat dicetak
             return '<style>@media print{.lap-ui{display:none!important}}</style>' + jenis + aksi + cari;
         },
-        // isi drawer Filter: periode, rentang tanggal (ui.filterTanggal), urutan; kerangka dan label dari ui.filterPanel / ui.filterField kit
+        // isi drawer Filter: chip saringan (ui.filterChip), periode, rentang tanggal (ui.filterTanggal), urutan; kerangka dan label dari ui.filterPanel / ui.filterField kit
         filter: function(c) {
-            var S = M.st, pil = ui.opt(URUT.map(function(o) { return { id: o[0], t: o[1] }; }), S.urut, function(x) { return x.t; });
-            return ui.filterPanel(
+            var S = M.st, k = S.key, ch = M.model.chips(c), pil = ui.opt(URUT.map(function(o) { return { id: o[0], t: o[1] }; }), S.urut, function(x) { return x.t; });
+            // chip saringan (status, kegiatan, jenis): pindah rute lewat M.view.go; halaman menyegarkan drawer yang terbuka
+            var saring = ch.length ? ui.filterChip(e(ui.judul(c.chip)), [{ t: 'Semua', on: S.chip === 'semua', act: M.view.go(k, 'semua') }].concat(ch.map(function(x) {
+                return { t: e(x[1]), on: S.chip === x[0], act: M.view.go(k, x[0]) };
+            }))) : '';
+            return ui.filterPanel(saring +
                 ui.filterTanggal({ fn: 'lap.controller.set', per: S.per, dari: S.dari, sampai: S.sampai, off: !M.model.kolTgl(c), id: 'lap-' }) +
                 ui.filterField('Urutan', ui.sel('lap.controller.set', 'urut', pil, null, 'id="lap-urut"')),
                 { id: 'lap-filter', reset: 'lap.controller.reset()' });

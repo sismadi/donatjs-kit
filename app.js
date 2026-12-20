@@ -272,6 +272,7 @@ return '<div id="filter-sel" style="display:contents">' + sel + '</div>' +
 /* ===== bagian drawer Filter yang dipakai bersama (laporan.js, dan modul lain yang butuh periode) =====
    ui.periode.pilihan = [[kode, teks]]; ui.periode.rentang(kode) = [dari, sampai] (YYYY-MM-DD), kosong = tanpa batas ('semua', 'rentang').
    ui.filterField(label, html, min) = satu kontrol dengan label kecil di atas (pola ui.filter 'panel').
+   ui.filterChip(label, [{t, on, act}]) = baris chip pilihan berlabel (pola chip di ui.filter); t = teks (sudah di-escape).
    ui.filterPanel(isi, o) = kerangka drawer: tombol Selesai (+ Atur ulang bila o.reset) lalu .filter-panel berisi isi; o = {id, reset: 'fn()'}.
    ui.filterTanggal(o) = Periode + Dari + Sampai; o = {fn: nama fungsi (k, v) dengan k per | dari | sampai, per, dari, sampai, off: true = nonaktif, id: awalan id elemen (id + 'per' | 'dari' | 'sampai')}. */
 periode: {
@@ -296,6 +297,10 @@ return ['', ''];
 },
 filterField: function(label, html, min) {
 return '<label style="flex:1;min-width:' + (min || 150) + 'px;display:flex;flex-direction:column;gap:2px"><small style="opacity:.7">' + label + '</small>' + html + '</label>';
+},
+filterChip: function(label, items) {
+return '<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><small style="opacity:.7">' + label + '</small>' +
+items.map(function(x) { return ui.chip(x.t, x.on, x.act); }).join('') + '</div>';
 },
 filterPanel: function(isi, o) {
 o = o || {};
