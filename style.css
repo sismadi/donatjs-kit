@@ -506,6 +506,25 @@ button[data-action]:focus-visible { outline: 3px solid var(--pLightColor); outli
 button.red, .button.red { background: var(--aksi-delete); color: #fff; }
 button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 
+/* ---- menu Lainnya (ui.aksiTabel): popover di desktop, bottom sheet di layar <= 700 px; di atas bar menu bawah (z 100) ---- */
+.aksimenu { position: fixed; inset: 0; z-index: 2000; }
+.am-latar { position: absolute; inset: 0; }
+.am-kotak { position: absolute; min-width: 190px; padding: 6px; background: var(--pCard, #fff); color: inherit; border: 1px solid var(--pBorder, rgba(0,0,0,.15)); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+.am-pegang { display: none; }
+.am-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: .95rem; font-weight: 600; text-align: left; cursor: pointer; }
+.am-item svg { width: 22px; height: 22px; flex-shrink: 0; }
+.am-item svg path { fill: currentColor; }
+.am-item:hover, .am-item:focus-visible { background: var(--pLightColor, rgba(0,0,0,.08)); outline: none; }
+@media screen and (max-width: 700px) {
+  .am-latar { background: rgba(0,0,0,.4); animation: am-pudar .2s ease; overscroll-behavior: contain; }
+  .am-kotak { left: 0; right: 0; bottom: 0; top: auto !important; min-width: 0; border: 0; border-radius: 16px 16px 0 0; padding: 8px 12px calc(14px + env(safe-area-inset-bottom, 0px)); animation: am-naik .25s ease; }
+  .am-pegang { display: block; width: 40px; height: 4px; margin: 2px auto 8px; border-radius: 2px; background: rgba(0,0,0,.22); }
+  .am-item { padding: 15px 10px; font-size: 1.05rem; }
+}
+@keyframes am-naik { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes am-pudar { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .am-latar, .am-kotak { animation: none; } }
+
 /* ---- modal konfirmasi (tengah layar, di atas drawer) ---- */
 .depan.konfirm { display: flex; align-items: center; justify-content: center; z-index: 2000; }
 .depan.konfirm .modal { width: min(420px, 92%); margin: 0; box-shadow: 0 10px 30px rgba(0,0,0,.3); overflow: hidden; }

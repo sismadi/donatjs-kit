@@ -515,7 +515,7 @@ ui.laporan = function(judul, sub, cols, rows, bar) {
 };
 
 /* ===== menu tabel seragam: Ekspor CSV, Impor CSV, Cetak =====
-   Satu pintu untuk semua tabel (daftar crud.js, tab tabel anak, ui.laporan): ui.aksiTabel(id, o) mengembalikan tiga tombolnya dan mendaftarkan o di ui.tbl[id].
+   Satu pintu untuk semua tabel (daftar crud.js, tab tabel anak, ui.laporan): ui.aksiTabel(id, o) mengembalikan satu tombol Lainnya (menu: Ekspor, Impor, Cetak) dan mendaftarkan o di ui.tbl[id].
    o = { judul: nama berkas dan judul, tb: tabel dataset (kosong = tabel baca-saja seperti laporan: tanpa Impor), rows: fungsi -> baris terfilter (semua halaman),
          cols: kolom ui.table (untuk Cetak; laporan: juga untuk Ekspor), tetap: {kolom: nilai} kunci asing induk (tab anak),
          sesudah: fungsi penyegar halaman (setelah Impor)}.
@@ -523,12 +523,51 @@ ui.laporan = function(judul, sub, cols, rows, bar) {
    Impor = tinjau dulu (baris baru, diperbarui, galat) lalu simpan lewat d.service.req; baris dengan id yang ada diperbarui, selain itu ditambahkan.
    CSV: pemisah ui.csv.PEMISAH (Excel lokal Indonesia memakai titik koma; impor mengenali koma, titik koma, dan tab), UTF-8 + BOM. */
 ui.tbl = {};
+// Tampil sebagai satu tombol "Lainnya": popover di bawah tombol (desktop) atau bottom sheet (layar <= 700 px); isi menu dibangun saat dibuka (ui.menuAksi)
 ui.aksiTabel = function(id, o) {
     ui.tbl[id] = o;
-    var a = "('" + id + "')";
-    return ui.btn('Ekspor CSV', 'download', 'ui.ekspor' + a, true, 'Info') + (o.tb ? ui.btn('Impor CSV', 'upload', 'ui.impor' + a, true, 'Info') : '') +
-        ui.btn('Cetak', 'printer', 'ui.cetakTabel' + a, true, 'Info');
+    return ui.btn('Lainnya', 'kebab', "ui.menuAksi(this,'" + id + "')", true, 'Info').replace('<button ', '<button type="button" aria-haspopup="menu" aria-expanded="false" ');
 };
+
+ui.menuAksi = function(btn, id) {
+    var o = ui.tbl[id], ada = document.getElementById('aksimenu'), sama = ada && ada._btn === btn;
+    ui.tutupAksi();
+    if (!o || sama) { return; }
+    var a = "('" + id + "')", it = function(label, icon, fn) {
+        return '<button type="button" role="menuitem" class="am-item" onclick="ui.tutupAksi();' + fn + a + '"><img data-src="?' + icon + '/32x32" alt=""> <span>' + label + '</span></button>';
+    };
+    var m = document.createElement('div');
+    m.id = 'aksimenu'; m.className = 'aksimenu'; m._btn = btn;
+    m.innerHTML = '<div class="am-latar" onclick="ui.tutupAksi()"></div><div class="am-kotak" role="menu"><i class="am-pegang"></i>' +
+        it('Ekspor CSV', 'download', 'ui.ekspor') + (o.tb ? it('Impor CSV', 'upload', 'ui.impor') : '') + it('Cetak', 'printer', 'ui.cetakTabel') + '</div>';
+    document.body.appendChild(m);
+    ui.gambar();
+    btn.setAttribute('aria-expanded', 'true');
+    var k = m.querySelector('.am-kotak');
+    if (!window.matchMedia('(max-width: 700px)').matches) {
+        var r = btn.getBoundingClientRect(), w = k.offsetWidth, h = k.offsetHeight;
+        k.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+        k.style.top = (r.bottom + 6 + h > window.innerHeight && r.top - 6 - h > 0 ? r.top - 6 - h : r.bottom + 6) + 'px';
+    }
+    k.querySelector('.am-item').focus();
+};
+ui.tutupAksi = function() {
+    var m = document.getElementById('aksimenu'); if (!m) { return; }
+    if (m._btn) { m._btn.setAttribute('aria-expanded', 'false'); }
+    m.remove();
+};
+document.addEventListener('keydown', function(e) {
+    var m = document.getElementById('aksimenu'); if (!m) { return; }
+    if (e.key === 'Escape') { var b = m._btn; ui.tutupAksi(); if (b) { b.focus(); } return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        var l = [].slice.call(m.querySelectorAll('.am-item')), i = l.indexOf(document.activeElement);
+        l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); e.preventDefault();
+    }
+});
+// popover ikut tertutup bila layar digulir, diubah ukurannya, atau pindah halaman
+window.addEventListener('resize', function() { ui.tutupAksi(); });
+window.addEventListener('scroll', function() { if (!window.matchMedia('(max-width: 700px)').matches) { ui.tutupAksi(); } }, true);
+window.addEventListener('popstate', function() { ui.tutupAksi(); });
 
 ui.csv = {
     PEMISAH: ';', MAKS: 500,   // MAKS = baris per impor (data di localStorage, bagian 14 INSTRUKSI)
