@@ -194,6 +194,7 @@ return '<input class="input" style="flex:2;min-width:180px" type="text" placehol
                  angka: true bila nilai angka (kosong = 0), tipe: 'sel' (bawaan) | 'chip', min: lebar minimum}] }
    Hitungan di tiap opsi = jumlah baris bila opsi itu dipilih (filter lain dan pencarian tetap berlaku). Di bawahnya: "Menampilkan n dari N data", chip filter aktif, Reset.
    Panggilan pertama mengembalikan html; filter(o, true) menyegarkan pilihan dan info yang sudah ada di halaman (panggil dari draw modul).
+   o.drawer = true: di halaman hanya pencarian dan info (Menampilkan n dari N, chip aktif, Reset); pilihan filter dan baris per halaman ada di drawer, isinya dari filter(o, 'panel') (dibuka lewat menu Lainnya, lihat ui.aksiTabel).
    Tanpa o.defs: bentuk lama o = {fn, st, sel: [{k, arr, label, all, allVal, min}], chip: {k, semua, n, items}}. Contoh: mkuliah.js. */
 filter: function(o, isi) {
 var nm = function(x) { return x.nama || x.id; };
@@ -242,12 +243,23 @@ if (l.q) { aktif.push({ k: 'q', t: 'Cari: "' + l.q + '"' }); }
 var info = '<span>Menampilkan <b>' + cocok + '</b> dari <b>' + rows.length + '</b> data</span>' +
 aktif.map(function(a) { return ui.chip(e(a.t) + ' <img data-src="?x/12x12/#fff" alt="">', true, o.fn + "('" + a.k + "','')", ' title="Hapus filter ini"'); }).join('') +
 (aktif.length ? ui.chip('Reset', false, o.fn + "('*','')", ' title="Hapus semua filter dan pencarian"') : '');
+if (isi === 'panel') {   // isi drawer Filter (o.drawer): pilihan filter + baris per halaman + Reset/Selesai
+var rpp = [5, 10, 50].indexOf(l.rpp) < 0 ? [l.rpp, 5, 10, 50].sort(function(a, b) { return a - b; }) : [5, 10, 50];
+return '<div class="filter-panel"><div id="filter-sel" style="display:contents">' + sel + '</div>' +
+'<label>' + label('Baris per halaman') + '<select class="input" onchange="' + o.cari.fn + '(\'rpp\',this.value)">' + rpp.map(function(n) { return '<option' + (n == l.rpp ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+'<div class="aksi-bar" style="flex-basis:100%;margin-top:6px">' + ui.btn('Reset', 'x', o.fn + "('*','')", true, 'Cancel') + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') + '</div></div>';
+}
 if (isi) {
-d.gebi('filter-sel').innerHTML = sel;
+var fs = d.gebi('filter-sel'); if (fs) { fs.innerHTML = sel; }   // drawer Filter bisa sedang tertutup
 d.gebi('filter-info').innerHTML = info;
 var inp = d.qs('#filter-cari input');
 if (inp && inp.value !== l.q) { inp.value = l.q; }
 return '';
+}
+if (o.drawer) {   // pilihan filter dan baris per halaman pindah ke drawer (isi = 'panel'); di halaman tinggal pencarian dan info
+return '<div id="filter-cari" style="flex:1 1 100%;display:flex;flex-direction:column;gap:2px">' + label('Pencarian') +
+'<div style="display:flex;gap:8px">' + ui.search(o.cari.fn, { q: l.q }, o.cari.ph) + '</div></div>' +
+'<div id="filter-info" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + info + '</div>';
 }
 return '<div id="filter-sel" style="display:contents">' + sel + '</div>' +
 '<div id="filter-cari" style="flex:2;min-width:240px;display:flex;flex-direction:column;gap:2px">' + label('Pencarian') +
@@ -518,7 +530,8 @@ ui.laporan = function(judul, sub, cols, rows, bar) {
    Satu pintu untuk semua tabel (daftar crud.js, tab tabel anak, ui.laporan): ui.aksiTabel(id, o) mengembalikan satu tombol Lainnya (menu: Ekspor, Impor, Cetak) dan mendaftarkan o di ui.tbl[id].
    o = { judul: nama berkas dan judul, tb: tabel dataset (kosong = tabel baca-saja seperti laporan: tanpa Impor), rows: fungsi -> baris terfilter (semua halaman),
          cols: kolom ui.table (untuk Cetak; laporan: juga untuk Ekspor), tetap: {kolom: nilai} kunci asing induk (tab anak),
-         sesudah: fungsi penyegar halaman (setelah Impor)}.
+         sesudah: fungsi penyegar halaman (setelah Impor),
+         filter: fungsi pembuka drawer Filter (kosong = menu tanpa item Filter), nFilter: fungsi -> jumlah filter aktif (ditampilkan di item Filter)}.
    Ekspor = semua kolom dataset[tb].tipe (id ikut agar bisa diimpor kembali sebagai pembaruan), mengikuti filter dan pencarian; daftar kosong = templat impor.
    Impor = tinjau dulu (baris baru, diperbarui, galat) lalu simpan lewat d.service.req; baris dengan id yang ada diperbarui, selain itu ditambahkan.
    CSV: pemisah ui.csv.PEMISAH (Excel lokal Indonesia memakai titik koma; impor mengenali koma, titik koma, dan tab), UTF-8 + BOM. */
@@ -539,7 +552,7 @@ ui.menuAksi = function(btn, id) {
     var m = document.createElement('div');
     m.id = 'aksimenu'; m.className = 'aksimenu'; m._btn = btn;
     m.innerHTML = '<div class="am-latar" onclick="ui.tutupAksi()"></div><div class="am-kotak" role="menu"><i class="am-pegang"></i>' +
-        it('Ekspor CSV', 'download', 'ui.ekspor') + (o.tb ? it('Impor CSV', 'upload', 'ui.impor') : '') + it('Cetak', 'printer', 'ui.cetakTabel') + '</div>';
+        (o.filter ? it('Filter' + (o.nFilter && o.nFilter() ? ' (' + o.nFilter() + ')' : ''), 'filter', 'ui.bukaFilter') : '') + it('Ekspor CSV', 'download', 'ui.ekspor') + (o.tb ? it('Impor CSV', 'upload', 'ui.impor') : '') + it('Cetak', 'printer', 'ui.cetakTabel') + '</div>';
     document.body.appendChild(m);
     ui.gambar();
     btn.setAttribute('aria-expanded', 'true');
@@ -551,6 +564,7 @@ ui.menuAksi = function(btn, id) {
     }
     k.querySelector('.am-item').focus();
 };
+ui.bukaFilter = function(id) { var o = ui.tbl[id]; if (o && o.filter) { o.filter(); } };
 ui.tutupAksi = function() {
     var m = document.getElementById('aksimenu'); if (!m) { return; }
     if (m._btn) { m._btn.setAttribute('aria-expanded', 'false'); }

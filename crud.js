@@ -6,7 +6,6 @@
    Tabel yang membuka tabel lain (cfg.anak): klik baris induk -> HALAMAN detail bertab (rute kunci/detail/param), satu tab per tabel anak;
    klik baris tabel anak -> bila tabel itu punya anak lagi, halaman detail berikutnya (tabs lagi, bisa bersarang); bila tidak -> drawer edit.
    param = id.tab.id.tab... (mis. 1.geser atau 1.geser.2); breadcrumb dan tombol Kembali naik satu tingkat.
-   cfg.taut = [{t: teks tombol, modul: kunci modul tujuan, kolom: kolom ref di tabel tujuan}]: tombol di drawer ringkasan yang membuka daftar modul tujuan, sudah disaring pada rekaman ini (mis. produk -> Detail: produk_detail dengan produk_id = produk terpilih).
    cfg.anak = ["tabel", {"tb":"tabel","anak":[...],"cols":[...]}]; satu tabel hanya boleh muncul satu kali per modul.
    Komponen bersama: lihat ui di app.js. */
 var crud = {
@@ -60,9 +59,10 @@ var crud = {
             cari: c.cari || ui.cariDasar(tb),
             filters: ui.filterDefs(tb, fil, ui.kunciChip(tb, fil)),
             cols: ui.kolom(tb, c.cols || ui.kolomDasar(tb, crud.MAKS_KOLOM), hitung.kol),
-            bar: function() { return { fn: key + '.controller.filter', st: M.st.f, l: M.st.list, defs: M.view.filters, rows: M.model.all, kolom: M.view.cari, cari: { fn: key + '.controller.kset', ph: 'Cari ' + c.judul } }; },
+            bar: function() { return { fn: key + '.controller.filter', st: M.st.f, l: M.st.list, defs: M.view.filters, rows: M.model.all, kolom: M.view.cari, cari: { fn: key + '.controller.kset', ph: 'Cari ' + c.judul }, drawer: true }; },
             // sumber menu tabel Ekspor / Impor / Cetak untuk daftar utama (ui.aksiTabel)
-            tabel: function() { return { tb: tb, judul: c.judul, cols: M.view.cols, rows: M.model.rows, sesudah: M.controller.view }; },
+            tabel: function() { return { tb: tb, judul: c.judul, cols: M.view.cols, rows: M.model.rows, sesudah: M.controller.view, filter: M.controller.panel,
+                nFilter: function() { return M.view.filters.filter(function(f) { return ui.filterAktif(M.st.f[f.k]); }).length; } }; },
             // kolom tabel anak (node n): dari cfg node, bila tidak ada dari dataset
             colsAnak: function(n) { return ui.kolom(n.tb, n.cols || ui.kolomDasar(n.tb, 6, [kfk(n)]), hitung.kol); },
             // sumber menu tabel untuk tab anak nt di bawah rekaman L: Impor selalu menetapkan kunci induknya
@@ -106,6 +106,8 @@ var crud = {
                     '<div class="aksi-bar" style="flex-basis:100%">' + ui.btn('Tambah', 'plus', key + '.controller.tambah()', true) + ui.aksiTabel(key, M.view.tabel()) + '</div>' + ui.filter(M.view.bar()), menu.subnav());
                 ui.tabsFit(); M.controller.draw();
             },
+            // drawer Filter (dari menu Lainnya): pilihan filter dan baris per halaman; pencarian tetap di halaman
+            panel: function() { d.sidePanel('Filter ' + c.judul, ui.filter(M.view.bar(), 'panel')); ui.gambar(); },
             filter: function(k, v) { ui.filterSet(M.st.f, M.st.list, k, v, M.view.filters); M.controller.draw(); },
             kset: function(k, v) { ui.query(M.st.list, k, v); M.controller.draw(); },
             go: function(n) { M.st.list.page = n; M.controller.draw(); },
@@ -126,19 +128,12 @@ var crud = {
             edit: function(id, mode) {
                 var r = M.model.find(id); if (!r) { return; }
                 var ring = ui.detail(M.model.data().tipe.filter(function(t) { return t.nama !== 'hidden'; }).map(function(t) { return [ui.judul(t.id), ui.nilai(tb, t.id, r[t.id])]; }));
-                ui.drawer({ judul: ui.label(r) || (c.judul + ' #' + id), tb: tb, modul: key, row: r, mode: mode, aksi: M.controller.tombolAlur(id) + M.controller.tombolTaut(id), ringkas: ring,
+                ui.drawer({ judul: ui.label(r) || (c.judul + ' #' + id), tb: tb, modul: key, row: r, mode: mode, aksi: M.controller.tombolAlur(id), ringkas: ring,
                     back: key + '.controller.edit(' + id + ')', edit: key + '.controller.edit(' + id + ",'form')", hapus: key + '.controller.hapus(' + id + ')' });
             },
             tombolAlur: function(id) {
                 var r = M.model.find(id), i = c.alur ? c.alur.indexOf(r.status) : -1;
                 return i >= 0 && i < c.alur.length - 1 ? ui.btn('Lanjut: ' + c.alur[i + 1], 'check', key + '.controller.alur(' + id + ')', true, 'Add') : '';
-            },
-            // tombol tautan cfg.taut: buka daftar modul lain yang disaring pada rekaman ini
-            tombolTaut: function(id) { return (c.taut || []).map(function(t, i) { return ui.btn(e(t.t), t.ikon || 'menu', key + '.controller.taut(' + i + ',' + id + ')', true, 'Info'); }).join(''); },
-            taut: function(i, id) {
-                var t = c.taut[i], T = window[t.modul]; if (!T) { return; }
-                T.st.pra = {}; T.st.pra[t.kolom] = Number(id);
-                navigate(t.modul + '/' + t.modul + '/1');
             },
             // tombol Cetak: dokumen pertama untuk tabel ini di appCetak (jenis lain = chip di halaman cetak); kosong bila tidak ada
             tombolCetak: function(id) {
@@ -223,13 +218,6 @@ var crud = {
             if (!dari) {
                 M.st.list.q = ''; M.st.list.page = 1;
                 M.view.filters.forEach(function(f) { M.st.f[f.k] = f.angka ? 0 : ''; });
-            }
-            // dibuka dari tombol tautan modul lain (cfg.taut): semua filter dikosongkan, lalu disaring pada rekaman asal
-            if (M.st.pra) {
-                M.view.filters.forEach(function(f) { M.st.f[f.k] = f.angka ? 0 : ''; });
-                M.st.list.q = ''; M.st.list.page = 1;
-                Object.keys(M.st.pra).forEach(function(k) { M.st.f[k] = M.st.pra[k]; });
-                M.st.pra = null;
             }
             M.controller.lihat();
         };

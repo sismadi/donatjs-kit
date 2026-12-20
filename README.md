@@ -22,7 +22,7 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md).
 ## Isi kit
 
 - Halaman daftar generik: kolom, filter (chip dan pilihan), pencarian, paging, tambah/ubah/hapus, alur status (tombol Lanjut), semuanya dari `dataset[tb].tipe`.
-- Menu tabel seragam di setiap tabel: satu tombol **Lainnya** berisi **Ekspor CSV**, **Impor CSV** (kecuali laporan), dan **Cetak** (`ui.aksiTabel`); popover di desktop, bottom sheet di layar <= 700 px.
+- Menu tabel seragam di setiap tabel: satu tombol **Lainnya** berisi **Ekspor CSV**, **Impor CSV** (kecuali laporan), dan **Cetak** (`ui.aksiTabel`); popover di desktop, bottom sheet di layar <= 700 px. Di daftar, menu juga berisi **Filter**: drawer berisi pilihan filter dan baris per halaman; pencarian tetap di halaman.
 - Detail bertab untuk tabel anak, bersarang tanpa batas; alamat bisa di-bookmark.
 - Beranda (landing dengan slider), Dashboard (KPI, bar, pie), Profil (ubah profil dan foto), Notifikasi.
 - **Landing generik** (`landing.js` + `landing.css`, dibaca dari `appLanding`): slider, angka, simulasi alur, perbandingan, kartu fitur, katalog berfilter, harga, FAQ, ajakan. Ikon latar kartu bisa diatur dari data (posisi, ukuran, warna, opasitas, animasi, rotasi, tampil). **Tema** (palet, font, sudut, gaya kartu) dan **layout hero** (split, tengah, polos, foto) juga dari data.
