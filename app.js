@@ -194,7 +194,7 @@ return '<input class="input" style="flex:2;min-width:180px" type="text" placehol
                  angka: true bila nilai angka (kosong = 0), tipe: 'sel' (bawaan) | 'chip', min: lebar minimum}] }
    Hitungan di tiap opsi = jumlah baris bila opsi itu dipilih (filter lain dan pencarian tetap berlaku). Di bawahnya: "Menampilkan n dari N data", chip filter aktif, Reset.
    Panggilan pertama mengembalikan html; filter(o, true) menyegarkan pilihan dan info yang sudah ada di halaman (panggil dari draw modul).
-   o.drawer = true: di halaman hanya pencarian dan info (Menampilkan n dari N, chip aktif, Reset); pilihan filter dan baris per halaman ada di drawer, isinya dari filter(o, 'panel') (dibuka lewat menu Lainnya, lihat ui.aksiTabel).
+   o.drawer = true: di halaman hanya pencarian; info (Menampilkan n dari N, chip aktif, Reset), pilihan filter, dan baris per halaman ada di drawer, isinya dari filter(o, 'panel') (dibuka lewat menu Lainnya, lihat ui.aksiTabel).
    Tanpa o.defs: bentuk lama o = {fn, st, sel: [{k, arr, label, all, allVal, min}], chip: {k, semua, n, items}}. Contoh: mkuliah.js. */
 filter: function(o, isi) {
 var nm = function(x) { return x.nama || x.id; };
@@ -245,21 +245,21 @@ aktif.map(function(a) { return ui.chip(e(a.t) + ' <img data-src="?x/12x12/#fff" 
 (aktif.length ? ui.chip('Reset', false, o.fn + "('*','')", ' title="Hapus semua filter dan pencarian"') : '');
 if (isi === 'panel') {   // isi drawer Filter (o.drawer): pilihan filter + baris per halaman + Reset/Selesai
 var rpp = [5, 10, 50].indexOf(l.rpp) < 0 ? [l.rpp, 5, 10, 50].sort(function(a, b) { return a - b; }) : [5, 10, 50];
-return '<div class="filter-panel"><div id="filter-sel" style="display:contents">' + sel + '</div>' +
+return '<div class="filter-panel"><div id="filter-info" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + info + '</div>' +
+'<div id="filter-sel" style="display:contents">' + sel + '</div>' +
 '<label>' + label('Baris per halaman') + '<select class="input" onchange="' + o.cari.fn + '(\'rpp\',this.value)">' + rpp.map(function(n) { return '<option' + (n == l.rpp ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
-'<div class="aksi-bar" style="flex-basis:100%;margin-top:6px">' + ui.btn('Reset', 'x', o.fn + "('*','')", true, 'Cancel') + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') + '</div></div>';
+'<div class="aksi-bar" style="flex-basis:100%;margin-top:6px">' + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') + '</div></div>';
 }
 if (isi) {
 var fs = d.gebi('filter-sel'); if (fs) { fs.innerHTML = sel; }   // drawer Filter bisa sedang tertutup
-d.gebi('filter-info').innerHTML = info;
+var fi = d.gebi('filter-info'); if (fi) { fi.innerHTML = info; }
 var inp = d.qs('#filter-cari input');
 if (inp && inp.value !== l.q) { inp.value = l.q; }
 return '';
 }
-if (o.drawer) {   // pilihan filter dan baris per halaman pindah ke drawer (isi = 'panel'); di halaman tinggal pencarian dan info
+if (o.drawer) {   // info, pilihan filter, dan baris per halaman pindah ke drawer (isi = 'panel'); di halaman tinggal pencarian
 return '<div id="filter-cari" style="flex:1 1 100%;display:flex;flex-direction:column;gap:2px">' + label('Pencarian') +
-'<div style="display:flex;gap:8px">' + ui.search(o.cari.fn, { q: l.q }, o.cari.ph) + '</div></div>' +
-'<div id="filter-info" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + info + '</div>';
+'<div style="display:flex;gap:8px">' + ui.search(o.cari.fn, { q: l.q }, o.cari.ph) + '</div></div>';   // info, chip aktif, dan Reset ada di drawer
 }
 return '<div id="filter-sel" style="display:contents">' + sel + '</div>' +
 '<div id="filter-cari" style="flex:2;min-width:240px;display:flex;flex-direction:column;gap:2px">' + label('Pencarian') +
