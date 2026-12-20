@@ -166,7 +166,7 @@ var beranda = {
         // ---- dashboard ----
         dashboard: function() {
             var m = beranda.model, e = ui.esc, card = function(cls, judul, isi) { return '<div class="' + cls + '"><div class="shadow"><h3>' + judul + '</h3>' + isi + '</div></div>'; };
-            var tunggu = m.tunggu(), I = beranda.cfg().istilah, st = m.status(), warna = st.map(function(x) { return ui.warna(x.label); });
+            var tunggu = m.tunggu(), I = beranda.cfg().istilah, st = m.status(), warna = ui.gradasi(st.length);   // donut: gradasi bersama --pColor ke --pDarkColor (d.color, sama dengan batang), bukan warna status yang banyak kembar
             var tTunggu = tunggu.length ? ui.table([{ t: I, k: 'jenis' }, { t: 'Nomor / Nama', k: 'nomor' }], tunggu, 'beranda.controller.buka') : '<p>Tidak ada ' + e(I.toLowerCase()) + ' yang ' + e(beranda.cfg().tungguTeks) + '.</p>';
             var tBaru = ui.table(m.kolTerbaru(), m.terbaru());
             var ct = beranda.cfg().cetak, tCetak = ct && menu.RUTE[ct.menu] ? '<div class="aksi-bar">' + ui.btn(e(ct.teks), 'printer', "navigate('" + e(menu.RUTE[ct.menu]) + "')", true, 'Info') + '</div>' : '';

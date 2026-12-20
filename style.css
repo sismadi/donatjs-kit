@@ -183,6 +183,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
 .legend b { margin-left: auto; }
 #pie-chart { margin: 4px 0 12px; }
+#pie-chart .pie-hole { fill: var(--pCard, #fff); }   /* lubang donut mengikuti warna kartu (donat.js memakai #fff tetap) */
+#pie-chart .chart-number, #pie-chart .chart-label { fill: var(--pTextColor); }
 
 .progress-bar-linear .progress-bar-text { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0; }
 .progress-bar-linear .progress-bar { height: 10px; margin-bottom: 14px; }

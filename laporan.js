@@ -146,13 +146,13 @@ if (window.appLaporan) {
         atas: function(c) {
             var S = M.st, k = S.key, sd = M.model.saudara(c);
             var jenis = sd.length > 1 ? '<div class="aksi-bar lap-ui" style="flex-wrap:wrap">' + sd.map(function(x) { return ui.chip(e(L[x].singkat || L[x].judul), x === k, M.view.go(x, 'semua')); }).join('') + '</div>' : '';
-            // Lainnya = Filter (drawer: chip saringan, periode, urutan), Ekspor CSV, Cetak; kotak cari tetap di halaman
-            var tabel = Object.assign(M.view.tabel(c), { filter: M.controller.filter, nFilter: function() { return M.model.nFilter(c); } });
-            var aksi = '<div class="aksi-bar lap-ui" style="flex-wrap:wrap">' + ui.aksiTabel('laporan', tabel) + '</div>';
-            var cari = '<div class="lap-ui" style="display:flex;margin:0 0 12px">' +
-                ui.search('lap.controller.set', { q: S.q }, 'Cari ' + e(M.model.judulGrup(c).toLowerCase()) + ' atau nomor dokumen').replace('<input ', '<input id="lap-q" aria-label="Cari" ') + '</div>';
+            // satu baris seperti daftar crud.js: kotak cari melebar + ikon Lainnya (Filter di drawer, Ekspor CSV, Cetak; badge = jumlah filter aktif)
+            var tabel = Object.assign(M.view.tabel(c), { ikon: true, filter: M.controller.filter, nFilter: function() { return M.model.nFilter(c); } });
+            var cari = ui.search('lap.controller.set', { q: S.q }, 'Cari ' + e(M.model.judulGrup(c).toLowerCase()) + ' atau nomor dokumen').replace('<input ', '<input id="lap-q" aria-label="Cari" ');
+            var aksi = '<div id="lap-bar" class="lap-ui" style="display:flex;flex:1 1 100%;gap:8px;align-items:center;margin:0 0 12px">' +
+                '<div id="filter-cari" style="flex:1 1 0;min-width:0;display:flex;gap:8px">' + cari + '</div>' + ui.aksiTabel('laporan', tabel) + '</div>';
             // sembunyikan kontrol saat dicetak
-            return '<style>@media print{.lap-ui{display:none!important}}</style>' + jenis + aksi + cari;
+            return '<style>@media print{.lap-ui{display:none!important}}</style>' + jenis + aksi;
         },
         // isi drawer Filter: chip saringan (ui.filterChip), periode, rentang tanggal (ui.filterTanggal), urutan; kerangka dan label dari ui.filterPanel / ui.filterField kit
         filter: function(c) {
@@ -210,7 +210,12 @@ if (window.appLaporan) {
             var S = M.st, a = d.gebi('lap-per'), b = d.gebi('lap-dari'), z = d.gebi('lap-sampai');
             if (a) { a.value = S.per; } if (b) { b.value = S.dari; } if (z) { z.value = S.sampai; }
         },
-        gambar: function() { var el = d.gebi('lap-isi'); if (el) { el.innerHTML = M.view.isi(L[M.st.key]); if (ui.gambar) { ui.gambar(); } } },
+        gambar: function() {
+            var el = d.gebi('lap-isi'), c = L[M.st.key];
+            if (el) { el.innerHTML = M.view.isi(c); if (ui.gambar) { ui.gambar(); } }
+            var bd = d.qs('#lap-bar .nf-badge'), n = c ? M.model.nFilter(c) : 0;   // badge ikon Lainnya = jumlah filter aktif
+            if (bd) { bd.textContent = n; bd.hidden = !n; }
+        },
         view: function() { M.controller.gambar(); },
         // buka drawer Filter (dari menu Lainnya)
         filter: function() {

@@ -832,11 +832,18 @@ document.addEventListener('click', function(e) {
 /* ===== komponen bersama landing, dashboard, dan profil (dipakai beranda.js, notif.js) =====
    Satu pintu untuk slider gambar, menu atas sticky + burger, donut (pie), dan foto profil, sehingga halaman lain cukup memanggil ui.* tanpa menulis ulang. */
 
-// donut + legenda dari d.view.pie (donat.js); items = [{label, value, percent}], warna = daftar warna (kosong = warna tema), pusat/label = teks di tengah
+// gradasi bersama d.color (--pColor ke --pDarkColor) untuk n segmen; urutannya diloncat (kelipatan s yang saling prima dengan n) supaya segmen bertetangga selisih beberapa tingkat dan batasnya terbaca
+ui.gradasi = function(n) {
+    var c = d.color(n); if (n < 3) { return c; }
+    var s = Math.max(2, Math.round(n * 0.4)), g = function(a, b) { return b ? g(b, a % b) : a; };
+    while (g(n, s) !== 1) { s++; }
+    return c.map(function(x, i) { return c[(i * s) % n]; });
+};
+// donut + legenda dari d.view.pie (donat.js); items = [{label, value, percent}], warna = daftar warna (kosong = gradasi bersama ui.gradasi), pusat/label = teks di tengah
 ui.pie = function(items, warna, pusat, label) {
     var data = items.map(function(x) { return { isi: x.percent, nama: x.label }; });
     var legenda = items.map(function(x) { return { nama: ui.esc(x.label) + ' (' + x.value + ')', isi: x.percent }; });
-    var w = warna || d.color(items.length);
+    var w = warna || ui.gradasi(items.length);
     return '<div id="pie-chart">' + d.view.pie({ data: data, warna: w, pusat: pusat, label: label }) + '</div><div id="pie-legend">' + ui.renderLegend(legenda, w) + '</div>';
 };
 
