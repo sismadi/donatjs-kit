@@ -5,6 +5,7 @@
      ikon: ikon svg/ kartu, teks, atau peta {nama kategori: ikon, "*": ikon bawaan} (bawaan "cart"),
      keranjang: { induk: tabel transaksi, item: tabel rincian, metode: [pilihan option metode; "Tunai" = input uang diterima, "QRIS" = layar QR], status: status awal,
                   awalan: awalan nomor ("JL-" -> JL-001/2026), nama: isi kolom nama, cetak: kunci appCetak untuk tombol cetak setelah bayar },
+     catat: { kegiatan: kolom kegiatan, ringkasan: kolom ringkasan } (opsional: kolom di keranjang.induk; tiap kegiatan tercatat di tabel kasir, kegiatan selain bayar sebagai satu baris berisi nomor dokumen dan ringkasan),
      kegiatan: [ ... ] (opsional; lihat di bawah) }
    Kegiatan (kolom "Kegiatan" di drawer keranjang): tanpa appKatalog.kegiatan keranjang bekerja seperti kasir biasa. Dengan kegiatan, kasir memilih kegiatan (chip) lalu isi keranjang disimpan ke tabel kegiatan itu:
      { nama: label chip,
@@ -280,7 +281,8 @@ if (window.appKatalog) {
                 var t = ui.tipe(kg.induk, c), v = M.model.isi(c);
                 h[c] = t.nama === 'ref' ? (v === '' ? 0 : Number(v)) : (t.nama === 'number' || t.nama === 'rp') && v !== '' ? Number(v) : v;
             });
-            if (bayar) { Object.assign(h, { nama: kg.isiNama || '', metode: M.st.metode, bayar: dit, status: kg.status }); }
+            var ring = M.model.banyak() + ' barang' + (kg.harga ? ', ' + ui.uang(tot) : ''), ct = K.catat || {};
+            if (bayar) { Object.assign(h, { nama: kg.isiNama || '', metode: M.st.metode, bayar: dit, status: kg.status }); if (ui.tipe(kg.induk, ct.kegiatan).nama) { h[ct.kegiatan] = kg.nama; } if (ui.tipe(kg.induk, ct.ringkasan).nama) { h[ct.ringkasan] = ring; } }
             else if (kg.status) { h.status = kg.status; }
             var n = M.model.banyak(), fkI = ui.fk(kg.item, kg.induk), fkP = ui.fk(kg.item, K.tb), adaHarga = !!ui.tipe(kg.item, 'harga').nama;
             M.st.simpan = true;
@@ -293,9 +295,18 @@ if (window.appKatalog) {
                 });
                 (function lanjut(i) {
                     if (i < kerja.length) { d.service.req(kerja[i], function() { lanjut(i + 1); }); return; }
-                    M.st.cart = []; M.st.terima = ''; M.st.simpan = false; delete M.st.isi[M.st.keg];
-                    M.controller.draw();
-                    d.sidePanel(bayar ? 'Pembayaran berhasil' : (kg.nama || 'Transaksi') + ' tersimpan', M.view.sukses(p, tot, dit, kg, n)); ui.gambar();
+                    var akhir = function() {
+                        M.st.cart = []; M.st.terima = ''; M.st.simpan = false; delete M.st.isi[M.st.keg];
+                        M.controller.draw();
+                        d.sidePanel(bayar ? 'Pembayaran berhasil' : (kg.nama || 'Transaksi') + ' tersimpan', M.view.sukses(p, tot, dit, kg, n)); ui.gambar();
+                    };
+                    // kegiatan selain bayar: satu baris catatan di tabel keranjang.induk (nomor dokumen, kegiatan, ringkasan)
+                    if (!bayar && K.catat && kg.induk !== KR.induk) {
+                        var c = M.model.baru(KR.induk); c.nomor = p.nomor; c.tgl = h.tgl; c.metode = ''; c.bayar = 0; c.status = KR.status; c.nama = '';
+                        if (ui.tipe(KR.induk, ct.kegiatan).nama) { c[ct.kegiatan] = kg.nama; } if (ui.tipe(KR.induk, ct.ringkasan).nama) { c[ct.ringkasan] = ring; }
+                        d.service.req({ t: KR.induk, mod: 'create', data: c, id: 0 }, akhir); return;
+                    }
+                    akhir();
                 })(0);
             });
         }
