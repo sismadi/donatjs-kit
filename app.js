@@ -176,8 +176,18 @@ arr.map(function(x) { return '<option value="' + ui.esc(x.id) + '"' + (x.id == v
 },
 
 // fn = nama fungsi controller (k, v); k = kunci filter
-sel: function(fn, k, html, min) {
-return '<select class="input" style="flex:1;min-width:' + (min || 160) + 'px" onchange="' + fn + '(\'' + k + '\',this.value)">' + html + '</select>';
+// attr (opsional) = atribut tambahan pada <select>, mis. 'id="x" disabled'
+sel: function(fn, k, html, min, attr) {
+return '<select ' + (attr ? attr + ' ' : '') + 'class="input" style="flex:1;min-width:' + (min || 160) + 'px" onchange="' + fn + '(\'' + k + '\',this.value)">' + html + '</select>';
+},
+
+/* tombol ikon bulat dengan badge opsional, sama dengan lonceng notifikasi (.nf-bell + .nf-badge di style.css).
+   ikon = nama ikon svg/, label = judul dan aria-label, act = isi onclick,
+   o = {n: angka badge (tanpa n = tanpa badge; 0 = badge tersembunyi), attr: atribut tambahan, warna: warna ikon seperti data-src svg.js, mis. 'var(--aksi-add)' = hijau tombol Tambah; kosong = warna tema}. */
+tombolIkon: function(ikon, label, act, o) {
+o = o || {};
+return '<button type="button" class="nf-bell"' + (o.attr ? ' ' + o.attr : '') + ' title="' + label + '" aria-label="' + label + '" onclick="' + act + '"><img data-src="?' + ikon + '/32x32' + (o.warna ? '/' + o.warna : '') + '" alt="">' +
+(o.n == null ? '' : '<span class="nf-badge"' + (o.n ? '' : ' hidden') + '>' + o.n + '</span>') + '</button>';
 },
 
 // kolom cari + baris per halaman; l = {q, rpp, page}
@@ -194,6 +204,7 @@ return '<input class="input" style="flex:2;min-width:0" type="text" placeholder=
                  angka: true bila nilai angka (kosong = 0), tipe: 'sel' (bawaan) | 'chip', min: lebar minimum}] }
    Hitungan di tiap opsi = jumlah baris bila opsi itu dipilih (filter lain dan pencarian tetap berlaku). Di bawahnya: "Menampilkan n dari N data", chip filter aktif, Reset.
    Panggilan pertama mengembalikan html; filter(o, true) menyegarkan pilihan dan info yang sudah ada di halaman (panggil dari draw modul).
+   o.ringkas = true (bersama drawer): kotak cari saja, tanpa label "Pencarian" dan tanpa baris sendiri, melebar mengisi sisa baris supaya sebaris dengan ikon aksi (ui.aksiTabel ikon, ui.tombolIkon).
    o.drawer = true: di halaman hanya pencarian; info (Menampilkan n dari N, chip aktif, Reset), pilihan filter, dan baris per halaman ada di drawer, isinya dari filter(o, 'panel') (dibuka lewat menu Lainnya, lihat ui.aksiTabel).
    Tanpa o.defs: bentuk lama o = {fn, st, sel: [{k, arr, label, all, allVal, min}], chip: {k, semua, n, items}}. Contoh: mkuliah.js. */
 filter: function(o, isi) {
@@ -258,6 +269,9 @@ var inp = d.qs('#filter-cari input');
 if (inp && inp.value !== l.q) { inp.value = l.q; }
 return '';
 }
+if (o.drawer && o.ringkas) {
+return '<div id="filter-cari" style="flex:1 1 0;min-width:0;display:flex;gap:8px">' + ui.search(o.cari.fn, { q: l.q }, o.cari.ph).replace('<input ', '<input aria-label="' + e(o.cari.ph) + '" ') + '</div>';
+}
 if (o.drawer) {   // info, pilihan filter, dan baris per halaman pindah ke drawer (isi = 'panel'); di halaman tinggal pencarian
 return '<div id="filter-cari" style="flex:1 1 100%;display:flex;flex-direction:column;gap:2px">' + label('Pencarian') +
 '<div style="display:flex;gap:8px">' + ui.search(o.cari.fn, { q: l.q }, o.cari.ph) + '</div></div>';   // info, chip aktif, dan Reset ada di drawer
@@ -266,6 +280,51 @@ return '<div id="filter-sel" style="display:contents">' + sel + '</div>' +
 '<div id="filter-cari" style="flex:2 1 min(240px,100%);display:flex;flex-direction:column;gap:2px">' + label('Pencarian') +
 '<div style="display:flex;gap:8px">' + ui.search(o.cari.fn, l, o.cari.ph) + '</div></div>' +
 '<div id="filter-info" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + info + '</div>';
+},
+
+/* ===== bagian drawer Filter yang dipakai bersama (laporan.js, dan modul lain yang butuh periode) =====
+   ui.periode.pilihan = [[kode, teks]]; ui.periode.rentang(kode) = [dari, sampai] (YYYY-MM-DD), kosong = tanpa batas ('semua', 'rentang').
+   ui.filterField(label, html, min) = satu kontrol dengan label kecil di atas (pola ui.filter 'panel').
+   ui.filterChip(label, [{t, on, act}]) = baris chip pilihan berlabel (pola chip di ui.filter); t = teks (sudah di-escape).
+   ui.filterPanel(isi, o) = kerangka drawer: tombol Selesai (+ Atur ulang bila o.reset) lalu .filter-panel berisi isi; o = {id, reset: 'fn()'}.
+   ui.filterTanggal(o) = Periode + Dari + Sampai; o = {fn: nama fungsi (k, v) dengan k per | dari | sampai, per, dari, sampai, off: true = nonaktif, id: awalan id elemen (id + 'per' | 'dari' | 'sampai')}. */
+periode: {
+pilihan: [['semua', 'Semua periode'], ['hari', 'Hari ini'], ['7', '7 hari terakhir'], ['30', '30 hari terakhir'], ['bulan', 'Bulan ini'], ['bulanlalu', 'Bulan lalu'],
+['kuartal', 'Kuartal ini'], ['tahun', 'Tahun ini'], ['tahunlalu', 'Tahun lalu'], ['rentang', 'Rentang tanggal']],
+rentang: function(p) {
+var n = new Date(), y = n.getFullYear(), m = n.getMonth(), h = n.getDate(), q = Math.floor(m / 3) * 3;
+var p2 = function(v) { return (v < 10 ? '0' : '') + v; };
+var t = function(a, b, c) { var x = new Date(a, b, c); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()); };
+switch (p) {
+case 'hari': return [t(y, m, h), t(y, m, h)];
+case '7': return [t(y, m, h - 6), t(y, m, h)];
+case '30': return [t(y, m, h - 29), t(y, m, h)];
+case 'bulan': return [t(y, m, 1), t(y, m + 1, 0)];
+case 'bulanlalu': return [t(y, m - 1, 1), t(y, m, 0)];
+case 'kuartal': return [t(y, q, 1), t(y, q + 3, 0)];
+case 'tahun': return [t(y, 0, 1), t(y, 11, 31)];
+case 'tahunlalu': return [t(y - 1, 0, 1), t(y - 1, 11, 31)];
+}
+return ['', ''];
+}
+},
+filterField: function(label, html, min) {
+return '<label style="flex:1;min-width:' + (min || 150) + 'px;display:flex;flex-direction:column;gap:2px"><small style="opacity:.7">' + label + '</small>' + html + '</label>';
+},
+filterChip: function(label, items) {
+return '<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><small style="opacity:.7">' + label + '</small>' +
+items.map(function(x) { return ui.chip(x.t, x.on, x.act); }).join('') + '</div>';
+},
+filterPanel: function(isi, o) {
+o = o || {};
+return '<div' + (o.id ? ' id="' + o.id + '"' : '') + '><div class="aksi-bar">' + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') +
+(o.reset ? ui.btn('Atur ulang', 'x', o.reset, true, 'Cancel') : '') + '</div><div class="filter-panel">' + isi + '</div></div>';
+},
+filterTanggal: function(o) {
+var off = o.off ? ' disabled' : '', id = o.id || 'flt-';
+var pil = ui.opt(ui.periode.pilihan.map(function(x) { return { id: x[0], t: x[1] }; }), o.per, function(x) { return x.t; });
+var tg = function(k, v) { return '<input id="' + id + k + '" type="date" class="input"' + off + ' value="' + ui.esc(v) + '" onchange="' + o.fn + '(\'' + k + '\',this.value)">'; };
+return ui.filterField('Periode', ui.sel(o.fn, 'per', pil, null, 'id="' + id + 'per"' + off)) + ui.filterField('Dari', tg('dari', o.dari)) + ui.filterField('Sampai', tg('sampai', o.sampai));
 },
 
 // true bila nilai filter v sedang dipakai (bukan kosong / 0)
@@ -532,7 +591,8 @@ ui.laporan = function(judul, sub, cols, rows, bar) {
    o = { judul: nama berkas dan judul, tb: tabel dataset (kosong = tabel baca-saja seperti laporan: tanpa Impor), rows: fungsi -> baris terfilter (semua halaman),
          cols: kolom ui.table (untuk Cetak; laporan: juga untuk Ekspor), tetap: {kolom: nilai} kunci asing induk (tab anak),
          sesudah: fungsi penyegar halaman (setelah Impor),
-         filter: fungsi pembuka drawer Filter (kosong = menu tanpa item Filter), nFilter: fungsi -> jumlah filter aktif (ditampilkan di item Filter)}.
+         filter: fungsi pembuka drawer Filter (kosong = menu tanpa item Filter), nFilter: fungsi -> jumlah filter aktif (ditampilkan di item Filter),
+         ikon: true = tombol berupa ikon saja (tanpa teks "Lainnya"; badge = jumlah filter aktif bila ada), menu: daftar item yang tampil dari ['filter', 'ekspor', 'impor', 'cetak'] (bawaan: semua).
    Ekspor = semua kolom dataset[tb].tipe (id ikut agar bisa diimpor kembali sebagai pembaruan), mengikuti filter dan pencarian; daftar kosong = templat impor.
    Impor = tinjau dulu (baris baru, diperbarui, galat) lalu simpan lewat d.service.req; baris dengan id yang ada diperbarui, selain itu ditambahkan.
    CSV: pemisah ui.csv.PEMISAH (Excel lokal Indonesia memakai titik koma; impor mengenali koma, titik koma, dan tab), UTF-8 + BOM. */
@@ -540,20 +600,24 @@ ui.tbl = {};
 // Tampil sebagai satu tombol "Lainnya": popover di bawah tombol (desktop) atau bottom sheet (layar <= 700 px); isi menu dibangun saat dibuka (ui.menuAksi)
 ui.aksiTabel = function(id, o) {
     ui.tbl[id] = o;
-    return ui.btn('Lainnya', 'kebab', "ui.menuAksi(this,'" + id + "')", true, 'Info').replace('<button ', '<button type="button" aria-haspopup="menu" aria-expanded="false" ');
+    var aksi = "ui.menuAksi(this,'" + id + "')";
+    if (o.ikon) { return ui.tombolIkon('kebab', 'Lainnya', aksi, { n: o.nFilter ? o.nFilter() : null, attr: 'aria-haspopup="menu" aria-expanded="false"' }); }
+    return ui.btn('Lainnya', 'kebab', aksi, true, 'Info').replace('<button ', '<button type="button" aria-haspopup="menu" aria-expanded="false" ');
 };
 
 ui.menuAksi = function(btn, id) {
     var o = ui.tbl[id], ada = document.getElementById('aksimenu'), sama = ada && ada._btn === btn;
     ui.tutupAksi();
     if (!o || sama) { return; }
+    var ada = function(k) { return !o.menu || o.menu.indexOf(k) >= 0; };
     var a = "('" + id + "')", it = function(label, icon, fn) {
         return '<button type="button" role="menuitem" class="am-item" onclick="ui.tutupAksi();' + fn + a + '"><img data-src="?' + icon + '/32x32" alt=""> <span>' + label + '</span></button>';
     };
     var m = document.createElement('div');
     m.id = 'aksimenu'; m.className = 'aksimenu'; m._btn = btn;
     m.innerHTML = '<div class="am-latar" onclick="ui.tutupAksi()"></div><div class="am-kotak" role="menu"><i class="am-pegang"></i>' +
-        (o.filter ? it('Filter' + (o.nFilter && o.nFilter() ? ' (' + o.nFilter() + ')' : ''), 'filter', 'ui.bukaFilter') : '') + it('Ekspor CSV', 'download', 'ui.ekspor') + (o.tb ? it('Impor CSV', 'upload', 'ui.impor') : '') + it('Cetak', 'printer', 'ui.cetakTabel') + '</div>';
+        (o.filter && ada('filter') ? it('Filter' + (o.nFilter && o.nFilter() ? ' (' + o.nFilter() + ')' : ''), 'filter', 'ui.bukaFilter') : '') + (ada('ekspor') ? it('Ekspor CSV', 'download', 'ui.ekspor') : '') +
+        (o.tb && ada('impor') ? it('Impor CSV', 'upload', 'ui.impor') : '') + (ada('cetak') ? it('Cetak', 'printer', 'ui.cetakTabel') : '') + '</div>';
     document.body.appendChild(m);
     ui.gambar();
     btn.setAttribute('aria-expanded', 'true');
