@@ -30,6 +30,7 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md).
 - Dokumen cetak (nota, struk, kwitansi, surat, bukti) dari satu definisi data, A4 tegak, lewat `cetak/`.
 - Menu: sidebar, bar bawah ponsel (maks 5 slot), menu kiri halaman yang menjadi tabs di layar kecil.
 - Tema warna lewat variabel CSS; pustaka ikon SVG (`svg/index.html` menampilkan semua ikon) dan, terpisah dan opsional, generator ilustrasi niche (`svg/gen.js` + `svg/gen.data.js`; `svg/gen.html` menampilkan semua).
+- **Aksen warna dan latar gen.js** (`aksen.js`): skrip biasa (bukan modul, jadi aman dimuat lintas domain tanpa CORS), dimuat paling akhir dengan `defer` setelah `svg/gen.data.js` dan `svg/gen.js`; dibaca dari `appAksen` dan `appAksenPalet` di `config.js`. Matikan sementara dengan `?polos`. Manual `latar: []`: `README-latar.md`.
 
 ## Membuat aplikasi baru
 
