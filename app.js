@@ -34,12 +34,14 @@ ${ctas.map(item => `<button ${item.onclick ? `onclick="${item.onclick}"` : ''}> 
 },
 
 renderKpi: function(items) {
-return items.map(item => {
+// svg.js mengganti <img> dengan <svg> baru, jadi ikon latar disembunyikan lewat class kartu (ikon kecil aksen ada di dalam <span>, tidak kena)
+const gaya = items.some(item => item.ikonTampil === false) ? '<style>.card.tanpa-ikon>img,.card.tanpa-ikon>svg{display:none!important}</style>' : '';
+return gaya + items.map(item => {
 const nm = String(item.icon || '').replace('?', '').split('/')[0];
 return `
 <div class="col-1-4">
-<div class="card shadow${item.ikonPos && item.ikonPos !== 'kb' ? ' ik-' + item.ikonPos : ''}">
-<img data-src="?${nm}/150x150" alt=""${item.ikonTampil === false ? ' style="display:none"' : ''}>
+<div class="card shadow${item.ikonPos && item.ikonPos !== 'kb' ? ' ik-' + item.ikonPos : ''}${item.ikonTampil === false ? ' tanpa-ikon' : ''}">
+<img data-src="?${nm}/150x150" alt="">
 <strong>${item.nama || item.title}</strong>
 <div class="artikel"><span class="kpi-val">${item.isi}</span>${item.info ? `<small class="kpi-trend">${item.info}</small>` : ''}</div>
 </div>
