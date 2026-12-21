@@ -132,15 +132,16 @@ if (window.appKatalog) {
     };
 
     M.view = {
-        // kartu produk: pola sama dengan ui.renderKpi (ikon jadi gambar latar lewat .card > svg di donat.css)
+        // kartu produk lewat ui.kartu (app.js); pengaturan ikon: appKartu.katalog
         // jumlah kolom menurut lebar kontainer (bukan layar): drawer yang terbuka menyempitkan katalog; maks 4, tiap kartu min. sekitar 180 px
         kolom: function(g) { return Math.max(1, Math.min(4, Math.floor((g.clientWidth || 360) / 180))); },
         kartu: function(r, lebar) {
             var s = M.model.stok(r), n = M.model.jumlah(r.id), habis = s <= 0;
-            return '<div class="col-1-4" style="width:' + lebar + '"><div class="card shadow' + (habis ? ' redup' : '') + '"' + (habis ? '' : ' style="cursor:pointer" onclick="katalog.controller.tambah(' + r.id + ')"') + '>' +
-                '<img data-src="?' + e(M.model.ikon(r)) + '/150x150" alt=""><strong>' + e(r.nama) + '</strong>' +
-                '<div class="artikel"><b>' + ui.uang(r[K.harga]) + '</b><small>' + e(r.kode || '') + (s === Infinity ? '' : (r.kode ? ' | ' : '') + (habis ? 'Stok habis' : 'Stok ' + s)) + '</small>' +
-                (n ? '<div><span class="badge">Di keranjang: ' + n + '</span></div>' : '') + '</div></div></div>';
+            var isi = '<b>' + ui.uang(r[K.harga]) + '</b><small>' + e(r.kode || '') + (s === Infinity ? '' : (r.kode ? ' | ' : '') + (habis ? 'Stok habis' : 'Stok ' + s)) + '</small>' +
+                (n ? '<div><span class="badge">Di keranjang: ' + n + '</span></div>' : '');
+            return '<div class="col-1-4" style="width:' + lebar + '">' + ui.kartu(M.model.ikon(r), e(r.nama), isi, {
+                kunci: 'katalog', kelas: habis ? 'redup' : '', gaya: habis ? '' : 'cursor:pointer;', klik: habis ? '' : 'katalog.controller.tambah(' + r.id + ')'
+            }) + '</div>';
         },
         // isi drawer Filter: chip kategori (Semua + satu per kategori), lalu Selesai dan Atur ulang
         filter: function() {

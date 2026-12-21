@@ -183,6 +183,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
 .legend b { margin-left: auto; }
 #pie-chart { margin: 4px 0 12px; }
+.card .artikel #pie-chart svg { width: 100%; height: auto; }   /* donat.css mengecilkan svg di dalam kartu menjadi ikon 24px */
 #pie-chart .pie-hole { fill: var(--pCard, #fff); }   /* lubang donut mengikuti warna kartu (donat.js memakai #fff tetap) */
 #pie-chart .chart-number, #pie-chart .chart-label { fill: var(--pTextColor); }
 

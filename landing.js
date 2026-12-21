@@ -1,6 +1,6 @@
 /* Landing generik: seluruh isi dibaca dari appLanding (config.js) + tabel katalog di <aplikasi>.data.js; tidak ada teks atau tabel domain di kode ini.
    Aktif hanya bila appLanding ada, jadi aplikasi lain tidak terpengaruh (pola katalog.js). Rute: landing/landing/1 (juga dipasang sebagai beranda/beranda/1 bila modul beranda tidak dimuat).
-   Dirender dari komponen bersama: ui.navbar + ui.slider (menu atas, hero), ui.renderKpi (angka), kartu .card.shadow berlatar ikon svg/ (gaya DonatJS),
+   Dirender dari komponen bersama: ui.navbar + ui.slider (menu atas, hero), ui.kartuAngka (angka), ui.kartu .card.shadow berlatar ikon svg/ (gaya DonatJS),
    ui.filter + ui.paging (katalog), ui.table + ui.badge + ui.btn (simulasi alur), ui.uang (harga). Gaya tambahan sedikit: landing.css (variabel tema, tanpa hex).
    Tipe bagian (appLanding.bagian): angka | sim | banding | langkah | kartu | katalog | tag | harga | faq | cta; format lengkap di kepala config.js.
    Opsi ikon latar kartu bertingkat: item > bagian > appLanding > bawaan. Kunci: ikonPos (kb | ka | ki), ikonUkuran (px), ikonWarna, ikonOpasitas (0-1),
@@ -123,19 +123,15 @@
         // o = { kol, kelas, ik }: ik = opsi ikon dari M.model.ik (pos, ukuran, warna, opa, anim, putar, tampil); tanpa ik = bawaan appLanding
         kartu: function(ikon, judul, isi, o) {
             o = o || {};
-            var ik = o.ik || M.model.ik(null, null);
+            var x = M.view.opsi(o.ik || M.model.ik(null, null));
             // o.tujuan = kartu dapat diklik (tujuan seperti tombol: #id, https, kunci menu, atau rute app/modul/1)
-            return ui.kartu(ik.tampil === false ? '' : ikon, judul, isi, {
-                kol: o.kol || 'col-1-3', kelas: (o.kelas || '') + M.model.kelasPos(M.model.pos(ik.pos)), gaya: M.model.css(ik),
-                src: ikon ? M.model.src(ikon, ik) : '', klik: o.tujuan ? M.nama + ".controller.buka('" + e(o.tujuan) + "')" : ''
-            });
+            return ui.kartu(ikon, judul, isi, Object.assign(x, {
+                kol: o.kol || 'col-1-3', kelas: (o.kelas || '') + x.kelas, klik: o.tujuan ? M.nama + ".controller.buka('" + e(o.tujuan) + "')" : ''
+            }));
         },
-        // kartu hasil ui.renderKpi (bagian angka): terapkan opsi ikon dengan mengganti kelas dan gambarnya
-        kpiIkon: function(h, ikon, ik) {
-            var nm = String(ikon || '').replace('?', '').split('/')[0], kelas = M.model.kelasPos(M.model.pos(ik.pos));
-            var img = ik.tampil === false || !nm ? '' : '<img data-src="?' + M.model.src(nm, ik) + '" alt="">';
-            return h.replace('class="card shadow"', function() { return 'class="card shadow' + kelas + '"' + M.model.gaya(ik); })
-                .replace(/<img data-src="[^"]*" alt="">/, function() { return img; });
+        // opsi ikon (M.model.ik) -> opsi ui.kartu; dipakai kartu biasa dan kartu angka
+        opsi: function(ik) {
+            return { latar: ik.tampil, kelas: M.model.kelasPos(M.model.pos(ik.pos)), gaya: M.model.css(ik), src: function(nm) { return M.model.src(nm, ik); } };
         },
         // tombol hero dan penutup: n = urutan (pertama menonjol, berikutnya garis)
         tombol: function(t, n) {
@@ -205,10 +201,11 @@
         bagian: {
             // slider hero (appLanding.slides) di urutan bagian ini; tanpa entri ini slider tetap di atas
             slide: function() { return M.view.slider(); },
-            // kartu angka lewat ui.renderKpi (app.js); opsi ikon diterapkan per kartu di sini
+            // kartu angka lewat ui.kartuAngka (app.js); opsi ikon diterapkan per kartu
             angka: function(b) {
                 return '<div class="row card-container lp-angka">' + b.item.map(function(x) {
-                    return M.view.kpiIkon(ui.renderKpi([{ nama: x.nama, icon: x.icon, isi: M.model.teks(x.isi), info: x.info }]), x.icon, M.model.ik(x, b));
+                    var o = M.view.opsi(M.model.ik(x, b));
+                    return ui.kartuAngka({ nama: x.nama, icon: x.icon, isi: M.model.teks(x.isi), info: x.info }, Object.assign(o, { kol: 'col-1-4' }));
                 }).join('') + '</div>';
             },
             sim: function(b) {

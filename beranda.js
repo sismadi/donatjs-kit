@@ -81,8 +81,8 @@ var beranda = {
         kolTerbaru: function() { var t = beranda.cfg().terbaru; return ui.kolom(t.tb, t.kolom, hitung.kol); },
         // satu KPI dari spesifikasi x
         kpi1: function(x) {
-            // ikon latar kartu: x.ikonTampil (per kartu) mengalahkan appBeranda.dashboard.ikonTampil; bawaan tampil
-            var dash = beranda.cfg().dashboard || {}, ikonTampil = x.ikonTampil != null ? x.ikonTampil : dash.ikonTampil !== false;
+            // ikon latar kartu angka: x.ikonTampil (per kartu) atau appBeranda.dashboard.ikonTampil; kosong = ikut appKartu (app.js)
+            var ikonTampil = x.ikonTampil != null ? x.ikonTampil : (beranda.cfg().dashboard || {}).ikonTampil;
             if (x.tunggu) { return { nama: x.nama, isi: beranda.model.tunggu().length, icon: x.icon, ikonTampil: ikonTampil }; }
             var rows = hitung.baris(x.tb, x.saring);
             return { nama: x.nama, isi: x.jumlah ? hitung.tampil(x.tb, x.jumlah, hitung.jumlah(rows, x.jumlah)) : rows.length, icon: x.icon, ikonTampil: ikonTampil };
@@ -121,7 +121,7 @@ var beranda = {
             // angka dari data hidup (kpi appBeranda, atau b.item = spesifikasi KPI); tampil sebagai bagian angka landing
             kpi: function(b, M) {
                 var spek = b.item || c.kpi || [];
-                return M.view.bagian.angka({ item: spek.map(beranda.model.kpi1).map(function(x) { return { nama: x.nama, icon: x.icon, isi: String(x.isi) }; }), ikonPos: b.ikonPos });
+                return M.view.bagian.angka({ item: spek.map(beranda.model.kpi1).map(function(x) { return { nama: x.nama, icon: x.icon, isi: String(x.isi), ikonTampil: x.ikonTampil }; }), ikonPos: b.ikonPos });
             },
             // kelompok menu (menu utama aplikasi) sebagai kartu yang bisa diklik
             menu: function(b, M) {
@@ -138,18 +138,6 @@ var beranda = {
     lp: null,
 
     view: {
-        // matikan ikon latar kartu Beranda yang judulnya ada di appBeranda.tanpaIkon
-        matikanIkon: function() {
-            var daftar = beranda.cfg().tanpaIkon || [];
-            // lewat class, karena svg.js bisa mengganti <img> dengan <svg> baru sesudah ini
-            if (daftar.length && !document.getElementById('gaya-tanpa-ikon')) { document.head.insertAdjacentHTML('beforeend', '<style id="gaya-tanpa-ikon">.card.tanpa-ikon>img,.card.tanpa-ikon>svg{display:none!important}</style>'); }
-            d.gebi('content').querySelectorAll('.card').forEach(function(k) {
-                var judul = k.querySelector('strong');
-                if (!judul || daftar.indexOf(judul.textContent.trim()) < 0) { return; }
-                k.classList.add('tanpa-ikon');
-            });
-        },
-
         // ikon kecil kartu (dibuat aksen.js) diberi warna --aksen kartunya
         warnaIkon: function() {
             if (beranda.cfg().warnaIkonKecil !== 'aksen' || document.getElementById('gaya-ikon-aksen')) { return; }
@@ -160,7 +148,7 @@ var beranda = {
         // ---- landing ----
         landing: function() {
             beranda.view.warnaIkon();
-            if (beranda.pakaiLp()) { beranda.lp = lp.buat(beranda.lpCfg(), 'beranda.lp'); beranda.lp.controller.landing(); beranda.view.matikanIkon(); return; }
+            if (beranda.pakaiLp()) { beranda.lp = lp.buat(beranda.lpCfg(), 'beranda.lp'); beranda.lp.controller.landing(); return; }
             var m = beranda.model, e = ui.esc;
             var angka = m.kpi().map(function(x) { return [x.isi, x.nama]; }), A = beranda.cfg().alur;
             var ico = ['t0', 't1', 't0', 't1'];
@@ -188,17 +176,17 @@ var beranda = {
         // ---- dashboard ----
         dashboard: function() {
             beranda.view.warnaIkon();
-            var m = beranda.model, e = ui.esc, card = function(cls, judul, isi) { return '<div class="' + cls + '"><div class="shadow"><h3>' + judul + '</h3>' + isi + '</div></div>'; };
+            var m = beranda.model, e = ui.esc, card = function(kol, kunci, ikon, judul, isi) { return ui.kartu(ikon, judul, isi, { kol: kol, kunci: kunci, kelas: 'tetap' }); };
             var tunggu = m.tunggu(), I = beranda.cfg().istilah, st = m.status(), warna = ui.gradasi(st.length);   // donut: gradasi bersama --pColor ke --pDarkColor (d.color, sama dengan batang), bukan warna status yang banyak kembar
             var tTunggu = tunggu.length ? ui.table([{ t: I, k: 'jenis' }, { t: 'Nomor / Nama', k: 'nomor' }], tunggu, 'beranda.controller.buka') : '<p>Tidak ada ' + e(I.toLowerCase()) + ' yang ' + e(beranda.cfg().tungguTeks) + '.</p>';
             var tBaru = ui.table(m.kolTerbaru(), m.terbaru());
             var ct = beranda.cfg().cetak, tCetak = ct && menu.RUTE[ct.menu] ? '<div class="aksi-bar">' + ui.btn(e(ct.teks), 'printer', "navigate('" + e(menu.RUTE[ct.menu]) + "')", true, 'Info') + '</div>' : '';
             d.gebi('content').innerHTML = '<div class="dash">' + ui.head('Dashboard', 'Ringkasan data') + tCetak +
                 '<div class="row" id="stat-cards">' + ui.renderKpi(m.kpi()) + ui.renderKpi(m.kpi2()) + '</div>' +
-                '<div class="row">' + card('col-2-3', e(beranda.cfg().bar.judul), '<div id="bar-chart">' + ui.renderBars(m.bar(), beranda.cfg().bar.satuan) + '</div>') +
-                card('col-1-3', 'Status ' + e(I), ui.pie(st, warna, m.dokumen().length, I)) + '</div>' +
-                '<div class="row">' + card('col-1-2', e(I) + ' ' + e(beranda.cfg().tungguTeks) + ' (' + tunggu.length + ')', '<div class="gTable">' + tTunggu + '</div>') +
-                card('col-1-2', e(I) + ' Terbaru', '<div class="gTable">' + tBaru + '</div>') + '</div></div>';
+                '<div class="row">' + card('col-2-3', 'Grafik', 'chart', e(beranda.cfg().bar.judul), '<div id="bar-chart">' + ui.renderBars(m.bar(), beranda.cfg().bar.satuan) + '</div>') +
+                card('col-1-3', 'Status', 'donat', 'Status ' + e(I), ui.pie(st, warna, m.dokumen().length, I)) + '</div>' +
+                '<div class="row">' + card('col-1-2', 'Menunggu', 'bel', e(I) + ' ' + e(beranda.cfg().tungguTeks) + ' (' + tunggu.length + ')', '<div class="gTable">' + tTunggu + '</div>') +
+                card('col-1-2', 'Terbaru', 'file', e(I) + ' Terbaru', '<div class="gTable">' + tBaru + '</div>') + '</div></div>';
             ui.gambar();
         },
 
@@ -216,10 +204,10 @@ var beranda = {
             var side = ui.tombolIkon('pen', 'Ubah profil dan foto', 'beranda.controller.ubah()').replace('class="nf-bell"', 'class="nf-bell pf-edit"') + '<div class="pf-avatar"><img class="img" alt="' + e(p.nama) + '" title="Ubah foto" src="' + ui.avatar(p.nama, m.foto()) + '" onclick="beranda.controller.foto()"></div><h1>' + e(p.nama) + '</h1>' + ui.badge(p.peran, 'var(--pDarkColor)') + '<p class="pf-handle">' + e(p.jabatan) + '</p>' +
                 '<ul class="pf-info">' + info.map(function(x) { return '<li><img data-src="?' + x[0] + '/32x32" alt="" width="26" height="26"><span>' + x[1] + '</span></li>'; }).join('') + '</ul>' +
                 '<p class="pf-bio">' + e(p.bio) + '</p>' + lengkap;
-            var status = ui.kisi(tiles.map(function(t) { return ui.kartu(t[2], e(t[0]), '<span class="kpi-val">' + t[1] + '</span>', { aksen: t[3] }); }), 4);
+            var status = ui.kisi(tiles.map(function(t) { return ui.kartuAngka({ icon: t[2], nama: e(t[0]), isi: t[1] }, { aksen: t[3] }); }), 4);
             var hak = '<p>Peran <b>' + e(p.peran) + '</b> dapat membuka' + kelola + ' kelompok menu berikut.</p><ul class="legend">' +
                 akses.map(function(n) { var k = menu.anak(n.id); return '<li onclick="navigate(\'' + e(menu.path(k[0])) + '\')" style="cursor:pointer"><i style="background:' + ui.warna('Aktif') + '"></i><span>' + e(n.nama) + '</span><b>' + k.length + ' halaman</b></li>'; }).join('') + '</ul>';
-            d.gebi('content').innerHTML = '<div class="dash"' + ui.temaAttr() + '>' + ui.head('Profil', 'Akun dan hak akses') + '<div class="pf-layout">' + ui.kartu('', '', side, { kelas: 'pf-side tetap' }) +
+            d.gebi('content').innerHTML = '<div class="dash"' + ui.temaAttr() + '>' + ui.head('Profil', 'Akun dan hak akses') + '<div class="pf-layout">' + ui.kartu('person', '', side, { kunci: 'Profil', kelas: 'pf-side tetap' }) +
                 '<div class="pf-body">' + (window.auth && auth.kartuPublik ? auth.kartuPublik() : '') + ui.kartu('chart', istilah + ' di sistem', status, { kelas: 'tetap' }) + ui.kartu('lock', 'Hak akses', hak, { kelas: 'tetap' }) +
                 ui.kartu('file', istilah + ' terbaru', '<div class="gTable">' + ui.table(m.kolTerbaru(), m.terbaru()) + '</div>', { kelas: 'tetap' }) + '</div></div></div>';
             ui.gambar();

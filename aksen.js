@@ -47,7 +47,8 @@
     // putar    : detik per putaran (animasi pelan), kosong = diam;  warna: "tema" = warna tema, bawaan = palet aksen
     // depan    : true = di depan isi target (bawaan di belakangnya); perlu untuk hero yang slide-nya punya latar penuh
     // ponsel   : false = disembunyikan di layar <= 900px;  aktif: false = aturan dimatikan tanpa menghapusnya
-    latar: [],
+    // bawaan: ikon kecil di kartu angka; appAksen.latar mengganti seluruh daftar ini
+    latar: [{ pada: ".card.aksen", gen: ["b-gra", "b-don", "b-pie"], ukuran: 40, posisi: { kanan: 14, bawah: 8 }, opasitas: 0.55 }],
   };
   // Pengaturan juga boleh ditulis di config.js:  var appAksen = { ilustrasi: { lapisan: false }, warna: { emas: "#e8a93b" } };
   // Urutan rujukan: DEFAULTS < appAksen < argumen aksen.init({...}). Objek bersarang (warna, ilustrasi) digabung per kunci.
@@ -78,6 +79,8 @@
   /* kartu angka: kit sudah punya .card.aksen (garis atas var(--aksen)) */
   html.aksen .card.aksen{position:relative;overflow:hidden}
   html.aksen .card.aksen .kpi-val{color:var(--aksen,inherit)}
+  /* appKartu kecil:false */
+  html.aksen .card.tanpa-kecil>.aksen-lt{display:none!important}
   /* tombol utama */
   html.aksen.aksen-tombol .lp-btn-solid{
     background:linear-gradient(135deg,color-mix(in srgb,var(--aksen-emas) 78%,#fff),var(--aksen-emas));color:var(--aksen-tinta);

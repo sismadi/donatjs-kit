@@ -33,32 +33,46 @@ ${ctas.map(item => `<button ${item.onclick ? `onclick="${item.onclick}"` : ''}> 
 </div>`;
 },
 
-renderKpi: function(items) {
-// svg.js mengganti <img> dengan <svg> baru, jadi ikon latar disembunyikan lewat class kartu (ikon kecil aksen ada di dalam <span>, tidak kena)
-const gaya = items.some(item => item.ikonTampil === false) ? '<style>.card.tanpa-ikon>img,.card.tanpa-ikon>svg{display:none!important}</style>' : '';
-return gaya + items.map(item => {
-const nm = String(item.icon || '').replace('?', '').split('/')[0];
-return `
-<div class="col-1-4">
-<div class="card shadow${item.ikonPos && item.ikonPos !== 'kb' ? ' ik-' + item.ikonPos : ''}${item.ikonTampil === false ? ' tanpa-ikon' : ''}">
-<img data-src="?${nm}/150x150" alt="">
-<strong>${item.nama || item.title}</strong>
-<div class="artikel"><span class="kpi-val">${item.isi}</span>${item.info ? `<small class="kpi-trend">${item.info}</small>` : ''}</div>
-</div>
-</div>`;
-}).join('');
+// kartu angka (beranda, dashboard, profil): x = {nama, isi, icon, info, ikonTampil, ikonPos}; o = opsi ui.kartu
+kartuAngka: function(x, o) {
+return ui.kartu(x.icon, x.nama || x.title, '<span class="kpi-val">' + x.isi + '</span>' + (x.info ? '<small class="kpi-trend">' + x.info + '</small>' : ''),
+Object.assign({ angka: true, latar: x.ikonTampil, kelas: x.ikonPos && x.ikonPos !== 'kb' ? 'ik-' + x.ikonPos : '' }, o));
 },
 
-/* kartu gaya DonatJS: .card.shadow berlatar ikon svg/. Satu-satunya pembuat kartu: landing, Belajar (lms), Unduhan, Profil.
-   ikon = nama ikon svg/ (kosong = tanpa ikon); judul dan isi = html yang sudah aman (pakai ui.esc untuk teks dari data).
-   o = { src: isi data-src lengkap tanpa "?" (bawaan ikon/150x150), kelas, gaya: isi atribut style (variabel CSS, mis. --ikonOpa),
+renderKpi: function(items) {
+return items.map(function(x) { return ui.kartuAngka(x, { kol: 'col-1-4' }); }).join('');
+},
+
+/* ===== satu pintu kartu =====
+   Semua kartu dibuat ui.kartu. Bawaan: ikon latar tampil; kartu angka tanpa ikon latar (ikon kecilnya dari aksen.js).
+   Kustom per aplikasi di config.js (cukup tulis kartu yang berbeda):
+     var appKartu = { "*": {...semua kartu}, "angka": {...semua kartu angka}, "Judul kartu atau kunci": { latar, ikon, kecil } };
+   latar = ikon latar tampil, ikon = nama ikon svg/, kecil = ikon kecil aksen tampil.
+   Urutan (yang belakang menang): KARTU < "*" < "angka" < opsi pemanggil < judul/kunci. */
+KARTU: { ikon: 'donat', latar: true, kecil: true },
+aturKartu: function(ikon, judul, o) {
+var c = window.appKartu || {}, b = window.appBeranda || {};
+var teks = String(judul || '').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+var pemanggil = {};
+if (ikon) { pemanggil.ikon = ikon; }
+if (o.latar !== undefined && o.latar !== null) { pemanggil.latar = o.latar; }
+if ((b.tanpaIkon || []).indexOf(teks) >= 0) { pemanggil.latar = false; }   // kunci lama appBeranda.tanpaIkon
+return Object.assign({}, ui.KARTU, c['*'], o.angka && { latar: false }, o.angka && c.angka, pemanggil, c[o.kunci] || c[teks]);
+},
+
+/* kartu gaya DonatJS: .card.shadow berlatar ikon svg/.
+   ikon = nama ikon svg/ (kosong = ikon bawaan); judul dan isi = html yang sudah aman (pakai ui.esc untuk teks dari data).
+   o = { kunci: nama pengaturan di appKartu (bila judul berubah-ubah atau kosong), angka: true = kartu angka, latar: paksa ikon latar tampil/tidak,
+         src: fungsi(nama ikon) -> isi data-src tanpa "?" (bawaan nama/150x150), kelas, gaya: isi atribut style (variabel CSS, mis. --ikonOpa),
          aksen: warna garis atas kartu, klik: kode onclick (kartu jadi tautan), kol: kelas kolom pembungkus (mis. col-1-3) } */
 kartu: function(ikon, judul, isi, o) {
 o = o || {};
+var a = ui.aturKartu(ikon, judul, o), nm = String(a.ikon || '').replace('?', '').split('/')[0];
 var gaya = (o.gaya || '') + (o.aksen ? '--aksen:' + o.aksen + ';' : '');
-var h = '<div class="card shadow' + (o.kelas ? ' ' + o.kelas : '') + (o.aksen ? ' aksen' : '') + (o.klik ? ' lp-klik' : '') + '"' + (gaya ? ' style="' + gaya + '"' : '') +
+var kelas = (o.angka ? ' angka' : '') + (a.kecil ? '' : ' tanpa-kecil') + (o.kelas ? ' ' + o.kelas : '') + (o.aksen ? ' aksen' : '') + (o.klik ? ' lp-klik' : '');
+var h = '<div class="card shadow' + kelas + '"' + (gaya ? ' style="' + gaya + '"' : '') +
 (o.klik ? ' role="link" tabindex="0" onclick="' + o.klik + '"' : '') + '>' +
-(ikon ? '<img data-src="?' + (o.src || ui.esc(ikon) + '/150x150') + '" alt="">' : '') + (judul ? '<strong>' + judul + '</strong>' : '') + '<div class="artikel">' + isi + '</div></div>';
+(a.latar && nm ? '<img data-src="?' + (o.src ? o.src(nm) : ui.esc(nm) + '/150x150') + '" alt="">' : '') + (judul ? '<strong>' + judul + '</strong>' : '') + '<div class="artikel">' + isi + '</div></div>';
 return o.kol ? '<div class="' + o.kol + '">' + h + '</div>' : h;
 },
 
@@ -107,14 +121,7 @@ return `<ul class="legend">` + items.map((it, i) => `<li><i style="background:${
 },
 
 renderStats: function(items) {
-return items.map(item => `
-<div class="col-1-4">
-<div class="card shadow">
-<img data-src="${item.icon}">
-<strong>${item.nama || item.title || item.name}</strong>
-<div class="artikel">${item.isi || item.desc || ''}<br/></div>
-</div>
-</div>`).join('');
+return items.map(function(x) { return ui.kartu(x.icon, x.nama || x.title || x.name, x.isi || x.desc || '', { kol: 'col-1-4' }); }).join('');
 },
 
 renderTable: function(data) {
