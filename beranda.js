@@ -150,8 +150,16 @@ var beranda = {
             });
         },
 
+        // ikon kecil kartu (dibuat aksen.js) diberi warna --aksen kartunya
+        warnaIkon: function() {
+            if (beranda.cfg().warnaIkonKecil !== 'aksen' || document.getElementById('gaya-ikon-aksen')) { return; }
+            var s = '.card .aksen-lt-ikon ';
+            document.head.insertAdjacentHTML('beforeend', '<style id="gaya-ikon-aksen">' + s + '[fill]:not([fill="none"]){fill:var(--aksen)}' + s + '[stroke]:not([stroke="none"]){stroke:var(--aksen)}</style>');
+        },
+
         // ---- landing ----
         landing: function() {
+            beranda.view.warnaIkon();
             if (beranda.pakaiLp()) { beranda.lp = lp.buat(beranda.lpCfg(), 'beranda.lp'); beranda.lp.controller.landing(); beranda.view.matikanIkon(); return; }
             var m = beranda.model, e = ui.esc;
             var angka = m.kpi().map(function(x) { return [x.isi, x.nama]; }), A = beranda.cfg().alur;
@@ -179,6 +187,7 @@ var beranda = {
 
         // ---- dashboard ----
         dashboard: function() {
+            beranda.view.warnaIkon();
             var m = beranda.model, e = ui.esc, card = function(cls, judul, isi) { return '<div class="' + cls + '"><div class="shadow"><h3>' + judul + '</h3>' + isi + '</div></div>'; };
             var tunggu = m.tunggu(), I = beranda.cfg().istilah, st = m.status(), warna = ui.gradasi(st.length);   // donut: gradasi bersama --pColor ke --pDarkColor (d.color, sama dengan batang), bukan warna status yang banyak kembar
             var tTunggu = tunggu.length ? ui.table([{ t: I, k: 'jenis' }, { t: 'Nomor / Nama', k: 'nomor' }], tunggu, 'beranda.controller.buka') : '<p>Tidak ada ' + e(I.toLowerCase()) + ' yang ' + e(beranda.cfg().tungguTeks) + '.</p>';
@@ -195,6 +204,7 @@ var beranda = {
 
         // ---- profil ----
         profil: function() {
+            beranda.view.warnaIkon();
             var m = beranda.model, p = m.profil(), e = ui.esc, dk = m.dokumen();
             var ini = function(s) { return dk.filter(function(x) { return x.r.status === s; }).length; };
             var ikon = ['bel', 'check', 'pen', 'buku'], tiles = beranda.STATUS.map(function(k, n) { return [k, ini(k), ikon[n % 4], ui.warna(k)]; });
