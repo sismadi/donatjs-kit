@@ -189,10 +189,9 @@ var beranda = {
             var lengkap = '<div class="pf-lengkap">' + ui.renderProgress([{ label: 'Kelengkapan profil', value: lg.isi + '/' + lg.dari, percent: persen }], ['var(--pColor)']) + (lg.kosong.length ? '<small class="pf-missing">Belum diisi: ' + e(lg.kosong.join(', ')) + '</small>' : '') + '</div>';
             var info = [['envelope', '<a href="mailto:' + e(p.email) + '">' + e(p.email) + '</a>'], ['mobile', e(p.telepon)], ['jabat', e(p.unit)]];
             var istilah = e(beranda.cfg().istilah), kelola = window.auth && auth.ketat && auth.ketat() ? '' : ' dan mengubah semua';
-            var side = '<div class="pf-avatar"><img class="img" alt="' + e(p.nama) + '" title="Ubah foto" src="' + ui.avatar(p.nama, m.foto()) + '" onclick="beranda.controller.foto()"></div><h1>' + e(p.nama) + '</h1>' + ui.badge(p.peran, 'var(--pDarkColor)') + '<p class="pf-handle">' + e(p.jabatan) + '</p>' +
+            var side = ui.tombolIkon('pen', 'Ubah profil dan foto', 'beranda.controller.ubah()').replace('class="nf-bell"', 'class="nf-bell pf-edit"') + '<div class="pf-avatar"><img class="img" alt="' + e(p.nama) + '" title="Ubah foto" src="' + ui.avatar(p.nama, m.foto()) + '" onclick="beranda.controller.foto()"></div><h1>' + e(p.nama) + '</h1>' + ui.badge(p.peran, 'var(--pDarkColor)') + '<p class="pf-handle">' + e(p.jabatan) + '</p>' +
                 '<ul class="pf-info">' + info.map(function(x) { return '<li><img data-src="?' + x[0] + '/32x32" alt="" width="26" height="26"><span>' + x[1] + '</span></li>'; }).join('') + '</ul>' +
-                '<p class="pf-bio">' + e(p.bio) + '</p>' + lengkap + '<div class="pf-btns">' + ui.btn('Ubah Profil', 'pen', 'beranda.controller.ubah()', true, 'Edit') + ui.btn('Ubah Foto', 'camera', 'beranda.controller.foto()', true, 'Info') +
-                (m.foto() ? ui.btn('Hapus Foto', 'trush', 'beranda.controller.hapusFoto()', true, 'Delete') : '') + ui.btn('Buka Dashboard', 'chart', "navigate('beranda/dashboard/1')", true, 'Info') + '</div>';
+                '<p class="pf-bio">' + e(p.bio) + '</p>' + lengkap;
             var status = ui.kisi(tiles.map(function(t) { return ui.kartu(t[2], e(t[0]), '<span class="kpi-val">' + t[1] + '</span>', { aksen: t[3] }); }), 4);
             var hak = '<p>Peran <b>' + e(p.peran) + '</b> dapat membuka' + kelola + ' kelompok menu berikut.</p><ul class="legend">' +
                 akses.map(function(n) { var k = menu.anak(n.id); return '<li onclick="navigate(\'' + e(menu.path(k[0])) + '\')" style="cursor:pointer"><i style="background:' + ui.warna('Aktif') + '"></i><span>' + e(n.nama) + '</span><b>' + k.length + ' halaman</b></li>'; }).join('') + '</ul>';
@@ -203,7 +202,8 @@ var beranda = {
         },
         formProfil: function(p) {
             var f = function(k, l, t) { return '<div class="au-field"><label for="pf_' + k + '">' + l + '</label><input class="input" id="pf_' + k + '" name="' + k + '" type="' + (t || 'text') + '" value="' + ui.esc(p[k]) + '"></div>'; };
-            return '<form onsubmit="beranda.controller.simpan(event)">' + f('nama', 'Nama') + (window.profilPublik && window.auth && auth.akun && auth.akun() ? '' : f('jabatan', 'Jabatan') + f('unit', 'Unit') + f('email', 'Email', 'email') + f('telepon', 'Telepon')) +
+            var foto = '<div class="pf-foto"><img id="pf-foto-img" class="img" alt="" src="' + ui.avatar(p.nama, beranda.model.foto()) + '"><div class="aksi-bar">' + ui.btn('Ganti Foto', 'camera', 'beranda.controller.foto()', true, 'Info') + ui.btn('Hapus Foto', 'trush', 'beranda.controller.hapusFoto()', true, 'Delete') + '</div></div>';
+            return '<form onsubmit="beranda.controller.simpan(event)">' + foto + f('nama', 'Nama') + (window.profilPublik && window.auth && auth.akun && auth.akun() ? '' : f('jabatan', 'Jabatan') + f('unit', 'Unit') + f('email', 'Email', 'email') + f('telepon', 'Telepon')) +
                 '<div class="au-field"><label for="pf_bio">Tentang</label><textarea class="input" id="pf_bio" name="bio" rows="3">' + ui.esc(p.bio) + '</textarea></div>' +
                 '<div class="aksi-bar">' + '<button type="submit" class="' + css.button + '" data-action="Update">Simpan</button>' + ui.btn('Batal', 'x', 'd.closePanel()', true, 'Cancel') + '</div></form>';
         }
@@ -221,10 +221,12 @@ var beranda = {
             ui.pilihFoto(function(img) {
                 var ok = beranda.model.simpanFoto(img);
                 d.info(ok ? 'Foto profil diganti' : 'Foto tidak dapat disimpan di peramban ini');
-                if (ok) { beranda.view.profil(); }
+                if (ok) { beranda.view.profil(); beranda.controller.segarFoto(); }
             });
         },
-        hapusFoto: function() { beranda.model.simpanFoto(''); d.info('Foto profil dihapus, memakai inisial'); beranda.view.profil(); },
+        hapusFoto: function() { beranda.model.simpanFoto(''); d.info('Foto profil dihapus, memakai inisial'); beranda.view.profil(); beranda.controller.segarFoto(); },
+        // pratinjau foto di drawer Ubah Profil (bila terbuka) ikut berganti
+        segarFoto: function() { var i = d.gebi('pf-foto-img'); if (i) { i.src = ui.avatar(beranda.model.profil().nama, beranda.model.foto()); } },
         ubah: function() { d.sidePanel('Ubah Profil', beranda.view.formProfil(beranda.model.profil())); ui.gambar(); },
         simpan: function(ev) {
             ev.preventDefault();

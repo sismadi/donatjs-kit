@@ -791,6 +791,8 @@ body[data-palet="emas"]   { --pColor: #a16207; --pDarkColor: #5c3a05; --pLightCo
 .kisi-4 { grid-template-columns: repeat(4, 1fr); }
 @media screen and (max-width: 900px) { .kisi-3, .kisi-4 { grid-template-columns: repeat(2, 1fr); } }
 @media screen and (max-width: 600px) { .kisi-2, .kisi-3, .kisi-4 { grid-template-columns: 1fr; } }
+/* profil: kartu statistik tetap 2 kolom per baris di ponsel */
+@media screen and (max-width: 600px) { .pf-body .kisi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
 .kisi > .card { margin: 0; }
 .card.tetap:hover { animation: none; }
 .card.aksen { border-top: 4px solid var(--aksen, var(--pColor)); }
@@ -806,8 +808,13 @@ body[data-palet="emas"]   { --pColor: #a16207; --pDarkColor: #5c3a05; --pLightCo
 .pf-side .artikel { margin: 24px 20px; text-align: center; align-items: center; }
 .pf-side h1 { margin: 14px 0 6px; font-size: 1.5em; line-height: 1.2; }
 .pf-info svg { width: 26px; height: 26px; flex-shrink: 0; }
-.pf-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; width: 100%; }
-.pf-btns button { width: 100%; justify-content: center; }
+.pf-side .artikel { position: relative; }
+.pf-side .artikel > .badge { align-self: center; text-align: center; }
+.pf-side .pf-handle { text-align: center; }
+.pf-edit { position: absolute; top: -14px; right: -10px; z-index: 3; }
+.pf-foto { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 0 16px; }
+.pf-foto .img { width: 110px; height: 110px; object-fit: cover; border-radius: 50%; border: 4px solid var(--pColor); }
+.pf-foto .aksi-bar { width: 100%; margin: 0; }
 @media screen and (max-width: 900px) { .pf-layout { grid-template-columns: 1fr; } }
 
 /* ---- Belajar (lms.js) ---- */
