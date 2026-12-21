@@ -609,17 +609,21 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 #table .table tbody tr.selected { box-shadow: none; border: 0; }
 #table .table tbody tr.selected > td:first-child, #table .table tbody tr.selected > th:first-child { box-shadow: inset 4px 0 0 var(--pColor); }
 
-/* ---- drawer: baris tombol (Cancel, Update, Delete, Insert, dll) berada di atas, TIDAK sticky ----
-   Baris tombol ada di akhir DOM (donat.js), jadi diurutkan ke atas dengan flex order. Tombol navigasi (.aksi-bar) tetap paling atas. */
+/* ---- drawer: baris tombol (Cancel, Update, Delete, Insert, Selesai, dll) = bar bawah STICKY, sama dengan .kt-bar keranjang ----
+   Sasaran: .bar-bawah (ui.barBawah), .gButton form DonatJS, dan .aksi-bar di akhir drawer / pembungkusnya. Tombol navigasi (.aksi-bar di awal) tetap di atas. */
 .side-panel .panel-body { display: flex; flex-direction: column; }
 .side-panel .panel-body > * { flex: 0 0 auto; }
 .side-panel .panel-body > .aksi-bar { order: -2; }
-.side-panel .panel-body > :has(> .gButton) { order: -1; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid var(--pBorder); }
-.side-panel .panel-body > :has(> .gButton) > .gButton { margin: 0; }
-/* baris tombol di akhir form atau pembungkus (profil, keranjang, pembayaran) ikut naik ke atas drawer */
-.side-panel .panel-body > :is(form, div):has(> .aksi-bar:last-child) { display: flex; flex-direction: column; }
+.side-panel .panel-body:has(> .aksi-bar:last-child, > * > .aksi-bar:last-child, > * > .gButton) { padding-bottom: 0; }
+.side-panel .panel-body > :is(form, div):has(> .aksi-bar:last-child) { flex: 1 0 auto; display: flex; flex-direction: column; }
 .side-panel .panel-body > :is(form, div):has(> .aksi-bar:last-child) > * { flex: 0 0 auto; }
-.side-panel .panel-body > :is(form, div) > .aksi-bar:last-child { order: -1; margin: 0 0 12px; }
+.side-panel .panel-body > .aksi-bar:last-child,
+.side-panel .panel-body > :has(> .gButton),
+.side-panel .panel-body > :is(form, div) > .aksi-bar:last-child {
+  order: 1; position: sticky; bottom: 0; z-index: 2; margin: auto -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--pCard); border-top: 1px solid var(--pBorder); box-shadow: 0 -4px 12px rgba(0,0,0,.06); }
+.side-panel .panel-body > :has(> .gButton) > .gButton { margin: 0; }
+.side-panel .panel-body .aksi-bar:last-child > button { flex: 1 1 auto; justify-content: center; margin: 0; }
 
 /* ---- halaman detail: menu samping (ui.subnav) + isi (ui.panel dengan nav), dipakai dkelas.js dan kuliah.js (jadwal kelas) ---- */
 .dt-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }

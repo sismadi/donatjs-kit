@@ -256,11 +256,10 @@ aktif.map(function(a) { return ui.chip(e(a.t) + ' <img data-src="?x/12x12/#fff" 
 (aktif.length ? ui.chip('Reset', false, o.fn + "('*','')", ' title="Hapus semua filter dan pencarian"') : '');
 if (isi === 'panel') {   // isi drawer Filter (o.drawer): pilihan filter + baris per halaman + Reset/Selesai
 var rpp = [5, 10, 50].indexOf(l.rpp) < 0 ? [l.rpp, 5, 10, 50].sort(function(a, b) { return a - b; }) : [5, 10, 50];
-return '<div class="aksi-bar">' + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') + '</div>' +
-'<div class="filter-panel"><div id="filter-info" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + info + '</div>' +
+return '<div><div class="filter-panel"><div id="filter-info" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + info + '</div>' +
 '<div id="filter-sel" style="display:contents">' + sel + '</div>' +
 '<label>' + label('Baris per halaman') + '<select class="input" onchange="' + o.cari.fn + '(\'rpp\',this.value)">' + rpp.map(function(n) { return '<option' + (n == l.rpp ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
-'</div>';
+'</div>' + ui.barBawah(ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add')) + '</div>';
 }
 if (isi) {
 var fs = d.gebi('filter-sel'); if (fs) { fs.innerHTML = sel; }   // drawer Filter bisa sedang tertutup
@@ -317,8 +316,8 @@ items.map(function(x) { return ui.chip(x.t, x.on, x.act); }).join('') + '</div>'
 },
 filterPanel: function(isi, o) {
 o = o || {};
-return '<div' + (o.id ? ' id="' + o.id + '"' : '') + '><div class="aksi-bar">' + ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') +
-(o.reset ? ui.btn('Atur ulang', 'x', o.reset, true, 'Cancel') : '') + '</div><div class="filter-panel">' + isi + '</div></div>';
+return '<div' + (o.id ? ' id="' + o.id + '"' : '') + '><div class="filter-panel">' + isi + '</div>' + ui.barBawah(ui.btn('Selesai', 'check', 'd.closePanel()', true, 'Add') +
+(o.reset ? ui.btn('Atur ulang', 'x', o.reset, true, 'Cancel') : '')) + '</div>';
 },
 filterTanggal: function(o) {
 var off = o.off ? ' disabled' : '', id = o.id || 'flt-';
@@ -416,6 +415,9 @@ ui.paging('paging', o.l.page, np, o.rows.length, o.l.rpp, o.go);
 ui.gambar();
 },
 
+// bar tombol sticky di dasar drawer (pola .kt-bar keranjang di katalog.js; gaya di style.css)
+barBawah: function(tombol) { return '<div class="aksi-bar bar-bawah">' + tombol + '</div>'; },
+
 // tabel ringkasan di drawer: pairs = [[label, html], ...]
 detail: function(pairs) {
 return '<table class="table ringkas"><tbody>' + pairs.map(function(p) { return '<tr><th>' + p[0] + '</th><td>' + p[1] + '</td></tr>'; }).join('') + '</tbody></table>';
@@ -441,7 +443,7 @@ d.sidePanel(o.judul, (o.back ? '<div class="aksi-bar">' + ui.btn(o.kembali || 'R
 if (o.lanjut) { ui.lanjut(o.lanjut, 'Lanjutan'); }
 if (o.hapus) { ui.hapus(o.hapus); }
 } else {
-d.sidePanel(o.judul, '<div class="aksi-bar">' + (o.aksi || '') + ui.btn('Edit', 'pen', o.edit, true) + '</div>' + o.ringkas);
+d.sidePanel(o.judul, o.ringkas + ui.barBawah((o.aksi || '') + ui.btn('Edit', 'pen', o.edit, true)));
 }
 ui.gambar();
 },
