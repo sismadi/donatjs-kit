@@ -138,9 +138,21 @@ var beranda = {
     lp: null,
 
     view: {
+        // matikan ikon latar kartu Beranda yang judulnya ada di appBeranda.tanpaIkon
+        matikanIkon: function() {
+            var daftar = beranda.cfg().tanpaIkon || [];
+            // lewat class, karena svg.js bisa mengganti <img> dengan <svg> baru sesudah ini
+            if (daftar.length && !document.getElementById('gaya-tanpa-ikon')) { document.head.insertAdjacentHTML('beforeend', '<style id="gaya-tanpa-ikon">.card.tanpa-ikon>img,.card.tanpa-ikon>svg{display:none!important}</style>'); }
+            d.gebi('content').querySelectorAll('.card').forEach(function(k) {
+                var judul = k.querySelector('strong');
+                if (!judul || daftar.indexOf(judul.textContent.trim()) < 0) { return; }
+                k.classList.add('tanpa-ikon');
+            });
+        },
+
         // ---- landing ----
         landing: function() {
-            if (beranda.pakaiLp()) { beranda.lp = lp.buat(beranda.lpCfg(), 'beranda.lp'); beranda.lp.controller.landing(); return; }
+            if (beranda.pakaiLp()) { beranda.lp = lp.buat(beranda.lpCfg(), 'beranda.lp'); beranda.lp.controller.landing(); beranda.view.matikanIkon(); return; }
             var m = beranda.model, e = ui.esc;
             var angka = m.kpi().map(function(x) { return [x.isi, x.nama]; }), A = beranda.cfg().alur;
             var ico = ['t0', 't1', 't0', 't1'];
