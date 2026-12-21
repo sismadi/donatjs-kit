@@ -81,9 +81,11 @@ var beranda = {
         kolTerbaru: function() { var t = beranda.cfg().terbaru; return ui.kolom(t.tb, t.kolom, hitung.kol); },
         // satu KPI dari spesifikasi x
         kpi1: function(x) {
-            if (x.tunggu) { return { nama: x.nama, isi: beranda.model.tunggu().length, icon: x.icon }; }
+            // ikon latar kartu: x.ikonTampil (per kartu) mengalahkan appBeranda.dashboard.ikonTampil; bawaan tampil
+            var dash = beranda.cfg().dashboard || {}, ikonTampil = x.ikonTampil != null ? x.ikonTampil : dash.ikonTampil !== false;
+            if (x.tunggu) { return { nama: x.nama, isi: beranda.model.tunggu().length, icon: x.icon, ikonTampil: ikonTampil }; }
             var rows = hitung.baris(x.tb, x.saring);
-            return { nama: x.nama, isi: x.jumlah ? hitung.tampil(x.tb, x.jumlah, hitung.jumlah(rows, x.jumlah)) : rows.length, icon: x.icon };
+            return { nama: x.nama, isi: x.jumlah ? hitung.tampil(x.tb, x.jumlah, hitung.jumlah(rows, x.jumlah)) : rows.length, icon: x.icon, ikonTampil: ikonTampil };
         },
         kpi: function() { return beranda.cfg().kpi.map(beranda.model.kpi1); },
         kpi2: function() { return beranda.cfg().kpi2.map(beranda.model.kpi1); }
