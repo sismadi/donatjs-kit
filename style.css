@@ -534,8 +534,9 @@ details.lanjut { clear: both; display: flow-root; }
 @container (max-width: 340px) { .panel-body button.kt-nom-i { font-size: 11px; padding: 9px 0; } }
 .panel-body .gButton { display: flex; flex-wrap: nowrap; gap: 8px; margin: 16px 0 0; justify-content: flex-start; }
 .panel-body .gButton button { flex: 1 1 0; justify-content: center; margin: 0; white-space: nowrap; }
-.panel-body .aksi-bar.gButton, .panel-body .aksi-bar { flex-wrap: wrap; }
-.panel-body .aksi-bar button { flex: 0 0 auto; }
+/* baris tombol drawer: selalu satu baris (tanpa wrap), tombol berbagi lebar sama dan menyusut; maks 6 kolom (lihat blok akhir) */
+.panel-body .aksi-bar.gButton, .panel-body .aksi-bar { flex-wrap: nowrap; }
+.panel-body .aksi-bar button { flex: 1 1 0; }
 
 /* ---- tombol seragam: font, ukuran, bobot, bentuk sama di semua tombol (drawer, toolbar, paging, konfirmasi) ---- */
 .panel-body button, .aksi-bar button, .gButton button, .gPaging button, .konfirm .modal button:not(.merah) {
@@ -623,7 +624,7 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
   order: 1; position: sticky; bottom: 0; z-index: 2; margin: auto -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
   background: var(--pCard); border-top: 1px solid var(--pBorder); box-shadow: 0 -4px 12px rgba(0,0,0,.06); }
 .side-panel .panel-body > :has(> .gButton) > .gButton { margin: 0; }
-.side-panel .panel-body .aksi-bar:last-child > button { flex: 1 1 auto; justify-content: center; margin: 0; }
+.side-panel .panel-body .aksi-bar:last-child > button { flex: 1 1 0; justify-content: center; margin: 0; }
 
 /* ---- halaman detail: menu samping (ui.subnav) + isi (ui.panel dengan nav), dipakai dkelas.js dan kuliah.js (jadwal kelas) ---- */
 .dt-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
@@ -817,3 +818,16 @@ body[data-palet="emas"]   { --pColor: #a16207; --pDarkColor: #5c3a05; --pLightCo
 .lms-soal { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .lms-opsi { display: flex; gap: 8px; align-items: center; }
 .au-tautan { overflow-wrap: anywhere; }
+
+/* ---- tombol drawer: SATU BARIS, maks 6 kolom, di desktop, tablet, dan ponsel ----
+   .aksi-bar, .bar-bawah, .gButton di dalam drawer: nowrap, lebar tombol sama (flex 1 1 0), min-width 0 agar menyusut,
+   label dipotong titik-titik. Baris lebih dari 6 tombol dibagi 6 kolom (grid) tanpa pernah turun jadi baris campur. */
+.side-panel .panel-body .aksi-bar, .side-panel .panel-body .gButton { display: flex; flex-wrap: nowrap; gap: 8px; }
+.side-panel .panel-body .aksi-bar > button, .side-panel .panel-body .gButton > button { flex: 1 1 0; min-width: 0; max-width: 100%; margin: 0; padding-left: 8px; padding-right: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.side-panel .panel-body .aksi-bar:has(> :nth-child(7)), .side-panel .panel-body .gButton:has(> :nth-child(7)) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@container (max-width: 400px) {
+  .side-panel .panel-body .aksi-bar, .side-panel .panel-body .gButton { gap: 6px; }
+  .side-panel .panel-body .aksi-bar > button, .side-panel .panel-body .gButton > button { padding: 7px 4px; font-size: .82rem; gap: 4px; }
+  .side-panel .panel-body .aksi-bar > button svg, .side-panel .panel-body .gButton > button svg, .side-panel .panel-body .aksi-bar > button img { width: 16px; height: 16px; }
+  .side-panel .panel-body .aksi-bar:has(> :nth-child(4)) > button svg, .side-panel .panel-body .gButton:has(> :nth-child(4)) > button svg { display: none; }
+}

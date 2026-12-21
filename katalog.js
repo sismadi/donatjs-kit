@@ -213,7 +213,7 @@ if (window.appKatalog) {
         // kartu nominal uang diterima: satu baris, maks 6, angka dalam ribuan (2 = 2.000) tanpa Rp
         nominal: function() {
             var ns = M.model.nominal();
-            return '<div class="kt-nom" role="group" aria-label="Nominal (dalam ribuan)" style="grid-template-columns:repeat(' + ns.length + ',minmax(0,1fr))">' + ns.map(function(n) {
+            return '<div class="kt-nom" role="group" aria-label="Nominal (dalam ribuan)" style="grid-template-columns:repeat(' + Math.min(ns.length, 6) + ',minmax(0,1fr))">' + ns.map(function(n) {
                 return '<button type="button" class="kt-nom-i" title="' + ui.uang(n) + '" onclick="katalog.controller.nominal(' + n + ')">' + (n / 1000) + '</button>';
             }).join('') + '</div>';
         },
@@ -232,7 +232,7 @@ if (window.appKatalog) {
         detail: function(kg) {
             var v = M.view, bayar = !!kg.bayar, tunai = bayar && M.st.metode === 'Tunai', qris = bayar && M.st.metode === 'QRIS';
             var atas = '<div class="aksi-bar">' + ui.btn('Kembali ke item', 'prev', 'katalog.controller.balik()', true, 'Back') + '</div>' + v.kegiatan() + v.form();
-            var metode = bayar ? '<label><small>Pembayaran</small></label><div class="kt-metode" style="grid-template-columns:repeat(' + KR.metode.length + ',minmax(0,1fr))">' + KR.metode.map(function(m) { return ui.chip(e(m), m === M.st.metode, "katalog.controller.metode('" + e(m) + "')"); }).join('') + '</div>' : '';
+            var metode = bayar ? '<label><small>Pembayaran</small></label><div class="kt-metode" style="grid-template-columns:repeat(' + Math.min(KR.metode.length, 6) + ',minmax(0,1fr))">' + KR.metode.map(function(m) { return ui.chip(e(m), m === M.st.metode, "katalog.controller.metode('" + e(m) + "')"); }).join('') + '</div>' : '';
             var byr = '';
             if (tunai) {
                 byr = '<label for="kt-terima"><small>Uang diterima</small></label><div class="kt-terima"><input id="kt-terima" class="input" type="number" min="0" step="1" value="' + e(M.st.terima) + '" oninput="katalog.controller.terima(this.value)">' +
