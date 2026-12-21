@@ -40,7 +40,8 @@
     //   - nama prop ("b-pie", "b-gra", "b-cht", ...)  = satu benda 100x100, warnanya ikut palet aksen
     //   - slug niche ("perpustakaan/2/scene")           = ilustrasi gen.js; tanpa ukuran memenuhi kotak targetnya (slice)
     // pada     : "body" (tetap di layar, di belakang halaman) atau selector CSS apa saja (".lp-slider", ".card.aksen", ".kpi"): tiap elemen yang cocok diberi satu objek
-    // gen      : satu teks, atau daftar teks. Daftar = bergilir per elemen (varian: ["b-gra", "b-pie", "b-cht"] atau ["perpustakaan/1/scene", "perpustakaan/2/scene"]); untuk "body" dipakai yang pertama
+    // gen      : "ikon" = salinan ikon kartu itu sendiri (untuk ".card.aksen": ikon kecil sama dengan ikon latar besar kartu).
+    //            Selain itu satu teks, atau daftar teks. Daftar = bergilir per elemen (varian: ["b-gra", "b-pie", "b-cht"] atau ["perpustakaan/1/scene", "perpustakaan/2/scene"]); untuk "body" dipakai yang pertama
     // ukuran   : lebar px (prop: kotak persegi; scene: lebar kotak 3:2). Tanpa ukuran, scene memenuhi targetnya
     // posisi, opasitas : sama seperti objek lain (posisi diabaikan bila scene memenuhi target)
     // putar    : detik per putaran (animasi pelan), kosong = diam;  warna: "tema" = warna tema, bawaan = palet aksen
@@ -99,6 +100,7 @@
   .aksen-lt{position:absolute;z-index:-1;pointer-events:none;line-height:0}
   .aksen-lt svg{display:block;width:100%;height:100%}
   .aksen-lt-depan{z-index:3}
+  .aksen-lt-ikon svg{fill:var(--aksen,currentColor);stroke:var(--aksen,currentColor);transform:none!important;opacity:1!important;position:static!important}
   .aksen-lt-isi{inset:0}
   .aksen-lt-isi svg{width:100%!important;height:100%!important;max-width:none!important}
   @media (max-width:900px){.aksen-lt-nph{display:none!important}}
@@ -207,6 +209,16 @@
     return `<span class="aksen-lt ${x.kelas}${r.depan ? " aksen-lt-depan" : ""}${r.ponsel === false ? " aksen-lt-nph" : ""}" ${tanda} data-aksen-hias aria-hidden="true" style="${g.filter(Boolean).join(";")}">${x.html}</span>`;
   }
 
+  /** gen "ikon": salinan ikon kartu itu sendiri (svg anak langsung .card, hasil <img data-src>), jadi ikon kecil = ikon latar besar. null bila svg belum dirender (dicoba lagi saat DOM berubah). */
+  function buatIkon(r, el) {
+    const src = el.querySelector(":scope > svg");
+    if (!src) return null;
+    const c = src.cloneNode(true);
+    ["class", "width", "height", "style"].forEach((a) => c.removeAttribute(a));
+    const g = [`width:${px(r.ukuran || 40)}`, "aspect-ratio:1", posCss(r.posisi), `opacity:${r.opasitas ?? 0.55}`];
+    return `<span class="aksen-lt aksen-lt-kotak aksen-lt-ikon" data-aksen-hias aria-hidden="true" style="${g.filter(Boolean).join(";")}">${c.outerHTML}</span>`;
+  }
+
   function tandaiLatar() {
     const L = opts.latar;
     if (!Array.isArray(L) || !L.length) return;
@@ -223,7 +235,8 @@
         const sudah = (el.dataset.aksenLt || "").split(" ");
         if (sudah.includes(String(ri))) return;
         const urut = document.querySelectorAll(`[data-aksen-lt~="${ri}"]`).length; // urutan elemen ke-n untuk aturan ini
-        const h = buatLatar(r, refs[urut % refs.length], urut, "");
+        const ref = refs[urut % refs.length];
+        const h = ref === "ikon" ? buatIkon(r, el) : buatLatar(r, ref, urut, "");
         if (!h) return;
         el.dataset.aksenLt = (el.dataset.aksenLt ? el.dataset.aksenLt + " " : "") + ri;
         if (el.dataset.aksenAsli === undefined) el.dataset.aksenAsli = el.getAttribute("style") ?? ""; // dipulihkan destroy()
