@@ -20,6 +20,7 @@
        modul: kunci halaman daftar (tombol "Buka daftar" setelah simpan), cetak: kunci appCetak (tombol cetak) }
    Tabel item wajib punya kolom ref ke induk dan ke produk serta kolom jumlah (kolom harga hanya diisi bila ada). Induk wajib punya kolom nomor dan tgl; kegiatan bayar juga nama, metode, bayar, status.
    Gambar QRIS statis toko = appInfo.qris (berkas gambar); kosong = kotak penanda. Keranjang hanya di memori (hilang saat halaman dimuat ulang) dan dibawa saat kegiatan diganti.
+   Drawer keranjang dua langkah: (1) hanya daftar item, bar bawah sticky berisi tombol Bayar dan Total; (2) Bayar membuka detail: kegiatan, form kegiatan, pembayaran (Tunai/QRIS), uang diterima, dan kartu nominal (satu baris, maks 6, kelipatan 1000 tanpa Rp).
    Pembayaran QRIS dikonfirmasi manual oleh kasir; stok tidak dikurangi otomatis (di luar lingkup kit).
    Rute: katalog/katalog/1 (param = nama kegiatan, mis. katalog/katalog/beli, membuka kegiatan itu). Menyimpan lewat d.service.req (mengikuti mode offline atau API host). Komponen bersama: lihat ui di app.js. */
 if (window.appKatalog) {
@@ -33,7 +34,7 @@ if (window.appKatalog) {
     });
     // ikon bawaan ubin kegiatan menurut nama (huruf kecil); isi appKatalog.kegiatan[].ikon menimpa
     var IKON_KEG = { kasir: 'uang', jual: 'struk', beli: 'cart', keluar: 'upload', masuk: 'download', retur: 'prev', mutasi: 'house' };
-    M.st = { q: '', kat: 0, cart: [], metode: KR.metode[0], terima: '', simpan: false, keg: 0, isi: {} };
+    M.st = { q: '', kat: 0, cart: [], metode: KR.metode[0], terima: '', simpan: false, keg: 0, isi: {}, langkah: 0 };
 
     M.model = {
         stok: function(r) { return K.stok ? Number(r[K.stok] || 0) : Infinity; },
@@ -80,6 +81,13 @@ if (window.appKatalog) {
             if (n <= 0) { M.st.cart = M.st.cart.filter(function(x) { return x.id != id; }); }
             else if (c) { c.n = n; } else { M.st.cart.push({ id: r.id, n: n }); }
             return true;
+        },
+        // kartu nominal uang diterima: kelipatan 1000, naik, maks 6 (total dibulatkan ke atas, lalu pecahan umum yang menutupi total)
+        nominal: function() {
+            var t = M.model.total(), s = {};
+            s[Math.max(1000, Math.ceil(t / 1000) * 1000)] = 1;
+            [2000, 5000, 10000, 20000, 50000, 100000].forEach(function(b) { s[Math.max(b, Math.ceil(t / b) * b)] = 1; });
+            return Object.keys(s).map(Number).sort(function(a, b) { return a - b; }).slice(0, 6);
         },
         // ada filter kategori bila kolom chip bertipe ref
         adaFilter: function() { return !!K.chip && ui.tipe(K.tb, K.chip).nama === 'ref'; },
@@ -154,7 +162,7 @@ if (window.appKatalog) {
         // ikon keranjang + badge jumlah barang (ui.tombolIkon, sama dengan lonceng)
         tombolKeranjang: function() {
             var g = M.model.keg().nama;
-            return ui.tombolIkon('cart', 'Keranjang' + (KG.length > 1 && g ? ' ' + e(g) : ''), 'katalog.controller.keranjang()', { n: M.model.banyak() });
+            return ui.tombolIkon('cart', 'Keranjang' + (KG.length > 1 && g ? ' ' + e(g) : ''), 'katalog.controller.buka()', { n: M.model.banyak() });
         },
         // kolom Kegiatan: satu ubin per kegiatan (ikon, label di bawah), maks 6 per baris; hanya bila ada lebih dari satu. Ikon = g.ikon, atau bawaan menurut nama, atau menu
         kegiatan: function() {
@@ -207,23 +215,42 @@ if (window.appKatalog) {
                 '<div class="kt-info"><div class="kt-nama">' + e(x.r.nama) + '</div>' + harga +
                 '<div class="kt-bawah">' + sub + '<div class="kt-qty">' + (x.n > 1 ? v.qbtn(x.id, -1, 'minus', 'Kurang') : v.qbtn(x.id, 0, 'trush', 'Hapus')) + '<b>' + x.n + '</b>' + v.qbtn(x.id, 1, 'plus', 'Tambah') + '</div></div></div></div>';
         },
-        // isi drawer keranjang
-        keranjang: function() {
-            var kg = M.model.keg(), rows = M.model.baris(), tot = M.model.total(), bayar = !!kg.bayar, tunai = bayar && M.st.metode === 'Tunai', qris = bayar && M.st.metode === 'QRIS', v = M.view;
-            var atas = v.kegiatan() + v.form();
-            if (!rows.length) { return '<div id="kt-keranjang">' + atas + '<p>Keranjang kosong. Klik produk di katalog untuk menambahkannya.</p></div>'; }
-            var tabel = '<div class="kt-daftar"><div class="kt-judul">' + rows.length + ' produk</div>' + rows.map(function(x) { return v.item(x, kg); }).join('') + '</div>';
-            var jml = kg.harga ? '<h3>Total: ' + ui.uang(tot) + '</h3>' : '<h3>Jumlah barang: ' + M.model.banyak() + '</h3>';
-            var metode = bayar ? '<div class="aksi-bar">' + KR.metode.map(function(m) { return ui.chip(e(m), m === M.st.metode, "katalog.controller.metode('" + e(m) + "')"); }).join('') + '</div>' : '';
+        // kartu nominal uang diterima: satu baris, maks 6, angka kelipatan 1000 tanpa Rp
+        nominal: function() {
+            var ns = M.model.nominal();
+            return '<div class="kt-nom" role="group" aria-label="Nominal" style="grid-template-columns:repeat(' + ns.length + ',minmax(0,1fr))">' + ns.map(function(n) {
+                return '<button type="button" class="kt-nom-i' + (String(n) === String(M.st.terima) ? ' on' : '') + '" onclick="katalog.controller.nominal(' + n + ')">' + n.toLocaleString('id-ID') + '</button>';
+            }).join('') + '</div>';
+        },
+        // bar bawah sticky: total (atau jumlah barang bila kegiatan tanpa harga) dan tombol
+        bar: function(kg, tombol) {
+            var h = kg.harga;
+            return '<div class="kt-bar"><div class="kt-tot"><small>' + (h ? 'Total' : 'Jumlah barang') + '</small><b>' + (h ? ui.uang(M.model.total()) : M.model.banyak()) + '</b></div>' + tombol + '</div>';
+        },
+        // langkah 1: hanya item + bar bawah (Bayar, Total)
+        item1: function(kg, rows) {
+            var v = M.view;
+            return '<div class="kt-daftar"><div class="kt-judul">' + rows.length + ' produk</div>' + rows.map(function(x) { return v.item(x, kg); }).join('') + '</div>' +
+                v.bar(kg, ui.btn('Bayar', 'check', 'katalog.controller.lanjut()', true, 'Add'));
+        },
+        // langkah 2: detail = kegiatan, form kegiatan, pembayaran (Tunai/QRIS), uang diterima, nominal; bar bawah = total + simpan
+        detail: function(kg) {
+            var v = M.view, bayar = !!kg.bayar, tunai = bayar && M.st.metode === 'Tunai', qris = bayar && M.st.metode === 'QRIS';
+            var atas = '<div class="aksi-bar">' + ui.btn('Kembali ke item', 'prev', 'katalog.controller.balik()', true, 'Back') + '</div>' + v.kegiatan() + v.form();
+            var metode = bayar ? '<label><small>Pembayaran</small></label><div class="kt-metode" style="grid-template-columns:repeat(' + KR.metode.length + ',minmax(0,1fr))">' + KR.metode.map(function(m) { return ui.chip(e(m), m === M.st.metode, "katalog.controller.metode('" + e(m) + "')"); }).join('') + '</div>' : '';
             var byr = '';
             if (tunai) {
                 byr = '<label for="kt-terima"><small>Uang diterima</small></label><input id="kt-terima" class="input" type="number" min="0" step="1" value="' + e(M.st.terima) + '" oninput="katalog.controller.terima(this.value)">' +
-                    '<div class="aksi-bar">' + ui.chip('Uang pas', false, 'katalog.controller.nominal(0)') + ui.chip(ui.uang(50000), false, 'katalog.controller.nominal(50000)') + ui.chip(ui.uang(100000), false, 'katalog.controller.nominal(100000)') + '</div>' +
-                    '<p id="kt-kembali">' + v.kembali() + '</p>';
+                    '<label><small>Nominal</small></label>' + v.nominal() + '<p id="kt-kembali">' + v.kembali() + '</p>';
             } else if (qris) { byr = v.qris(); }
             var simpan = bayar ? (tunai ? 'Bayar tunai' : 'Sudah dibayar, simpan') : 'Simpan ' + e(kg.nama || 'transaksi');
-            return '<div id="kt-keranjang">' + atas + tabel + jml + metode + byr +
-                '<div class="aksi-bar">' + ui.btn(simpan, 'check', 'katalog.controller.bayar()', true, 'Add') + ui.btn('Kosongkan', 'trush', 'katalog.controller.kosong()', true, 'Delete') + '</div></div>';
+            return atas + metode + byr + v.bar(kg, ui.btn(simpan, 'check', 'katalog.controller.bayar()', true, 'Add'));
+        },
+        // isi drawer keranjang: langkah 0 = item, langkah 1 = detail
+        keranjang: function() {
+            var kg = M.model.keg(), rows = M.model.baris();
+            if (!rows.length) { M.st.langkah = 0; return '<div id="kt-keranjang"><p>Keranjang kosong. Klik produk di katalog untuk menambahkannya.</p></div>'; }
+            return '<div id="kt-keranjang">' + (M.st.langkah ? M.view.detail(kg) : M.view.item1(kg, rows)) + '</div>';
         },
         sukses: function(p, tot, dit, kg, n) {
             var cj = kg.cetak && window.appCetak && appCetak[kg.cetak] ? ui.btn('Cetak ' + appCetak[kg.cetak].judul, 'printer', "navigate('cetak/dok/" + kg.cetak + '.' + p.id + "')", true, 'Info') : '';
@@ -281,11 +308,16 @@ if (window.appKatalog) {
         tambah: function(id) { if (!M.model.ubah(id, 1)) { d.info('Stok tidak cukup'); return; } M.controller.segar(); },
         ubah: function(id, dl) { if (!M.model.ubah(id, dl)) { d.info('Stok tidak cukup'); return; } M.controller.segar(); },
         hapus: function(id) { M.st.cart = M.st.cart.filter(function(c) { return c.id != id; }); M.controller.segar(); },
-        kosong: function() { M.st.cart = []; M.st.terima = ''; M.controller.segar(); },
+        kosong: function() { M.st.cart = []; M.st.terima = ''; M.st.langkah = 0; M.controller.segar(); },
         keranjang: function() {
-            d.sidePanel('Keranjang (' + M.model.banyak() + ')', M.view.keranjang());
+            var v = M.view.keranjang();
+            d.sidePanel(M.st.langkah ? 'Detail' : 'Keranjang (' + M.model.banyak() + ')', v);
             ui.gambar();
         },
+        // buka dari ikon keranjang: selalu mulai dari daftar item
+        buka: function() { M.st.langkah = 0; M.controller.keranjang(); },
+        lanjut: function() { if (!M.model.baris().length) { d.info('Keranjang kosong'); return; } M.st.langkah = 1; M.controller.keranjang(); },
+        balik: function() { M.st.langkah = 0; M.controller.keranjang(); },
         // ganti kegiatan: isi keranjang dibawa, uang diterima dikosongkan
         kegiatan: function(i) { M.st.keg = Number(i); M.st.terima = ''; M.controller.draw(); M.controller.keranjang(); },
         // isian kolom form kegiatan: hanya disimpan, drawer tidak digambar ulang
@@ -325,7 +357,7 @@ if (window.appKatalog) {
                 (function lanjut(i) {
                     if (i < kerja.length) { d.service.req(kerja[i], function() { lanjut(i + 1); }); return; }
                     var akhir = function() {
-                        M.st.cart = []; M.st.terima = ''; M.st.simpan = false; delete M.st.isi[M.st.keg];
+                        M.st.cart = []; M.st.terima = ''; M.st.simpan = false; M.st.langkah = 0; delete M.st.isi[M.st.keg];
                         M.controller.draw();
                         d.sidePanel(bayar ? 'Pembayaran berhasil' : (kg.nama || 'Transaksi') + ' tersimpan', M.view.sukses(p, tot, dit, kg, n)); ui.gambar();
                     };
