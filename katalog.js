@@ -1,6 +1,6 @@
 /* Katalog kasir (generik): kartu produk, keranjang di drawer, pembayaran Tunai atau QRIS, dan kegiatan lain (jual, beli, keluar, masuk, retur, mutasi, dst). Semua dibaca dari appKatalog di config.js; tidak ada teks atau tabel domain di kode ini.
-   Kartu produk memakai .card.shadow + .card-container (donat.css; ikon latar = aturan .card > svg); keranjang berupa kartu per produk (.kt-item, style.css) dan ubin kegiatan (.kt-keg); selebihnya ui.detail, ui.chip, ui.btn.
-   Di halaman: kotak cari, menu ikon (ui.aksiTabel, isinya Filter) dan ikon keranjang + badge (ui.tombolIkon, sama dengan lonceng). Chip kategori ada di drawer Filter (ui.filterPanel, ui.filterChip).
+   Kartu produk memakai .card.shadow + .card-container (donat.css; ikon latar = aturan .card > svg); keranjang berupa kartu per produk (.kt-item, style.css) dan ubin kegiatan (ui.ubin); selebihnya ui.detail, ui.chip, ui.btn.
+   Di halaman: kotak cari, menu ikon (ui.aksiTabel, isinya Filter) dan ikon keranjang + badge (ui.tombolIkon, sama dengan lonceng). Ubin kategori ada di drawer Filter (ui.filterPanel, ui.ubin).
    Aktif hanya bila appKatalog ada, jadi aplikasi lain tidak terpengaruh.
    appKatalog = { judul, sub, tb: tabel produk, harga: kolom harga, stok: kolom stok (opsional), chip: kolom ref kategori (opsional),
      ikon: ikon svg/ kartu, teks, atau peta {nama kategori: ikon, "*": ikon bawaan} (bawaan "cart"),
@@ -40,11 +40,11 @@ if (window.appKatalog) {
         stok: function(r) { return K.stok ? Number(r[K.stok] || 0) : Infinity; },
         // kegiatan aktif
         keg: function() { return KG[M.st.keg] || KG[0]; },
-        // ikon kartu: teks, atau peta menurut nama kategori (kolom chip) dengan "*" sebagai bawaan
-        ikon: function(r) {
+        // ikon menurut kategori (id kolom chip): appKatalog.ikon = teks, atau peta nama kategori -> ikon dengan "*" sebagai bawaan
+        ikon: function(k) {
             var i = K.ikon;
             if (i && typeof i === 'object') {
-                var t = K.chip ? ui.tipe(K.tb, K.chip) : {}, k = r[K.chip];
+                var t = K.chip ? ui.tipe(K.tb, K.chip) : {};
                 if (t.nama === 'ref') { var x = ui.rec(t.arr, k); k = x ? x.nama : k; }
                 i = i[k] || i['*'];
             }
@@ -133,22 +133,23 @@ if (window.appKatalog) {
 
     M.view = {
         // kartu produk lewat ui.kartu (app.js); pengaturan ikon: appKartu.katalog
-        // jumlah kolom menurut lebar kontainer (bukan layar): drawer yang terbuka menyempitkan katalog; maks 4, tiap kartu min. sekitar 180 px
-        kolom: function(g) { return Math.max(1, Math.min(4, Math.floor((g.clientWidth || 360) / 180))); },
+        // jumlah kolom menurut lebar kontainer (bukan layar): drawer yang terbuka menyempitkan katalog; min. 2 (ponsel) dan maks 4, tiap kartu sekitar 180 px
+        kolom: function(g) { return Math.max(2, Math.min(4, Math.floor((g.clientWidth || 360) / 180))); },
         kartu: function(r, lebar) {
             var s = M.model.stok(r), n = M.model.jumlah(r.id), habis = s <= 0;
             var isi = '<b>' + ui.uang(r[K.harga]) + '</b><small>' + e(r.kode || '') + (s === Infinity ? '' : (r.kode ? ' | ' : '') + (habis ? 'Stok habis' : 'Stok ' + s)) + '</small>' +
                 (n ? '<div><span class="badge">Di keranjang: ' + n + '</span></div>' : '');
-            return '<div class="col-1-4" style="width:' + lebar + '">' + ui.kartu(M.model.ikon(r), e(r.nama), isi, {
+            return '<div class="col-1-4" style="width:' + lebar + '">' + ui.kartu(M.model.ikon(r[K.chip]), e(r.nama), isi, {
                 kunci: 'katalog', kelas: habis ? 'redup' : '', gaya: habis ? '' : 'cursor:pointer;', klik: habis ? '' : 'katalog.controller.tambah(' + r.id + ')'
             }) + '</div>';
         },
-        // isi drawer Filter: chip kategori (Semua + satu per kategori), lalu Selesai dan Atur ulang
+        // isi drawer Filter: ubin kategori (Semua + satu per kategori), lalu Selesai dan Atur ulang
         filter: function() {
-            var items = [{ t: 'Semua', on: !M.st.kat, act: 'katalog.controller.kat(0)' }].concat(ui.baris(ui.tipe(K.tb, K.chip).arr).map(function(x) {
-                return { t: e(ui.label(x)), on: M.st.kat == x.id, act: 'katalog.controller.kat(' + x.id + ')' };
+            var ubin = function(id, t, judul, ikon) { return { t: t, judul: judul, ikon: ikon, on: M.st.kat == id, act: 'katalog.controller.kat(' + id + ')' }; };
+            var items = [ubin(0, 'Semua', '', 'menu')].concat(ui.baris(ui.tipe(K.tb, K.chip).arr).map(function(x) {
+                return ubin(Number(x.id), x.nama || ui.label(x), ui.label(x), M.model.ikon(x.id));
             }));
-            return ui.filterPanel(ui.filterChip(e(ui.judul(K.chip)), items), { id: 'kt-filter', reset: 'katalog.controller.reset()' });
+            return ui.filterPanel(ui.ubin(ui.judul(K.chip), items), { id: 'kt-filter', reset: 'katalog.controller.reset()' });
         },
         // menu ikon (titik tiga) berisi Filter; kosong bila katalog tanpa filter kategori
         aksi: function() {
@@ -164,12 +165,7 @@ if (window.appKatalog) {
         kegiatan: function() {
             if (KG.length < 2) { return ''; }
             var ik = function(g) { return g.ikon || IKON_KEG[String(g.nama || '').toLowerCase()] || 'menu'; };
-            return '<label><small>Kegiatan</small></label><div class="kt-keg" role="group" aria-label="Kegiatan" style="grid-template-columns:repeat(' + Math.min(KG.length, 6) + ',minmax(0,1fr))">' +
-                KG.map(function(g, i) {
-                    var on = i === M.st.keg;
-                    return '<button type="button" class="kt-keg-i' + (on ? ' on' : '') + '" aria-pressed="' + on + '" title="' + e(g.nama) + '" onclick="katalog.controller.kegiatan(' + i + ')">' +
-                        '<img data-src="?' + e(ik(g)) + '/32x32' + (on ? '/#fff' : '') + '" alt=""><span>' + e(g.nama) + '</span></button>';
-                }).join('') + '</div>';
+            return ui.ubin('Kegiatan', KG.map(function(g, i) { return { t: g.nama, ikon: ik(g), on: i === M.st.keg, act: 'katalog.controller.kegiatan(' + i + ')' }; }));
         },
         // isian kolom induk kegiatan: ref dan option = pilihan, lainnya = kotak isian
         form: function() {
@@ -207,7 +203,7 @@ if (window.appKatalog) {
             var harga = kg.harga === 'edit' ? '<label class="kt-edit"><small>Harga</small><input class="input" type="number" min="0" step="1" aria-label="Harga" value="' + e(x.h) + '" onchange="katalog.controller.harga(' + x.id + ',this.value)"></label>' :
                 kg.harga ? '<b class="kt-harga">' + ui.uang(x.h) + '</b>' : '<small class="kt-sat">' + satuan + '</small>';
             var sub = kg.harga ? '<small class="kt-sub">' + 'Subtotal ' + '<b>' + ui.uang(x.sub) + '</b></small>' : '<span></span>';
-            return '<div class="kt-item"><div class="kt-foto"><img data-src="?' + e(M.model.ikon(x.r)) + '/64x64" alt=""></div>' +
+            return '<div class="kt-item"><div class="kt-foto"><img data-src="?' + e(M.model.ikon(x.r[K.chip])) + '/64x64" alt=""></div>' +
                 '<div class="kt-info"><div class="kt-nama">' + e(x.r.nama) + '</div>' + harga +
                 '<div class="kt-bawah">' + sub + '<div class="kt-qty">' + (x.n > 1 ? v.qbtn(x.id, -1, 'minus', 'Kurang') : v.qbtn(x.id, 0, 'trush', 'Hapus')) + '<b>' + x.n + '</b>' + v.qbtn(x.id, 1, 'plus', 'Tambah') + '</div></div></div></div>';
         },

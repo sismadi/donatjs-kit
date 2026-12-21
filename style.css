@@ -485,14 +485,18 @@ details.lanjut { clear: both; display: flow-root; }
 .gTable .table td { min-width: 70px; }
 
 /* ---- baris tombol drawer: Cancel, Update, Delete satu baris, rapat dan sama ukuran ---- */
-/* ---- keranjang katalog (katalog.js): ubin kegiatan (ikon + label bawah, maks 6 per baris) dan kartu produk gaya marketplace ----
+/* ---- keranjang katalog (katalog.js): ubin ui.ubin (ikon + label bawah, maks 6 per baris) dan kartu produk gaya marketplace ----
    selektor .panel-body button.kt-* (dan svg, hasil ui.gambar) agar menang atas .panel-body button (di bawah) dan aturan global button di donat.css */
-.kt-keg { display: grid; gap: 6px; margin: 4px 0 12px; }
-.panel-body button.kt-keg-i { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: auto; min-width: 0; margin: 0; padding: 8px 2px 6px; font-size: 11px; line-height: 1.15; letter-spacing: 0; color: var(--pTextColor); background: var(--pCard); border: 1px solid var(--pBorder); border-radius: 10px; cursor: pointer; transition: background .15s, border-color .15s; }
-.panel-body button.kt-keg-i svg, .panel-body button.kt-keg-i img { width: 24px; height: 24px; margin: 0; }
-.panel-body button.kt-keg-i span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.panel-body button.kt-keg-i:hover { border-color: var(--pColor); }
-.panel-body button.kt-keg-i.on { color: #fff; background: var(--pColor); border-color: var(--pColor); font-weight: 600; }
+.ubin { display: grid; gap: 6px; margin: 4px 0 12px; }
+.bar-tabel { display: flex; flex: 1 1 100%; gap: 8px; align-items: center; }
+.tab-isi .bar-tabel { margin: 0 0 8px; }
+#kt-grid .artikel { margin: 4px 0 0; }   /* kartu produk dua kolom di ponsel: harga tetap satu baris */
+#kt-grid .artikel b { white-space: nowrap; }
+.panel-body button.ubin-i { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: auto; min-width: 0; margin: 0; padding: 8px 2px 6px; font-size: 11px; line-height: 1.15; letter-spacing: 0; color: var(--pTextColor); background: var(--pCard); border: 1px solid var(--pBorder); border-radius: 10px; cursor: pointer; transition: background .15s, border-color .15s; }
+.panel-body button.ubin-i svg, .panel-body button.ubin-i img { width: 24px; height: 24px; margin: 0; }
+.panel-body button.ubin-i span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel-body button.ubin-i:hover { border-color: var(--pColor); }
+.panel-body button.ubin-i.on { color: #fff; background: var(--pColor); border-color: var(--pColor); font-weight: 600; }
 .kt-daftar { margin: 8px 0 12px; background: var(--pCard); border: 1px solid var(--pBorder); border-radius: 12px; overflow: hidden; }
 .kt-judul { padding: 10px 12px; font-size: 13px; color: var(--pMuted); }
 .kt-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 12px; border-top: 1px solid var(--pBorder); }
@@ -649,7 +653,7 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 @media print {
   #menu, #header, #footer, #bawah, #modal, #panel-container, .dash-head, .aksi-bar, .gpaging { display: none !important; }
   /* tabel daftar dan tab anak (menu Cetak seragam, ui.cetakTabel): kontrol layar tidak tercetak; remah roti dan kartu ringkasan induk tetap */
-  #filter-sel, #filter-cari, #filter-info, .dt-nav, .tabbar, .tab-isi .input { display: none !important; }
+  #filter-sel, #filter-cari, #filter-info, .dt-nav, .tabbar, .bar-tabel { display: none !important; }
   .dt-layout { display: block; }   /* tanpa menu kiri, isi tidak boleh terjepit di kolom 220 px grid */
   .main { margin: 0; padding: 0; }
   .shadow { box-shadow: none !important; border: 0 !important; }
@@ -687,7 +691,7 @@ button.grey, .button.grey { background: var(--aksi-back); color: #fff; }
 .info-grid > div { display: flex; flex-direction: column; min-width: 0; }
 .info-grid small { opacity: .7; }
 .info-grid b { font-weight: 600; overflow-wrap: anywhere; }
-.tabbar { display: flex; gap: 2px; overflow-x: auto; border-bottom: 2px solid var(--pBorder); margin: 0 0 12px; -webkit-overflow-scrolling: touch; }
+.tabbar { display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; border-bottom: 2px solid var(--pBorder); margin: 0 0 12px; -webkit-overflow-scrolling: touch; }
 .tabbar button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
   padding: 9px 16px; font: inherit; font-weight: 600; color: inherit; opacity: .7; cursor: pointer; border-radius: 6px 6px 0 0; white-space: nowrap; }
 .tabbar button:hover { background: var(--pLightColor); opacity: 1; }

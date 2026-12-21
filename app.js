@@ -184,6 +184,21 @@ return (all ? '<option value="' + (allVal == null ? 0 : allVal) + '">' + all + '
 arr.map(function(x) { return '<option value="' + ui.esc(x.id) + '"' + (x.id == val ? ' selected' : '') + '>' + ui.esc(label(x)) + '</option>'; }).join('');
 },
 
+// ubin pilihan: ikon dengan label di bawah, satu baris maksimal 6 kolom (keranjang dan filter katalog); items = [{t: teks, ikon, on, act}], judul = judul ubin lengkap (opsional)
+ubin: function(label, items) {
+return '<div style="flex:1 1 100%;min-width:0"><small style="opacity:.7">' + ui.esc(label) + '</small><div class="ubin" role="group" aria-label="' + ui.esc(label) + '" style="grid-template-columns:repeat(' + Math.min(items.length, 6) + ',minmax(0,1fr))">' +
+items.map(function(x) {
+return '<button type="button" class="ubin-i' + (x.on ? ' on' : '') + '" aria-pressed="' + !!x.on + '" title="' + ui.esc(x.judul || x.t) + '" onclick="' + x.act + '">' +
+'<img data-src="?' + ui.esc(x.ikon) + '/32x32' + (x.on ? '/#fff' : '') + '" alt=""><span>' + ui.esc(x.t) + '</span></button>';
+}).join('') + '</div></div>';
+},
+
+// baris alat tabel (daftar utama dan tabel anak): kotak cari, ikon Lainnya (ui.aksiTabel), ikon Tambah; cari = html dari ui.filter ringkas
+barTabel: function(cari, id, opsi, tambah, label) {
+return '<div class="bar-tabel">' + cari + ui.aksiTabel(id, Object.assign({}, opsi, { ikon: true })) +
+ui.tombolIkon('plus', label || 'Tambah', tambah, { warna: 'var(--aksi-add)' }) + '</div>';
+},
+
 // fn = nama fungsi controller (k, v); k = kunci filter
 // attr (opsional) = atribut tambahan pada <select>, mis. 'id="x" disabled'
 sel: function(fn, k, html, min, attr) {

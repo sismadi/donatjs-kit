@@ -15,7 +15,7 @@ var crud = {
     buat: function(key, c) {
         var tb = c.tb, e = ui.esc, anak = c.anak || [], M = window[key] = {}, fil = c.filter || ui.filterDasar(tb, crud.MAKS_FILTER);
 
-        M.st = { f: {}, list: { q: '', rpp: 10, page: 1 }, lv: null, par: '', sub: { q: '', rpp: 10, page: 1 } };
+        M.st = { f: {}, list: { q: '', rpp: 10, page: 1 }, lv: null, par: '', sub: { q: '', rpp: 10, page: 1, f: {} } };
 
         // pohon tabel anak: M.node[tabel] = { tb, induk, anak: [node], cols }; M.root = tabel utama
         M.node = {};
@@ -28,6 +28,11 @@ var crud = {
         };
         M.root = { tb: tb, induk: '', anak: norm(c.anak, tb) };
         var kfk = function(n) { return ui.fk(n.tb, n.induk); };
+        // filter tabel anak: sama dengan daftar utama, tanpa kunci induknya
+        var defsAnak = function(n) {
+            if (!n.defs) { var k = ui.filterDasar(n.tb, crud.MAKS_FILTER).filter(function(x) { return x !== kfk(n); }); n.defs = ui.filterDefs(n.tb, k, ui.kunciChip(n.tb, k)); }
+            return n.defs;
+        };
 
         M.model = {
             data: function() { return ui.data(tb); },
@@ -38,7 +43,7 @@ var crud = {
             // rincian anak: baris tabel t2 milik induk id
             anak: function(t2, id) { var fk = kfk(M.node[t2]); return ui.baris(t2).filter(function(x) { return x[fk] == id; }).map(function(x) { return ui.baris2(t2, x); }); },
             // baris tab anak nt milik induk halaman yang dibuka, setelah pencarian tab
-            anakRows: function(nt) { var lv = M.st.lv, L = lv[lv.length - 1]; return ui.filterRows(M.model.anak(nt.tb, L.id), [], {}, M.st.sub.q, ui.cariDasar(nt.tb)); },
+            anakRows: function(nt) { var lv = M.st.lv, L = lv[lv.length - 1]; return ui.filterRows(M.model.anak(nt.tb, L.id), defsAnak(nt), M.st.sub.f, M.st.sub.q, ui.cariDasar(nt.tb)); },
             // param rute dari daftar tingkat: [{id, tab}] -> "id.tab.id.tab"; tanpa tab di tingkat terakhir bila tab = ''
             param: function(lv) { return lv.map(function(l) { return l.id + (l.tab ? '.' + l.tab : ''); }).join('.'); },
             // param rute -> daftar tingkat [{node, id, tab}], null bila rekaman tidak ada
@@ -68,7 +73,14 @@ var crud = {
             // sumber menu tabel untuk tab anak nt di bawah rekaman L: Impor selalu menetapkan kunci induknya
             tabelAnak: function(nt, L) {
                 var tetap = {}; tetap[kfk(nt)] = Number(L.id);
-                return { tb: nt.tb, judul: ui.judul(nt.tb), cols: M.view.colsAnak(nt), rows: function() { return M.model.anakRows(nt); }, tetap: tetap, sesudah: M.controller.view };
+                return { tb: nt.tb, judul: ui.judul(nt.tb), cols: M.view.colsAnak(nt), rows: function() { return M.model.anakRows(nt); }, tetap: tetap, sesudah: M.controller.view, filter: M.controller.spanel,
+                    nFilter: function() { return defsAnak(nt).filter(function(f) { return ui.filterAktif(M.st.sub.f[f.k]); }).length; } };
+            },
+            // kotak cari + drawer Filter tab anak nt (bentuk sama dengan bar daftar utama)
+            barAnak: function(nt) {
+                var lv = M.st.lv, L = lv[lv.length - 1];
+                return { fn: key + '.controller.sfilter', st: M.st.sub.f, l: M.st.sub, defs: defsAnak(nt), rows: function() { return M.model.anak(nt.tb, L.id); }, kolom: ui.cariDasar(nt.tb),
+                    cari: { fn: key + '.controller.sset', ph: 'Cari ' + ui.judul(nt.tb) }, drawer: true, ringkas: true };
             },
             // ringkasan satu rekaman (kartu di atas tabs): kolom kosong dilewati
             info: function(t, r) {
@@ -103,8 +115,7 @@ var crud = {
 
             lihat: function() {
                 d.gebi('content').innerHTML = ui.listPage(ui.head(c.judul, c.sub || ''),
-                    '<div style="display:flex;flex:1 1 100%;gap:8px;align-items:center">' + ui.filter(M.view.bar()) + ui.aksiTabel(key, Object.assign(M.view.tabel(), { ikon: true })) +
-                    ui.tombolIkon('plus', 'Tambah', key + '.controller.tambah()', { warna: 'var(--aksi-add)' }) + '</div>', menu.subnav());
+                    ui.barTabel(ui.filter(M.view.bar()), key, M.view.tabel(), key + '.controller.tambah()'), menu.subnav());
                 ui.tabsFit(); M.controller.draw();
             },
             // drawer Filter (dari menu ikon Lainnya): pilihan filter dan baris per halaman; di halaman hanya kotak cari, menu ikon, dan ikon Tambah (hijau)
@@ -158,7 +169,7 @@ var crud = {
                 var lv = M.model.parse(p);
                 if (!lv) { M.controller[key](); return; }
                 var par = M.model.param(lv);
-                if (par !== M.st.par) { M.st.sub = { q: '', rpp: 10, page: 1 }; M.st.par = par; }
+                if (par !== M.st.par) { M.st.sub = { q: '', rpp: 10, page: 1, f: {} }; M.st.par = par; }
                 M.st.lv = lv; M.controller.halaman();
             },
             halaman: function() {
@@ -169,17 +180,21 @@ var crud = {
                     ui.btn('Edit', 'pen', key + ".controller.fm('" + L.node.tb + "'," + L.id + ')', true);
                 var nt = L.node.anak.filter(function(a) { return a.tb === L.tab; })[0];
                 var isi = M.view.crumb(lv) + '<div class="aksi-bar">' + aksi + '</div>' + M.view.info(L.node.tb, r) + M.view.tabs(lv) +
-                    '<div class="tab-isi"><div class="aksi-bar">' + ui.btn('Tambah ' + ui.judul(L.tab), 'plus', key + '.controller.ab_' + L.tab + '(' + L.id + ')', true) + ui.aksiTabel(key + '.' + L.tab, M.view.tabelAnak(nt, L)) + '</div>' +
-                    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px">' + ui.search(key + '.controller.sset', M.st.sub, 'Cari ' + ui.judul(L.tab)) + '</div>' +
+                    '<div class="tab-isi">' + ui.barTabel(ui.filter(M.view.barAnak(nt)), key + '.' + L.tab, M.view.tabelAnak(nt, L), key + '.controller.ab_' + L.tab + '(' + L.id + ')', 'Tambah ' + ui.judul(L.tab)) +
                     '<div id="table" class="gTable"></div><div id="paging" class="gpaging" style="margin-top:10px"></div></div>';
                 d.gebi('content').innerHTML = ui.panel(ui.head(ui.label(r) || (c.judul + ' #' + L.id), c.judul + (lv.length > 1 ? ' &rsaquo; ' + e(ui.judul(L.node.tb)) : '')), isi, menu.subnav());
                 ui.tabsFit(); M.controller.drawTab(nt);
             },
             drawTab: function(nt) {
                 var lv = M.st.lv, L = lv[lv.length - 1];
-                nt = nt || L.node.anak.filter(function(a) { return a.tb === L.tab; })[0]; if (!nt) { return; }
+                nt = nt || M.controller.tabAktif(); if (!nt) { return; }
+                ui.filter(M.view.barAnak(nt), true);
                 ui.list({ rows: M.model.anakRows(nt), l: M.st.sub, cols: M.view.colsAnak(nt), click: key + '.controller.a_' + nt.tb, go: key + '.controller.sgo' });
             },
+            // drawer Filter tab anak yang sedang dibuka
+            tabAktif: function() { var L = M.st.lv[M.st.lv.length - 1]; return L.node.anak.filter(function(a) { return a.tb === L.tab; })[0]; },
+            spanel: function() { var nt = M.controller.tabAktif(); d.sidePanel('Filter ' + ui.judul(nt.tb), ui.filter(M.view.barAnak(nt), 'panel')); ui.gambar(); },
+            sfilter: function(k, v) { ui.filterSet(M.st.sub.f, M.st.sub, k, v, defsAnak(M.controller.tabAktif())); M.controller.drawTab(); },
             sset: function(k, v) { ui.query(M.st.sub, k, v); M.controller.drawTab(); },
             sgo: function(n) { M.st.sub.page = n; M.controller.drawTab(); },
             // naik satu tingkat: ke halaman detail induk, atau ke daftar
