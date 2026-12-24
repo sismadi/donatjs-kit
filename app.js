@@ -957,7 +957,9 @@ ui.pilihFoto = function(cb, maks) {
     // lp.buat(config, nama) -> {model, view, controller}. nama = jalur global instance (dipakai atribut onclick).
     // Dipakai landing (appLanding) dan beranda.js (appBeranda yang memakai kunci landing); lihat beranda.lpCfg.
     var lp = window.lp = {};
-    lp.tutupDetail = function() { var o = document.getElementById('lp-detail'); if (o) { o.remove(); window.history.replaceState(null, '', window.location.pathname); } };
+    // ganti alamat tanpa memuat ulang; ditolak di iframe srcdoc (preview.html), jadi kegagalan diabaikan
+    lp.alamat = function(q) { try { window.history.replaceState(null, '', window.location.pathname + q); } catch (x) { } };
+    lp.tutupDetail = function() { var o = document.getElementById('lp-detail'); if (o) { o.remove(); lp.alamat(''); } };
     document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape') { lp.tutupDetail(); } });
     window.addEventListener('popstate', function() { var o = document.getElementById('lp-detail'); if (o) { o.remove(); } });
     lp.buat = function(A, nama) {
@@ -966,7 +968,7 @@ ui.pilihFoto = function(cb, maks) {
     // rincian yang diminta alamat (?p=slug, #p-slug, atau window.kySlug dari index.html); dibaca sekali, sebelum router membaca alamat
     if ((A.bagian || []).some(function(b) { return b.tipe === 'katalog' && b.modal; })) {
         M.st.minta = window.kySlug || new URLSearchParams(window.location.search).get('p') || (window.location.hash.match(/^#p-(.+)$/) || [])[1];
-        if (M.st.minta) { window.kySlug = ''; window.history.replaceState(null, '', window.location.pathname); }
+        if (M.st.minta) { window.kySlug = ''; lp.alamat(''); }
     }
 
     // bagian pertama menurut tipe (kosong bila tidak ada)
@@ -1255,7 +1257,7 @@ ui.pilihFoto = function(cb, maks) {
                 '<div class="gButton kanan">' + ui.btn('Tutup', 'x', 'lp.tutupDetail()', true, 'Cancel') + '</div></div></div>';
             o.onclick = function(ev) { if (ev.target === o) { lp.tutupDetail(); } };
             document.body.appendChild(o);
-            window.history.replaceState(null, '', window.location.pathname + '?p=' + M.model.slug(u));
+            lp.alamat('?p=' + M.model.slug(u));
             ui.gambar(); o.querySelector('[data-action="Cancel"]').focus();
         },
         // hero.ponsel = "latar": tinggi slide ponsel = teks slide terpanjang (hero.tinggiPonsel tetap didahulukan)
