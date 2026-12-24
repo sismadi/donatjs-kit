@@ -19,7 +19,10 @@ var crud = {
         var baris = window.auth && auth.saring ? auth.saring(c.tb, ui.baris(c.tb)) : ui.baris(c.tb);
         baris.forEach(function(r) { var j = r[k.kelompok] || 'Lainnya'; if (!per[j]) { per[j] = []; urut.push(j); } per[j].push(r); });
         var satu = function(r) {
-            var url = r[k.berkas] || '', m = /\.([a-z0-9]+)(?:\?|$)/i.exec(url), ekst = m ? m[1].toUpperCase() : 'BERKAS';
+            var url = r[k.berkas] || '';
+            // alamat relatif (unduh/...) dihitung dari alamat halaman, jadi jalan juga bila aplikasi ada di subfolder
+            if (url) { try { url = new URL(url, location.href).href; } catch (x) { url = ''; } }
+            var m = /\.([a-z0-9]+)(?:\?|$)/i.exec(url), ekst = m ? m[1].toUpperCase() : 'BERKAS';
             // pratinjau hanya untuk gambar beralamat aman; gagal dimuat = gambar dibuang
             var gambar = /^(PNG|JPE?G|GIF|WEBP|SVG|AVIF)$/.test(ekst) && ui.urlAman(url) ? '<img class="kartu-gambar" src="' + e(url) + '" alt="Pratinjau ' + e(r.nama) + '" loading="lazy" onerror="this.remove()">' : '';
             return ui.kartu('file', e(r.nama), gambar + ui.badge(ekst, 'var(--pColor)') + '<p>' + e(r[k.teks] || '') + '</p><div class="aksi-bar">' + ui.unduh('Unduh', url) + '</div>', { kelas: 'tetap' });
