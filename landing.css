@@ -198,3 +198,15 @@
 .lp-solo .card.lp-klik { cursor: pointer; }
 .lp-solo .card.lp-klik:focus-visible { outline: 3px solid var(--pColor); outline-offset: 2px; }
 .lp-solo .card .lp-info { display: block; margin-top: auto; padding-top: 8px; color: var(--pColor); font-weight: 600; }
+
+/* ---- appLanding.hero.ponsel = "latar": di ponsel ikon hero menjadi ikon latar (kanan bawah, miring, samar) dan tetap bereaksi terhadap kursor ---- */
+@media (max-width: 700px) {
+.lp-hp-latar .lp-slide:not(.lh-tengah):not(.lh-polos):not(.lh-foto) > .lp-slide-art { display: block; position: absolute; bottom: -24px; right: -24px; z-index: 0; }
+.lp-hp-latar .lp-slide:not(.lh-tengah):not(.lh-polos):not(.lh-foto) > .lp-slide-text { flex: none; position: relative; z-index: 1; pointer-events: none; }
+.lp-hp-latar .lp-slide:not(.lh-tengah):not(.lh-polos):not(.lh-foto) > .lp-slide-text :is(a, button) { pointer-events: auto; }
+.lp-hp-latar .lp-slide-art > .lp-hero-bg { display: none; }
+.lp-hp-latar .lp-slide-art > .lp-ikon { display: block; opacity: .22; transform: rotate(-15deg); transition: opacity .3s, transform .3s; }
+.lp-hp-latar .lp-slide-art > .lp-ikon svg { display: block; width: 180px; height: 180px; }
+.lp-hp-latar .lp-slide:not(.lh-tengah):not(.lh-polos):not(.lh-foto):is(:hover, :active) > .lp-slide-art > .lp-ikon { opacity: .5; transform: rotate(0deg) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) { .lp-hp-latar .lp-slide-art > .lp-ikon { transition: none; } }

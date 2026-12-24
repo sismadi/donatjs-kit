@@ -64,6 +64,14 @@ Tanpa berkas contoh sama sekali, AI tidak akan tahu format `config.js`; tanpa `I
 - Urutan muat CSS: `landing.css` dimuat setelah `style.css`, dan `cetak/cetak.css` setelah `style.css`; jangan dipindahkan.
 - Setelah mengubah kit, uji ulang `kasir/`, `perpustakaan/`, dan `landing/` sebelum menerbitkan.
 
+## Mengunggah perubahan kit
+
+1. Unggah kit lebih dulu, semua berkas yang berubah sekaligus.
+2. Naikkan `kitVersi` di `script.js` dan `?v=` di `index.html` setiap aplikasi (juga `VER` di `preview.html`). `app.js` lama dari cache bersama `landing.js` baru membuat halaman landing kosong.
+3. Baru unggah `config.js` yang memakai kunci baru.
+
+Bila cache semua aplikasi tidak bisa dijamin serentak, terbitkan di jalur berversi (`/v2/`).
+
 ## Berkas data: `<aplikasi>.data.js`
 
 ```js
@@ -78,7 +86,7 @@ var dataset = {
 
 ## Berkas konfigurasi: `config.js`
 
-Data saja. Tujuh objek global untuk aplikasi data, ditambah `appLanding` dan `appKatalog` (opsional) dan `appInfo.login` (opsional):
+Data saja: tanpa fungsi, tanpa penugasan turunan, tanpa tabel `dataset` (tabel ada di `<aplikasi>.data.js`). Tujuh objek global untuk aplikasi data, ditambah `appLanding`, `appKatalog`, `appAksen`, dan `appAksenPalet` (opsional) dan `appInfo.login` (opsional):
 
 ### `appInfo`
 
@@ -194,7 +202,7 @@ Tujuan tombol: `#id` = gulir ke bagian, `http...` = tab baru, selain itu pindah 
 | `banding` | `kiri` dan `kanan`: `{judul, ikon, item, coret?}`; item = teks atau `[teks, 1\|0]` (0 = tidak termasuk) |
 | `langkah` | `tree: [baris]`, `kode: [baris]`, `langkah: [[judul, teks]]` |
 | `kartu` | `kolom` (1-4, bawaan 3), `item: [{ikon, judul, teks}]` |
-| `katalog` | `tb`, `kunci` (kolom slug demo), `per` (kolom pengelompok, jadi chip), `desk`, `cari` (placeholder), `tombol`, `ikonBawaan`, `ikon: {kelompok: ikon}` |
+| `katalog` | `tb`, `kunci` (kolom slug demo), `per` (kolom pengelompok, jadi chip), `desk`, `cari` (placeholder), `tombol`, `ikonBawaan`, `ikon: {kelompok: ikon}`, `modal?` (`true` = tombol membuka modal rincian, bukan pindah ke `demo` + slug) |
 | `tag` | `item: [teks]` |
 | `harga` | `paket: [{nama, ikon, harga, ket, tag?, pick?, tombol: [teks, tujuan], isi: [[teks, 1\|0]]}]`, `khusus?: {nama, ikon, harga, teks, tombol}`, `catatan?` |
 | `faq` | `item: [[pertanyaan, jawaban]]` |
@@ -218,6 +226,7 @@ Semua opsi di bagian ini opsional. Nilai di luar daftar diabaikan (tampilan lama
 | `hero.layout` | `split` (teks kiri, ikon kanan), `tengah` (teks di tengah), `polos` (teks tanpa ikon), `foto` (foto penuh dengan lapisan warna tema) | `split` |
 | `hero.foto` | URL foto untuk layout `foto` | tanpa |
 | `slides[].layout`, `slides[].foto`, `slides[].fotoAlt` | menimpa `hero` untuk satu slide; `fotoAlt` = teks alternatif foto | dari `hero` |
+| `hero.ponsel` | `latar` = di layar <= 700 px ikon hero tampil samar di kanan bawah dan tinggi slide mengikuti teks terpanjang (`hero.tinggiPonsel` didahulukan). Hanya untuk layout `split` | tanpa |
 
 Catatan:
 
@@ -225,6 +234,16 @@ Catatan:
 - Foto hanya diterima bila berupa URL `https://...`, `data:image/...`, atau jalur dari akar situs (`/gambar/hero.jpg`). Selain itu layout `foto` kembali ke `split`. Gradien slide (`v0`, `v1`, `v2`) menjadi cadangan bila gambar gagal dimuat.
 - Layout `tengah`, `polos`, dan `foto` menyembunyikan ikon besar di sisi kanan hero, termasuk latar `ikonPos`.
 - Foto adalah satu-satunya gambar eksternal yang diizinkan kit, khusus konten hero; ikon tetap lewat pustaka `svg/`.
+
+#### Modal rincian katalog
+
+Dengan `"modal": true`, tombol kartu membuka modal berisi `nama`, kolom `per`, dan kolom `desk`; bila slug berupa URL `http(s)`, ada tautan "Buka sumber". Alamat menjadi `?p=<slug>`; membuka alamat itu (atau `#p-<slug>`) langsung menampilkan modalnya. `<slug>` = kolom `kunci` huruf kecil, selain huruf dan angka menjadi `-`. Tutup lewat tombol, Escape, atau klik latar.
+
+Alamat `?p=` harus sampai ke `landing.js` sebelum router membacanya. Pakai `index.html` hasil `preview.html`, atau tambahkan di `<head>`:
+
+```html
+<script>var p=new URLSearchParams(location.search).get('p');if(p)window.kySlug=p;if(location.search)history.replaceState(null,'',location.pathname+location.hash)</script>
+```
 
 #### Opsi ikon latar kartu
 
@@ -259,6 +278,10 @@ Batasan:
 - Warna `var(--...)` dibaca saat ikon dirender; ganti tema sesudahnya butuh render ulang (`landing.controller.landing()`).
 - Pakai `var(--...)` untuk `ikonWarna`; hex baru bertentangan dengan aturan tema (INSTRUKSI bagian 9).
 - Mengubah satu kartu saat berjalan tanpa render ulang: `kartu.style.setProperty('--ikonOpa', .5)`.
+
+### `appAksen` dan `appAksenPalet` (aksen warna, opsional)
+
+Dibaca `aksen.js`. `appAksenPalet` = peta nama palet ke warna `{biru, navy, emas, langit, hijau, indigo}`; `appAksen` = pengaturan ilustrasi dan latar (lihat `README-latar.md`). Kosongkan `appAksen.warna`: `aksen.js` memakai `appAksenPalet[tema.palet]` dari `appLanding` atau `appBeranda`. `warna` yang diisi tetap didahulukan.
 
 ### `appKatalog` (kasir katalog, opsional)
 
@@ -336,9 +359,11 @@ Opsi `tema` dan `hero` (palet, font, sudut, kartu, layout hero, foto hero) juga 
 
 ## Beranda memakai mesin landing
 
-`landing.js` kini memuat mesin bersama `lp.buat(config, nama)`. `landing` (appLanding) dan `beranda` (appBeranda) membuat instance masing-masing, jadi hero, tema, gerak, ikon, dan bagian tampil dengan kode yang sama.
+Mesin bersama `lp.buat(config, nama)` ada di `app.js`, bersama komponen `ui.*`; `landing.js` hanya membuat instance dari `appLanding` dan menyalakan `lp.aktif`. `beranda.js` membuat instance dari `appBeranda`. `landing` (appLanding) dan `beranda` (appBeranda) membuat instance masing-masing, jadi hero, tema, gerak, ikon, dan bagian tampil dengan kode yang sama.
 
-- Aktif bila `landing.js` dimuat (sebelum `beranda.js`, dan `landing.css` setelah `style.css`) dan `appBeranda` atau `appBeranda.peran[...]` memuat salah satu kunci `bagian`, `hero`, `tema`, `gerak`. Tanpa itu beranda tetap memakai tampilan lama.
+- `hero.ponsel: "latar"`: ikon hero tampil sebagai latar di ponsel dan tinggi slide mengikuti teks. Bagian `katalog` dengan `modal: true`: tombol kartu membuka rincian, alamat `?p=slug`.
+- `appAksen.warna` boleh dikosongkan: `aksen.js` memakai `appAksenPalet[tema.palet]`.
+- Aktif bila `landing.js` dimuat (`lp.aktif`) (sebelum `beranda.js`, dan `landing.css` setelah `style.css`) dan `appBeranda` atau `appBeranda.peran[...]` memuat salah satu kunci `bagian`, `hero`, `tema`, `gerak`. Tanpa itu beranda tetap memakai tampilan lama.
 - Kunci landing yang dibaca dari `appBeranda`: `tema`, `hero` (termasuk `tinggi`, `tinggiPonsel`, `gelap`, `gen`), `gerak`, `ikon*`, `logo`, `detik`, `nav`, `footer`, `slides`, `bagian`. Isi per peran menimpa kunci yang sama.
 - `bagian` memakai tipe landing (`angka`, `langkah`, `kartu`, `banding`, `faq`, `cta`, dll.) ditambah dua tipe beranda: `kpi` (angka dari data hidup, bawaan `appBeranda.kpi`) dan `menu` (kartu kelompok menu yang bisa diklik). Tanpa `bagian`: kpi, menu, alur, ajakan.
 - Tujuan tombol dan `kartu[].tujuan`: `#id`, alamat https, kunci menu (`menuData.rute`), atau rute `app/modul/halaman`.

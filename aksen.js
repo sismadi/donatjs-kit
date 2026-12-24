@@ -262,6 +262,9 @@
     const cfg = (typeof window !== "undefined" && window.appAksen) || {};
     opts = { ...DEFAULTS, ...cfg, ...user };
     ["warna", "ilustrasi"].forEach((k) => { opts[k] = { ...DEFAULTS[k], ...cfg[k], ...user[k] }; });
+    // appAksenPalet[palet tema] dipakai bila appAksen.warna kosong
+    const tema = (window.appLanding || window.appBeranda || {}).tema || {}, palet = (window.appAksenPalet || {})[tema.palet];
+    if (!Object.keys(cfg.warna || {}).length) opts.warna = { ...palet, ...user.warna };
     Object.assign(PALET, PALET_BAWAAN, opts.warna);
     SIKLUS = (opts.urutan?.length ? opts.urutan : URUTAN_BAWAAN).map((k) => PALET[k] || k); // nama palet atau warna langsung
     const root = document.documentElement;

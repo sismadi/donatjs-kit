@@ -97,10 +97,10 @@ var beranda = {
         return '<button type="button" class="profil-chip" title="Profil saya" onclick="navigate(\'beranda/profil/1\')"><img alt="" src="' + ui.avatar(p.nama, beranda.model.foto()) + '"><span>' + ui.esc(p.nama.split(' ')[0]) + '</span></button>';
     },
 
-    // ---- landing lewat mesin bersama (landing.js, lp.buat) ----
+    // ---- landing lewat mesin bersama (lp.buat di app.js) ----
     // Aktif bila landing.js dimuat dan appBeranda (atau peran) memuat salah satu kunci landing: bagian | hero | tema | gerak.
     // Tanpa itu, beranda memakai tampilan lama di bawah (view.landing lama), jadi aplikasi yang sudah ada tidak berubah.
-    pakaiLp: function() { var c = beranda.cfg(); return !!(window.lp && (c.bagian || c.hero || c.tema || c.gerak)); },
+    pakaiLp: function() { var c = beranda.cfg(); return !!(window.lp && lp.aktif && (c.bagian || c.hero || c.tema || c.gerak)); },
     // bagian bawaan (config lama): angka, kelompok menu, alur, ajakan
     bagianBawaan: function() {
         var A = beranda.cfg().alur, I = beranda.cfg();

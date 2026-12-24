@@ -19,12 +19,12 @@ Kit tidak boleh diubah dari sisi aplikasi: semua aplikasi memuat versi yang sama
 
 | Lapisan | Berkas | Aturan |
 | --- | --- | --- |
-| Kit (bersama) | semua di `kit/`: `donat/`, `svg/`, `cetak/`, `app.js`, `crud.js`, `menu.js`, `script.js`, `style.css`, `dataset.js` (helper `_T`), `hitung.js`, `laporan.js`, `beranda.js`, `notif.js`, `landing.js`, `landing.css`, `katalog.js`, `auth.js` | Diubah hanya untuk perbaikan atau kemampuan yang berlaku umum (bagian 8). Tidak pernah diubah demi satu aplikasi. |
+| Kit (bersama) | semua di `kit/`: `donat/`, `svg/`, `cetak/`, `app.js`, `crud.js`, `menu.js`, `script.js`, `style.css`, `dataset.js` (helper `_T`), `hitung.js`, `laporan.js`, `beranda.js`, `notif.js`, `landing.js`, `landing.css`, `katalog.js`, `auth.js`, `aksen.js` | Diubah hanya untuk perbaikan atau kemampuan yang berlaku umum (bagian 8). Tidak pernah diubah demi satu aplikasi. |
 | Aplikasi (3 berkas) | `index.html`, `config.js`, `<aplikasi>.data.js` | Semua kekhasan domain ada di sini sebagai data. |
 
 - `index.html`: hanya berbeda dari aplikasi lain pada `<title>`, meta, teks sidebar awal, dan nama berkas data. URL `https://kit.donat.id/...` dan urutan `<script>` dan `<link>` mengikuti contoh `kasir/index.html` (aplikasi landing: `landing/index.html`) dan jangan diubah.
 - `<aplikasi>.data.js`: `datasetVersi` dan `dataset` (tabel lewat `_T`). Naikkan `datasetVersi` setiap skema berubah.
-- `config.js`: `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData`; aplikasi landing memakai `appInfo` dan `appLanding`; kasir katalog menambah `appKatalog`. Data saja, tanpa fungsi. Format lengkap ada di `kit/README.md`.
+- `config.js`: `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData`; aplikasi landing memakai `appInfo` dan `appLanding`; kasir katalog menambah `appKatalog`; aksen warna memakai `appAksen` dan `appAksenPalet`. Data saja, tanpa fungsi (bagian 5). Format lengkap ada di `kit/README.md`.
 - Status: prototipe mode dataset, tanpa backend. Data di `dataset` dan `localStorage` dengan kunci berawalan `appInfo.prefix` (wajib unik per aplikasi).
 - Rute SPA berbentuk `?modul/fungsi/param`, dijalankan sebagai `window[modul].controller[fungsi](param)`. Slug diubah ke huruf kecil, jadi `param` ditulis huruf kecil tanpa spasi.
 
@@ -43,13 +43,13 @@ Contoh acuan: `kasir/`, `perpustakaan/`, dan `landing/`. Mulai aplikasi baru den
 
 ## 3. Arsitektur kit
 
-**MVC.** Modul dipasang sebagai `window[kunci] = { st, model, view, controller }`: `model` mengolah data tanpa DOM, `view` mengembalikan HTML lewat `ui.*`, `controller` menangani event dan navigasi. `crud.js` membuat modul untuk tiap entri `appModul`; `laporan.js` untuk tiap `appLaporan`; `landing.js` satu modul `landing` dari `appLanding`.
+**MVC.** Modul dipasang sebagai `window[kunci] = { st, model, view, controller }`: `model` mengolah data tanpa DOM, `view` mengembalikan HTML lewat `ui.*`, `controller` menangani event dan navigasi. `crud.js` membuat modul untuk tiap entri `appModul`; `laporan.js` untuk tiap `appLaporan`; `landing.js` satu modul `landing` dari `appLanding`; mesinnya (`lp.buat`) komponen bersama di `app.js`, dipakai juga oleh `beranda.js`.
 
 **Batas layanan.** Antar domain hanya lewat kontrak: relasi `ref` di dataset, `hitung.*`, dan `ui.*`. Seluruh akses data lewat `d.service`, `ui.data`, `ui.baris`, `ui.rec`; jangan menulis `fetch` atau `localStorage` di view atau controller. Saat backend tersedia, hanya lapisan data ini yang diganti.
 
 **Batasan teknis.**
 
-- Zero dependency: tanpa npm, CDN, framework, atau font eksternal. Ikon dari `svg/`. (Dua warisan: `landing.css` memuat font landing dari Google Fonts lewat `@import`; bila gagal dimuat, font cadangan sistem dipakai. Dan foto hero lewat `hero.foto` atau `slides[].foto`: satu-satunya gambar eksternal yang diizinkan, hanya URL `https`, `data:image`, atau jalur dari akar situs, divalidasi `landing.js`; bila gagal dimuat, gradien slide menjadi cadangan.)
+- Zero dependency: tanpa npm, CDN, framework, atau font eksternal. Ikon dari `svg/`. (Dua warisan: `landing.css` memuat font landing dari Google Fonts lewat `@import`; bila gagal dimuat, font cadangan sistem dipakai. Dan foto hero lewat `hero.foto` atau `slides[].foto`: satu-satunya gambar eksternal yang diizinkan, hanya URL `https`, `data:image`, atau jalur dari akar situs, divalidasi mesin `lp`; bila gagal dimuat, gradien slide menjadi cadangan.)
 - Semua teks dinamis di HTML lewat `ui.esc`. Tanpa inline script.
 - SPA: navigasi lewat `navigate()` dan `url()`; setiap halaman bisa di-bookmark, tombol Back berfungsi.
 - Mobile first. Breakpoint yang ada: <= 450 px bar bawah, 451-700 px bar atas, <= 900 px menu kiri jadi tabs. Jangan menambah breakpoint tanpa alasan. Uji di 390 px dan desktop.
@@ -75,6 +75,9 @@ Semua resep hanya mengubah `config.js` dan `<aplikasi>.data.js`.
 | Hero landing (layout dan foto) | `appLanding.hero = {layout, foto}`; satu slide boleh menimpa lewat `slides[].layout`, `foto`, `fotoAlt`. Layout: `split` (bawaan), `tengah`, `polos`, `foto`. Foto = URL `https`; jangan menambah berkas gambar di folder aplikasi. |
 | Ikon latar kartu landing (posisi, ukuran, warna, opasitas, animasi, rotasi, tampil) | Kunci `ikonPos`, `ikonUkuran`, `ikonWarna`, `ikonOpasitas`, `ikonAnimasi`, `ikonPutar`, `ikonTampil` di item, bagian, atau `appLanding` (bertingkat: item > bagian > `appLanding` > bawaan). Jangan menulis `<img data-src>` atau gaya inline sendiri. |
 | Kasir katalog (kartu produk, keranjang, bayar Tunai/QRIS) | `config.js`: `appKatalog` + `appInfo.qris`; tabel produk, transaksi, dan rincian di data. Rute `katalog/katalog/1`. |
+| Ikon hero tetap tampil di ponsel, tinggi slide mengikuti teks | `appLanding.hero.ponsel: "latar"` (layout `split`). |
+| Rincian kartu katalog dalam modal, beralamat `?p=slug` | `"modal": true` pada bagian `katalog`. |
+| Warna aksen mengikuti palet | `appAksenPalet` + `appAksen` (tanpa `warna`); `aksen.js` memilih menurut `tema.palet`. |
 | Identitas, kop cetak, profil | `appInfo`. |
 
 Sebelum menulis apa pun, cari dulu di `kasir/`, `perpustakaan/`, dan `landing/` apakah polanya sudah dicontohkan, dan di `kit/` apakah kemampuannya sudah ada. Halaman baru yang terasa butuh berkas JS atau CSS baru berarti kemampuan itu belum ada di kit: lihat bagian 8, jangan membuat berkas di folder aplikasi.
@@ -83,12 +86,14 @@ Sebelum menulis apa pun, cari dulu di `kasir/`, `perpustakaan/`, dan `landing/` 
 
 - Nama dan komentar bahasa Indonesia, ringkas. Tiap berkas diawali komentar tentang perannya.
 - `config.js` dan `*.data.js` berisi data saja (objek literal, kutip ganda); satu-satunya panggilan fungsi yang diizinkan adalah `_T(...)` di berkas data.
+- Dilarang di `config.js`: fungsi, IIFE, penugasan turunan (`a.b = c[d]`), CSS atau HTML yang disisipkan lewat kode, dan tabel `dataset`. Perilaku ditulis di kit dan dinyalakan lewat kunci data; tabel ditulis di `<aplikasi>.data.js`.
+- Data yang sama tidak disalin ke tempat lain: kit membaca tabel lewat `ui.baris`.
 - Kolom `rp` selalu bilangan bulat; `date` berformat `YYYY-MM-DD`; `id` bilangan bulat unik per tabel (`_T` memberi id berurutan; bila id harus dipertahankan, tulis objek `{ tipe, data }`).
 - Kunci modul `appModul` berawalan `m_`; kunci `rute` berbentuk `m_xxx-m_xxx`, laporan `lap-xxx`. Nama hitungan dan laporan unik per aplikasi.
 - Kunci opsi ikon landing berawalan `ikon` dan berbentuk camelCase (`ikonUkuran`, `ikonOpasitas`); nilai angka ditulis sebagai angka, bukan teks. Kunci ikon pada bagian `angka` tetap `icon` (mengikuti `ui.renderKpi`), pada bagian lain `ikon`.
 - Nilai `tema` dan `hero.layout` ditulis huruf kecil persis seperti daftar di `kit/README.md`; nilai di luar daftar diabaikan diam-diam, jadi salah ketik tidak menimbulkan galat, hanya tampilan lama.
 - Mode develop: 2 record contoh per tabel. Lebih dari itu, termasuk data nyata, hanya dengan persetujuan; pindahkan data nyata lewat skrip sekali jalan di luar kit yang menghasilkan isi `dataset`. `localStorage` sekitar 5 MB per origin; data besar tanyakan dahulu.
-- Jangan menambah variabel global baru. Namespace yang ada: `ui`, `d`, `hitung`, `crud`, `lap`, `beranda`, `notif`, `menu`, `cetak`, `landing`, `katalog`, `auth`, `dataset`, `datasetVersi`, `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `appLanding`, `appKatalog`, `menuData`.
+- Jangan menambah variabel global baru. Namespace yang ada: `ui`, `lp`, `d`, `hitung`, `crud`, `lap`, `beranda`, `notif`, `menu`, `cetak`, `landing`, `katalog`, `auth`, `dataset`, `datasetVersi`, `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `appLanding`, `appKatalog`, `appAksen`, `appAksenPalet`, `appAkar`, `aksen`, `gen`, `menuData`.
 
 ## 6. Cara kerja dan format jawaban
 
@@ -132,16 +137,28 @@ Bila domain butuh sesuatu yang tidak bisa dinyatakan lewat konfigurasi (rumus je
 2. Setelah disetujui, perluas modul bersama di `kit/` dengan opsi baru yang berlaku umum dan tidak mengubah perilaku konfigurasi lama (nilai bawaan opsi baru = tampilan lama). Jangan menambah berkas JS atau CSS di folder aplikasi.
 3. Dokumentasikan opsi baru di `kit/README.md` (dan kepala `config.js` contoh bila relevan), uji `kasir/`, `perpustakaan/`, dan `landing/` agar tidak rusak, dan laporkan perubahan kit sebagai dampak lintas aplikasi. Naikkan `?v=` di `index.html` dan `kitVersi` di `script.js` saat kit diunggah.
 
+**Memindahkan fungsi dari `config.js` ke kit.** Tentukan tujuannya menurut jenis kode:
+
+| Jenis kode | Tujuan |
+| --- | --- |
+| Gaya (CSS) | `landing.css` atau `style.css`, dibatasi kelas yang dipasang hanya bila opsinya aktif |
+| Perilaku mesin landing (dipakai `landing` dan `beranda`) | mesin `lp` di `app.js` |
+| Komponen antarmuka umum | `ui` di `app.js` |
+| Modul halaman | berkas modulnya (`landing.js`, `beranda.js`, `katalog.js`, dst.) |
+| Aksen warna | `aksen.js` |
+
+Urutan unggah: kit lebih dulu, baru `config.js` yang memakai kunci barunya.
+
 Perubahan kit ditulis di satu tempat; semua aplikasi memakainya. `donat/`, `cetak/`, `svg/svg.js`, dan `svg/svg.css` adalah pustaka lintas proyek asal: ubah hanya di sumbernya. `svg/svg.data.js` hanya boleh bertambah. `svg/gen.js` dan `svg/gen.data.js` bersumber di kit ini; `gen.data.js` juga hanya boleh bertambah karena aplikasi lain merujuk prop dan niche lewat nama. Di `index.html`, `cetak/cetak.css` dan `landing.css` dimuat setelah `style.css`; jangan dipindahkan.
 
-Pilih lapisan terkecil yang cukup. Contoh: opsi ikon kartu landing (ukuran, warna, animasi) cukup diselesaikan di `landing.js` dan `landing.css` karena `svg.js` sudah menerima ukuran, warna, dan animasi lewat `data-src`; opasitas dan rotasi lewat variabel CSS (`--ikonOpa`, `--ikonPutar`) karena `donat.css` memaksanya dengan `!important`. `app.js`, `svg.js`, dan `donat.css` tidak disentuh. Contoh lain: tema landing. Palet dipasang di `body` (bukan pembungkus landing) karena `svg.js` membaca warna ikon dari `getComputedStyle(document.body)`; font, sudut, dan kartu cukup atribut pada `.lp-solo` dan aturan di `landing.css`.
+Pilih lapisan terkecil yang cukup. Contoh: opsi ikon kartu landing (ukuran, warna, animasi) cukup diselesaikan di mesin `lp` (`app.js`) dan `landing.css` karena `svg.js` sudah menerima ukuran, warna, dan animasi lewat `data-src`; opasitas dan rotasi lewat variabel CSS (`--ikonOpa`, `--ikonPutar`) karena `donat.css` memaksanya dengan `!important`. komponen `ui`, `svg.js`, dan `donat.css` tidak disentuh. Contoh lain: tema landing. Palet dipasang di `body` (bukan pembungkus landing) karena `svg.js` membaca warna ikon dari `getComputedStyle(document.body)`; font, sudut, dan kartu cukup atribut pada `.lp-solo` dan aturan di `landing.css`.
 
 ## 9. Tema warna
 
 - Semua warna lewat variabel tema di `:root` pada `style.css`: `--pColor`, `--pLightColor`, `--pDarkColor`, `--pTextColor`, `--pButtonColor`, `--pPage`, `--gInput`, turunan `--pCard`, `--pBorder`, `--pMuted`, `--pShadow`, dan `--aksi-*`.
 - Tema bisa diganti saat aplikasi berjalan (`d.controller.color` menulis variabel lewat `d.setcss`). Karena itu dilarang menulis kode hex baru di CSS maupun JS.
 - Perlu warna baru? Tambahkan sebagai variabel di `:root`, turunkan dari variabel tema dengan `color-mix` bila bisa. Warna status (sukses, peringatan, bahaya, netral, info) harus satu set variabel yang dipakai bersama oleh `ui.warna`, badge, chart, dan tombol aksi.
-- Pengecualian satu-satunya: palet landing (`body[data-palet="..."]` di akhir `style.css`) mendefinisikan `--pColor`, `--pDarkColor`, dan `--pLightColor` sebagai hex, karena palet adalah himpunan nilai variabel tema itu sendiri. Palet baru = satu aturan lagi di sana (dan satu nama di `M.model.TEMA.palet` di `landing.js`), bukan hex di tempat lain. Turunan `--pBorder` dan `--pShadow` didefinisikan ulang di `body[data-palet]` karena `var()` di `:root` sudah ter-resolve ke warna bawaan.
+- Pengecualian satu-satunya: palet landing (`body[data-palet="..."]` di akhir `style.css`) mendefinisikan `--pColor`, `--pDarkColor`, dan `--pLightColor` sebagai hex, karena palet adalah himpunan nilai variabel tema itu sendiri. Palet baru = satu aturan lagi di sana (dan satu nama di `M.model.TEMA.palet` di `app.js`), bukan hex di tempat lain. Turunan `--pBorder` dan `--pShadow` didefinisikan ulang di `body[data-palet]` karena `var()` di `:root` sudah ter-resolve ke warna bawaan.
 - Tema hanya didefinisikan di `kit/style.css`. `donat/donat.css` adalah pustaka bersama, jangan diubah dan jangan didefinisikan ulang di tempat lain. `cetak/cetak.css` sama: hanya memakai variabel tema, tanpa hex. `landing.css` juga hanya memakai variabel tema.
 - Di JS, pakai `var(--nama)` lewat atribut `style` (di dalam SVG: `style="fill:var(--nama)"`), atau baca dengan `getComputedStyle`. Jangan menyalin nilai hex dari variabel.
 - Di `config.js`, `ikonWarna` ditulis `var(--pColor)`, `var(--pDarkColor)`, dan sejenisnya, bukan hex. Nama warna CSS dan hex memang diterima `svg.js`, tetapi tidak ikut tema. Satu-satunya hex yang lazim di `config.js` adalah peta `appInfo.warna` untuk status.
@@ -154,7 +171,7 @@ Pilih lapisan terkecil yang cukup. Contoh: opsi ikon kartu landing (ukuran, warn
 - Semua ikon dan ilustrasi memakai pustaka `svg/`, ditulis sebagai `<img data-src="?nama/ukuran/warna/opasitas/animasi">`. Contoh: `?bel/32x32`, `?chart/150x150`. Bagian setelah ukuran boleh dikosongkan.
 - `svg.js` mengubah tag itu menjadi `<svg>`. Warna bawaan `var(--pColor)`; boleh `var(--pDarkColor)` atau gradien `var(--a)-var(--b)`. Animasi bawaan: `spin`, `float`, `pulse`.
 - Dilarang menulis `<svg>` inline, gambar ikon eksternal, emoji, atau entitas HTML (mis. `&#9776;`) sebagai ikon, termasuk tanda panah, tanda silang, dan hamburger. Setiap SVG wajib lewat pustaka dan tidak boleh inline. Satu-satunya pengecualian adalah favicon dan navicon di index.html (rel icon dan apple-touch-icon). Pakai ikon yang sudah tersedia dan paling relevan sebelum membuat yang baru.
-- Foto konten hero (`hero.foto`, `slides[].foto`) bukan ikon dan tidak lewat pustaka `svg/`; ia `<img src>` biasa yang divalidasi `landing.js` (URL `https`, `data:image`, atau jalur dari akar situs). Larangan gambar ikon eksternal di atas tetap berlaku.
+- Foto konten hero (`hero.foto`, `slides[].foto`) bukan ikon dan tidak lewat pustaka `svg/`; ia `<img src>` biasa yang divalidasi mesin `lp` (URL `https`, `data:image`, atau jalur dari akar situs). Larangan gambar ikon eksternal di atas tetap berlaku.
 - Ikon lama, `svg.js`, dan `svg.css` tidak diubah. Perubahan hanya berupa penambahan entri di `svg.data.js`.
 - Ikon latar kartu landing diatur lewat kunci `ikon*` di `appLanding` (bagian 4), bukan dengan menulis `data-src` atau gaya sendiri. `svg.js` hanya menyalin `id` dan `class` dari `<img>` ke `<svg>`, jadi atribut `style` pada `<img>` hilang; gaya per kartu lewat variabel CSS pada `.card`.
 
@@ -162,7 +179,7 @@ Pilih lapisan terkecil yang cukup. Contoh: opsi ikon kartu landing (ukuran, warn
 
 - Terpisah dari ikon: `svg/gen.js` + `svg/gen.data.js` (±54 KB), dimuat hanya oleh aplikasi yang memakainya (hero ilustrasi atau `latar`), bukan bagian daftar skrip dasar. Urutan: `gen.data.js`, lalu `gen.js`; setelah `svg.js` dan `config.js`, sebelum `landing.js`.
 - Pemakaian: `<img data-gen="slug/varian/mode">` atau `hero.gen` di `appLanding`/`appBeranda`. Daftar bergambar: `svg/gen.html`. API publik yang dipakai aplikasi lain: `gen.prop`, `gen.svg`, `gen.uri`, `gen.slugs`, `gen.hero`, `gen.VARIAN`, dan `genData.props`, `genData.tone`. Jangan mengubah bentuknya tanpa memeriksa aplikasi yang merujuknya (mis. `aksen.js` di learn).
-- Kunci `window.lpAktif` diisi `landing.js` untuk `gen.js`; jangan dihapus.
+- Kunci `window.lpAktif` diisi mesin `lp` untuk `gen.js`; jangan dihapus.
 
 **Sebelum menambah ikon baru**
 
@@ -201,6 +218,7 @@ Pilih lapisan terkecil yang cukup. Contoh: opsi ikon kartu landing (ukuran, warn
 
 ## 11. Catatan terbuka (warisan kit)
 
+- `preview.html` (contoh landing) masih menulis `dataset` ke dalam `config.js`, serta fungsi portofolio/blog (`tampilKarya`) dan foto profil. Sampai dibereskan, hasil unduhannya perlu dipisah manual.
 - Warna status (`ui.warna` di `app.js`, `--aksi-*` di `style.css`) masih literal di beberapa tempat; jadikan satu set variabel status bila diperlukan.
 - Dua komponen tab: `ui.tabs`/`ui.tabsFit` dan `ui.tabBar`.
 - Avatar inisial (`ui.initial`) dan donat pie (`d.view.pie`) membuat SVG sendiri, bukan lewat `svg/`.
