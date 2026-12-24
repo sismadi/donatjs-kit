@@ -1,8 +1,8 @@
-/* Pesan internal antar pengguna (admin, dosen, mahasiswa): kotak masuk, terkirim, tulis, balas, dan siaran ke peserta satu kursus (khusus non-pelajar).
+/* Pesan internal antar pengguna: kotak masuk, terkirim, tulis, balas, dan siaran ke peserta satu kursus (hanya aplikasi ber-appLms, khusus non-pelajar).
    Rute: pesan/kotak/masuk | pesan/kotak/keluar | pesan/baca/<id> | pesan/tulis/<1 | u<idPengguna> | r<idPesan>>.
-   Data: tabel pesan (lms.data.js) = pengirim_id, penerima_id, nama (subjek), isi, tgl, jam, status (Belum dibaca | Dibaca).
-   Pesan belum dibaca muncul di lonceng notifikasi (notif.js memanggil pesan.model.*). Penulisan lewat lms.model.tulis.
-   CATATAN: tanpa backend, pesan disimpan di localStorage peramban yang sama (cocok untuk demo); pembatasan baca hanya di tampilan. Perlu app.js, auth.js, lms.js. */
+   Data: tabel pesan = pengirim_id, penerima_id, nama (subjek), isi, tgl, jam, status (Belum dibaca | Dibaca).
+   Pesan belum dibaca muncul di lonceng notifikasi (notif.js memanggil pesan.model.*). Penulisan lewat pesan.model.tulis.
+   CATATAN: tanpa backend, pesan disimpan di localStorage peramban yang sama (cocok untuk demo); pembatasan baca hanya di tampilan. Perlu app.js, auth.js; siaran juga perlu hitung.js dan appLms. */
 var pesan = {
     BARU: 'Belum dibaca', DIBACA: 'Dibaca', MAKS_SUBJEK: 100, MAKS_ISI: 2000,
 
@@ -16,7 +16,7 @@ var pesan = {
         // pesan id bila saya pengirim atau penerimanya; selain itu undefined
         satu: function(id) { var u = pesan.model.me(), m = ui.rec('pesan', id); return u && m && (m.pengirim_id == u.id || m.penerima_id == u.id) ? m : undefined; },
         nama: function(id) { var r = ui.rec(appAkses.tb, id); return r ? r.nama : '-'; },
-        siaran: function() { return auth.peran() !== appLms.pelajar; },
+        siaran: function() { return !!window.appLms && auth.peran() !== appLms.pelajar; },
         // boleh mengirim ke pengguna r: ia mengizinkan, pengirim admin, atau r pernah mengirimi saya (balasan)
         boleh: function(r) {
             var me = pesan.model.me(), P = window.profilPublik; if (!me || !r || r.id == me.id) { return false; }
@@ -30,16 +30,18 @@ var pesan = {
             return ui.baris(appLms.peserta).filter(function(p) { return p.kursus_id == m[2] && p.pengguna_id != me.id; }).map(function(p) { return Number(p.pengguna_id); })
                 .filter(function(x, i, a) { return a.indexOf(x) === i; });
         },
+        // penulisan oleh alur pesan (peran yang tidak boleh menulis tabel lewat halaman daftar tetap bisa berkirim pesan)
+        tulis: function(tb, mod, id, data, sesudah) { auth.tulis(function() { d.service.req({ t: tb, mod: mod, id: id, data: data }, sesudah || function() {}); }); },
         // pesan baru siap disimpan
         baru: function(dari, ke, subjek, isi) {
             var n = new Date(), p = function(x) { return ('0' + x).slice(-2); }, o = Object.assign(ui.kosong('pesan'), { pengirim_id: dari, penerima_id: ke, nama: subjek, isi: isi, tgl: auth.hariIni(), jam: p(n.getHours()) + ':' + p(n.getMinutes()), status: pesan.BARU });
             delete o.id; return o;
         },
         kirim: function(daftar, sesudah) {
-            var i = 0, lanjut = function() { if (i >= daftar.length) { return sesudah(); } lms.model.tulis('pesan', 'create', 0, daftar[i++], lanjut); };
+            var i = 0, lanjut = function() { if (i >= daftar.length) { return sesudah(); } pesan.model.tulis('pesan', 'create', 0, daftar[i++], lanjut); };
             lanjut();
         },
-        tandai: function(m, sesudah) { lms.model.tulis('pesan', 'update', m.id, Object.assign({}, m, { status: pesan.DIBACA }), sesudah); },
+        tandai: function(m, sesudah) { pesan.model.tulis('pesan', 'update', m.id, Object.assign({}, m, { status: pesan.DIBACA }), sesudah); },
         // dipanggil notif.js ("Tandai semua dibaca")
         tandaiSemua: function() {
             var l = pesan.model.masuk().filter(function(m) { return m.status === pesan.BARU; }), i = 0;
@@ -72,14 +74,14 @@ var pesan = {
     controller: {
         kotak: function(p) {
             var masuk = p !== 'keluar', rows = masuk ? pesan.model.masuk() : pesan.model.keluar();
-            lms.view.halaman('Pesan', masuk ? 'Kotak masuk' : 'Pesan terkirim', pesan.view.tab(masuk ? 'masuk' : 'keluar') + pesan.view.daftar(rows, masuk));
+            ui.halaman('Pesan', masuk ? 'Kotak masuk' : 'Pesan terkirim', pesan.view.tab(masuk ? 'masuk' : 'keluar') + pesan.view.daftar(rows, masuk));
         },
         baca: function(id) {
             var m = pesan.model.satu(id), me = pesan.model.me();
-            if (!m) { return lms.view.halaman('Pesan', '', pesan.view.tab('') + '<p>Pesan tidak ditemukan.</p>'); }
+            if (!m) { return ui.halaman('Pesan', '', pesan.view.tab('') + '<p>Pesan tidak ditemukan.</p>'); }
             var saya = m.penerima_id == me.id, e = ui.esc;
             var tampil = function() {
-                lms.view.halaman(m.nama, 'Dari ' + pesan.model.nama(m.pengirim_id) + ' kepada ' + pesan.model.nama(m.penerima_id) + ' \u00b7 ' + ui.tgl(m.tgl) + ' ' + m.jam,
+                ui.halaman(m.nama, 'Dari ' + pesan.model.nama(m.pengirim_id) + ' kepada ' + pesan.model.nama(m.penerima_id) + ' \u00b7 ' + ui.tgl(m.tgl) + ' ' + m.jam,
                     pesan.view.tab('') + '<div class="ps-isi">' + e(m.isi) + '</div><div class="aksi-bar">' + ui.btn('Kembali', 'prev', "navigate('pesan/kotak/" + (saya ? 'masuk' : 'keluar') + "')", true) + (saya ? ui.btn('Balas', 'next', "navigate('pesan/tulis/r" + m.id + "')", true, 'Add') : '') + '</div>');
                 if (window.notif) { notif.controller.badge(); }
             };
@@ -90,7 +92,7 @@ var pesan = {
         tulis: function(p) {
             var me = pesan.model.me(), r = /^r(\d+)$/.exec(String(p || '')), b = r && pesan.model.satu(r[1]), e = ui.esc, pilih = /^u\d+$/.test(p) ? p : '', subjek = '';
             if (b) { pilih = 'u' + (b.pengirim_id == me.id ? b.penerima_id : b.pengirim_id); subjek = 'Re: ' + String(b.nama).replace(/^(Re:\s*)+/i, ''); }
-            lms.view.halaman('Pesan', 'Tulis pesan', pesan.view.tab('tulis') + '<form onsubmit="return pesan.controller.kirim(event)">' +
+            ui.halaman('Pesan', 'Tulis pesan', pesan.view.tab('tulis') + '<form onsubmit="return pesan.controller.kirim(event)">' +
                 '<div class="au-field"><label for="ps_k">Kepada</label><select class="input" id="ps_k" name="k" required>' + pesan.view.pilihan(pilih) + '</select></div>' +
                 '<div class="au-field"><label for="ps_n">Subjek</label><input class="input" id="ps_n" name="n" maxlength="' + pesan.MAKS_SUBJEK + '" value="' + e(subjek) + '" required></div>' +
                 '<div class="au-field"><label for="ps_i">Pesan</label><textarea class="input" id="ps_i" name="i" rows="6" maxlength="' + pesan.MAKS_ISI + '" required></textarea></div>' +
