@@ -7,7 +7,9 @@
      keranjang: { induk: tabel transaksi, item: tabel rincian, metode: [pilihan option metode; "Tunai" = input uang diterima, "QRIS" = layar QR], status: status awal,
                   awalan: awalan nomor ("JL-" -> JL-001/2026), nama: isi kolom nama, cetak: kunci appCetak untuk tombol cetak setelah bayar },
      catat: { kegiatan: kolom kegiatan, ringkasan: kolom ringkasan } (opsional: kolom di keranjang.induk; tiap kegiatan tercatat di tabel kasir, kegiatan selain bayar sebagai satu baris berisi nomor dokumen dan ringkasan),
-     kegiatan: [ ... ] (opsional; lihat di bawah) }
+     kegiatan: [ ... ] (opsional; lihat di bawah),
+     simpan: true = isi keranjang disimpan di localStorage (kunci appInfo.prefix + ".keranjang"),
+     rute: { chip: nama modul, keranjang: nama modul } (opsional): <chip>/lihat/<slug> membuka katalog tersaring menurut tabel ref kolom chip (kolom slug dan status), <chip>/katalog seluruh katalog, <keranjang>/lihat membuka drawer keranjang }
    Kegiatan (kolom "Kegiatan" di drawer keranjang): tanpa appKatalog.kegiatan keranjang bekerja seperti kasir biasa. Dengan kegiatan, kasir memilih kegiatan (ubin ikon, label di bawah, maks 6 per baris) lalu isi keranjang disimpan ke tabel kegiatan itu:
      { nama: label ubin, ikon: nama ikon svg (bawaan menurut nama: kasir, jual, beli, keluar, masuk, retur, mutasi; lainnya menu),
        bayar: true = kegiatan kasir (metode Tunai/QRIS, uang diterima, kembalian); induk, item, status, awalan, cetak diambil dari keranjang kecuali ditulis lagi di sini,
@@ -17,9 +19,12 @@
        form: [kolom induk yang dipilih di keranjang; ref = pilihan dari tabel induknya, option = pilihan, date/number/text = isian],
        saring: { kolom form ref: { kolom tabel ref: nilai } } (pilihan hanya baris yang cocok, mis. { pelanggan_id: { kategori: "Pelanggan" } }),
        opsional: [kolom form yang boleh kosong; kolom ref dan option lain wajib], satu: [kolom form yang minimal salah satunya harus diisi],
-       modul: kunci halaman daftar (tombol "Buka daftar" setelah simpan), cetak: kunci appCetak (tombol cetak) }
+       modul: kunci halaman daftar (tombol "Buka daftar" setelah simpan), cetak: kunci appCetak (tombol cetak),
+       login: true = harus masuk dulu, akun: { kolom induk: kolom akun } diisi dari akun yang masuk,
+       sama: [kolom produk yang harus bernilai sama di seluruh keranjang; disalin ke induk], wajib: [kolom form yang tidak boleh kosong],
+       untukSemua: true (bersama login) = setiap akun yang masuk boleh MEMBUAT transaksi ini walau perannya tanpa hak tulis; ubah dan hapus tetap mengikuti appAkses }
    Tabel item wajib punya kolom ref ke induk dan ke produk serta kolom jumlah (kolom harga hanya diisi bila ada). Induk wajib punya kolom nomor dan tgl; kegiatan bayar juga nama, metode, bayar, status.
-   Gambar QRIS statis toko = appInfo.qris (berkas gambar); kosong = kotak penanda. Keranjang hanya di memori (hilang saat halaman dimuat ulang) dan dibawa saat kegiatan diganti.
+   Gambar QRIS statis toko = appInfo.qris (berkas gambar); kosong = kotak penanda. Keranjang di memori, kecuali simpan: true, dan dibawa saat kegiatan diganti.
    Drawer keranjang dua langkah: (1) hanya daftar item, bar bawah sticky berisi tombol Bayar dan Total; (2) Bayar membuka detail: kegiatan, form kegiatan, pembayaran (Tunai/QRIS), uang diterima, dan kartu nominal dalam ribuan (2, 5, 10, 20, 50, 100; satu baris, tiap klik menjumlahkan ke uang diterima) dan ikon x untuk membersihkan uang diterima.
    Pembayaran QRIS dikonfirmasi manual oleh kasir; stok tidak dikurangi otomatis (di luar lingkup kit).
    Rute: katalog/katalog/1 (param = nama kegiatan, mis. katalog/katalog/beli, membuka kegiatan itu). Menyimpan lewat d.service.req (mengikuti mode offline atau API host). Komponen bersama: lihat ui di app.js. */
@@ -36,7 +41,17 @@ if (window.appKatalog) {
     var IKON_KEG = { kasir: 'uang', jual: 'struk', beli: 'cart', keluar: 'upload', masuk: 'download', retur: 'prev', mutasi: 'house' };
     M.st = { q: '', kat: 0, cart: [], metode: KR.metode[0], terima: '', simpan: false, keg: 0, isi: {}, langkah: 0 };
 
+    var KUNCI = (window.appInfo && appInfo.prefix || 'katalog') + '.keranjang';
+    if (K.simpan) {
+        try {
+            var lama = JSON.parse(localStorage.getItem(KUNCI) || '[]');
+            M.st.cart = (Array.isArray(lama) ? lama : []).filter(function(c) { return c && c.id && c.n > 0; });
+        } catch (x) {}
+    }
+
     M.model = {
+        simpan: function() { if (K.simpan) { try { localStorage.setItem(KUNCI, JSON.stringify(M.st.cart)); } catch (x) {} } },
+        akun: function() { return window.auth && auth.akun ? auth.akun() : null; },
         stok: function(r) { return K.stok ? Number(r[K.stok] || 0) : Infinity; },
         // kegiatan aktif
         keg: function() { return KG[M.st.keg] || KG[0]; },
@@ -125,6 +140,9 @@ if (window.appKatalog) {
             (kg.form || []).forEach(function(c) {
                 var t = ui.tipe(kg.induk, c);
                 if (!pesan && (t.nama === 'ref' || t.nama === 'option') && !M.model.opsional(kg, c) && String(M.model.isi(c)) === '') { pesan = 'Pilih ' + ui.judul(c).toLowerCase(); }
+            });
+            (kg.wajib || []).forEach(function(c) {
+                if (!pesan && String(M.model.isi(c)).trim() === '') { pesan = 'Isi ' + ui.judul(c).toLowerCase(); }
             });
             if (!pesan && kg.satu && !kg.satu.some(function(c) { return String(M.model.isi(c)) !== ''; })) { pesan = 'Pilih ' + kg.satu.map(function(c) { return ui.judul(c).toLowerCase(); }).join(' atau '); }
             return pesan;
@@ -261,6 +279,7 @@ if (window.appKatalog) {
         katalog: function(param) {
             var p = String(param || '').toLowerCase();
             KG.forEach(function(g, i) { if (p && String(g.nama).toLowerCase() === p) { M.st.keg = i; } });
+            if (K.simpan) { M.st.cart = M.st.cart.filter(function(c) { return ui.rec(K.tb, c.id); }); }
             d.gebi('content').innerHTML = ui.panel(ui.head(K.judul, K.sub || ''),
                 '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px"><input id="kt-cari" class="input" style="flex:1;min-width:180px" type="text" placeholder="Cari produk" aria-label="Cari produk" value="' + e(M.st.q) + '" oninput="katalog.controller.cari(this.value)"><span id="kt-aksi"></span><span id="kt-cartbtn"></span></div>' +
                 '<div id="kt-grid" class="row card-container"></div>', menu.subnav());
@@ -281,6 +300,7 @@ if (window.appKatalog) {
             ui.gambar();
         },
         draw: function() {
+            M.model.simpan();
             if (!d.gebi('kt-grid')) { return; }
             d.gebi('kt-aksi').innerHTML = M.view.aksi();
             d.gebi('kt-cartbtn').innerHTML = M.view.tombolKeranjang();
@@ -329,7 +349,11 @@ if (window.appKatalog) {
         bayar: function() {
             var kg = M.model.keg(), rows = M.model.baris(), tot = M.model.total(), bayar = !!kg.bayar, tunai = bayar && M.st.metode === 'Tunai';
             if (M.st.simpan) { return; }
+            var a = M.model.akun();
+            if (kg.login && !a) { d.info('Masuk dulu untuk melanjutkan'); d.closePanel(); navigate('auth/login/1'); return; }
             if (!rows.length) { d.info('Keranjang kosong'); return; }
+            var beda = (kg.sama || []).filter(function(c) { return rows.some(function(x) { return x.r[c] != rows[0].r[c]; }); })[0];
+            if (beda) { d.info('Satu transaksi hanya untuk satu ' + ui.judul(beda).toLowerCase() + '. Pisahkan produk lainnya.'); return; }
             var dit = tunai ? Number(M.st.terima || 0) : tot;
             if (tunai && dit < tot) { d.info('Uang diterima kurang dari total'); return; }
             var salah = M.model.cek(); if (salah) { d.info(salah); return; }
@@ -338,12 +362,19 @@ if (window.appKatalog) {
                 var t = ui.tipe(kg.induk, c), v = M.model.isi(c);
                 h[c] = t.nama === 'ref' ? (v === '' ? 0 : Number(v)) : (t.nama === 'number' || t.nama === 'rp') && v !== '' ? Number(v) : v;
             });
+            (kg.sama || []).forEach(function(c) { h[c] = rows[0].r[c]; });
+            var isiAkun = function() { Object.keys(kg.akun || {}).forEach(function(c) { if (a) { h[c] = a[kg.akun[c]] || ''; } }); };
             var ring = M.model.banyak() + ' barang' + (kg.harga ? ', ' + ui.uang(tot) : ''), ct = K.catat || {};
             if (bayar) { Object.assign(h, { nama: kg.isiNama || '', metode: M.st.metode, bayar: dit, status: kg.status }); if (ui.tipe(kg.induk, ct.kegiatan).nama) { h[ct.kegiatan] = kg.nama; } if (ui.tipe(kg.induk, ct.ringkasan).nama) { h[ct.ringkasan] = ring; } }
             else if (kg.status) { h.status = kg.status; }
+            isiAkun();
             var n = M.model.banyak(), fkI = ui.fk(kg.item, kg.induk), fkP = ui.fk(kg.item, K.tb), adaHarga = !!ui.tipe(kg.item, 'harga').nama;
+            // hak tulis diperiksa di depan: penolakan d.service.req tidak memanggil callback, sehingga tombol akan macet
+            var semua = !!(kg.login && kg.untukSemua);
+            if (!semua && window.auth && auth.bolehTulis && !auth.bolehTulis({ t: kg.induk, mod: 'create', data: Object.assign({}, h), id: 0 })) { d.info('Anda tidak berhak membuat transaksi ini'); return; }
+            var kirim = function(q, cb) { if (semua && window.auth && auth.tulis) { auth.tulis(function() { d.service.req(q, cb); }); } else { d.service.req(q, cb); } };
             M.st.simpan = true;
-            d.service.req({ t: kg.induk, mod: 'create', data: h, id: 0 }, function() {
+            kirim({ t: kg.induk, mod: 'create', data: h, id: 0 }, function() {
                 var p = ui.baris(kg.induk).filter(function(x) { return x.nomor === h.nomor; })[0];
                 if (!p) { M.st.simpan = false; d.info('Penyimpanan gagal'); return; }
                 var kerja = rows.map(function(x) {
@@ -351,7 +382,7 @@ if (window.appKatalog) {
                     return { t: kg.item, mod: 'create', data: b, id: 0 };
                 });
                 (function lanjut(i) {
-                    if (i < kerja.length) { d.service.req(kerja[i], function() { lanjut(i + 1); }); return; }
+                    if (i < kerja.length) { kirim(kerja[i], function() { lanjut(i + 1); }); return; }
                     var akhir = function() {
                         M.st.cart = []; M.st.terima = ''; M.st.simpan = false; M.st.langkah = 0; delete M.st.isi[M.st.keg];
                         M.controller.draw();
@@ -361,12 +392,26 @@ if (window.appKatalog) {
                     if (!bayar && K.catat && kg.induk !== KR.induk) {
                         var c = M.model.baru(KR.induk); c.nomor = p.nomor; c.tgl = h.tgl; c.metode = ''; c.bayar = 0; c.status = KR.status; c.nama = '';
                         if (ui.tipe(KR.induk, ct.kegiatan).nama) { c[ct.kegiatan] = kg.nama; } if (ui.tipe(KR.induk, ct.ringkasan).nama) { c[ct.ringkasan] = ring; }
-                        d.service.req({ t: KR.induk, mod: 'create', data: c, id: 0 }, akhir); return;
+                        kirim({ t: KR.induk, mod: 'create', data: c, id: 0 }, akhir); return;
                     }
                     akhir();
                 })(0);
             });
         }
     };
+
+    // ---- rute tambahan dari appKatalog.rute (nama modul ditentukan data) ----
+    var R = K.rute || {};
+    var pasang = function(nama, ctl) { if (nama && !(window[nama] && window[nama].controller)) { window[nama] = { controller: ctl }; } };
+    pasang(R.chip, {
+        lihat: function(slug) {
+            var tb = ui.tipe(K.tb, K.chip).arr, s = String(slug || '').toLowerCase();
+            var t = ui.baris(tb).filter(function(x) { return String(x.slug).toLowerCase() === s && (x.status == null || x.status === 'Aktif'); })[0];
+            if (!t) { d.gebi('content').innerHTML = ui.panel(ui.head('Halaman tidak tersedia', ''), '<p>Tidak ditemukan atau sudah tidak aktif.</p>' + ui.btn('Lihat semua produk', 'cart', "navigate('katalog/katalog/1')", true, 'Info'), menu.subnav()); return; }
+            M.st.kat = t.id; M.controller.katalog();
+        },
+        katalog: function() { M.st.kat = 0; M.controller.katalog(); }
+    });
+    pasang(R.keranjang, { lihat: function() { M.controller.katalog(); M.controller.buka(); } });
 })();
 }

@@ -305,7 +305,19 @@ Dibaca `katalog.js` (aktif hanya bila `appKatalog` ada): kartu produk, keranjang
 | `keranjang.nama` | isi kolom `nama` transaksi | kosong |
 | `keranjang.cetak` | kunci `appCetak` untuk tombol cetak setelah bayar | tanpa |
 
-Batasan: keranjang hanya di memori (hilang saat halaman dimuat ulang); pembayaran QRIS dikonfirmasi manual oleh kasir; stok tidak dikurangi otomatis (di luar lingkup kit). Menyimpan lewat `d.service.req`, jadi mengikuti mode offline atau API host.
+Opsi toko (semua opsional):
+
+| Kunci | Arti |
+|---|---|
+| `simpan` | `true` = keranjang disimpan di `localStorage` |
+| `rute` | `{ "chip": "toko", "keranjang": "keranjang" }` memasang rute `toko/lihat/slug`, `toko/katalog`, `keranjang/lihat` |
+| `kegiatan[].login` | `true` = harus masuk sebelum menyimpan |
+| `kegiatan[].akun` | `{ kolom induk: kolom akun }`, diisi dari akun yang masuk |
+| `kegiatan[].sama` | kolom produk yang harus sama di seluruh keranjang, disalin ke induk |
+| `kegiatan[].wajib` | kolom form yang tidak boleh kosong |
+| `kegiatan[].untukSemua` | bersama `login`: setiap akun yang masuk boleh membuat transaksi ini; ubah dan hapus tetap mengikuti `appAkses` |
+
+Batasan: tanpa `simpan`, keranjang hanya di memori (hilang saat halaman dimuat ulang); pembayaran QRIS dikonfirmasi manual oleh kasir; stok tidak dikurangi otomatis (di luar lingkup kit). Menyimpan lewat `d.service.req`, jadi mengikuti mode offline atau API host.
 
 ### `auth` (login demo, opsional)
 
