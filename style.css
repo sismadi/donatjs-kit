@@ -843,3 +843,8 @@ body[data-palet="emas"]   { --pColor: #a16207; --pDarkColor: #5c3a05; --pLightCo
   .side-panel .panel-body .aksi-bar > button svg, .side-panel .panel-body .gButton > button svg, .side-panel .panel-body .aksi-bar > button img { width: 16px; height: 16px; }
   .side-panel .panel-body .aksi-bar:has(> :nth-child(4)) > button svg, .side-panel .panel-body .gButton:has(> :nth-child(4)) > button svg { display: none; }
 }
+
+/* ---- kartu panel halaman (ui.kartu panel): wadah isi, jadi tidak memotong menu, tidak beranimasi, dan tidak mengatur tombol di dalamnya ---- */
+.card.panel { display: block; overflow: visible; transition: none; }
+.card.panel:hover { z-index: auto; box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.1), 0 6px 20px 0 rgba(0, 0, 0, 0.01); }
+.card:where(.panel) button { margin-top: revert; }

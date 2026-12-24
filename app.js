@@ -65,9 +65,11 @@ return Object.assign({}, ui.KARTU, c['*'], o.angka && { latar: false }, o.angka 
    ikon = nama ikon svg/ (kosong = ikon bawaan); judul dan isi = html yang sudah aman (pakai ui.esc untuk teks dari data).
    o = { kunci: nama pengaturan di appKartu (bila judul berubah-ubah atau kosong), angka: true = kartu angka, latar: paksa ikon latar tampil/tidak,
          src: fungsi(nama ikon) -> isi data-src tanpa "?" (bawaan nama/150x150), kelas, gaya: isi atribut style (variabel CSS, mis. --ikonOpa),
+         panel: true = kartu panel halaman (isi langsung di dalam kartu, tanpa judul, ikon latar, dan .artikel), tag = elemennya (bawaan div),
          aksen: warna garis atas kartu, klik: kode onclick (kartu jadi tautan), kol: kelas kolom pembungkus (mis. col-1-3) } */
 kartu: function(ikon, judul, isi, o) {
 o = o || {};
+if (o.panel) { var t = o.tag || 'div'; var p = '<' + t + ' class="card shadow panel tetap' + (o.kelas ? ' ' + o.kelas : '') + '">' + isi + '</' + t + '>'; return o.kol ? '<div class="' + o.kol + '">' + p + '</div>' : p; }
 var a = ui.aturKartu(ikon, judul, o), nm = String(a.ikon || '').replace('?', '').split('/')[0];
 var gaya = (o.gaya || '') + (o.aksen ? '--aksen:' + o.aksen + ';' : '');
 var kelas = (o.angka ? ' angka' : '') + (a.kecil ? '' : ' tanpa-kecil') + (o.kelas ? ' ' + o.kelas : '') + (o.aksen ? ' aksen' : '') + (o.klik ? ' lp-klik' : '');
@@ -104,7 +106,7 @@ return ['sudut', 'kartu'].map(function(k) { return typeof t[k] === 'string' && /
 
 // halaman standar: kepala (ui.head) + panel + subnav menu; satu pintu untuk lms dan halaman sejenisnya
 halaman: function(judul, sub, isi) {
-d.gebi('content').innerHTML = ui.panel(ui.head(ui.esc(judul), ui.esc(sub || '')), isi, window.menu ? menu.subnav() : '').replace('<div class="dash">', '<div class="dash"' + ui.temaAttr() + '>');
+d.gebi('content').innerHTML = ui.panel(ui.head(ui.esc(judul), ui.esc(sub || '')), isi, window.menu ? menu.subnav() : '');
 ui.tabsFit(); ui.gambar();
 },
 
@@ -385,10 +387,13 @@ if (l) { l.page = 1; }
 // ubah state daftar dari toolbar: q = teks, selain itu angka; halaman kembali ke 1
 query: function(l, k, v) { l[k] = (k === 'q') ? v : Number(v); l.page = 1; },
 
+// pembungkus halaman aplikasi: satu pintu .dash beserta atribut tema, agar sudut dan gaya kartu sama di semua halaman
+dash: function(isi) { return '<div class="dash"' + ui.temaAttr() + '>' + isi + '</div>'; },
+
 // kerangka kartu halaman: judul (ui.head) + satu kartu isi; nav (opsional, ui.subnav) = menu di sisi kiri isi (halaman detail)
 panel: function(head, body, nav) {
-if (nav) { return '<div class="dash">' + head + '<div class="dt-layout"><aside class="shadow dt-nav">' + nav + '</aside><div class="shadow dt-main">' + body + '</div></div></div>'; }
-return '<div class="dash">' + head + '<div class="row"><div class="col-1-1"><div class="shadow">' + body + '</div></div></div></div>';
+if (nav) { return ui.dash(head + '<div class="dt-layout">' + ui.kartu('', '', nav, { panel: true, tag: 'aside', kelas: 'dt-nav' }) + ui.kartu('', '', body, { panel: true, kelas: 'dt-main' }) + '</div>'); }
+return ui.dash(head + '<div class="row">' + ui.kartu('', '', body, { panel: true, kol: 'col-1-1' }) + '</div>');
 },
 
 // tabs isi halaman detail (antar tabel anak): items = [{t: teks, n: jumlah baris, on: aktif, go: rute navigate}]; gulir mendatar bila sempit

@@ -181,12 +181,12 @@ var beranda = {
             var tTunggu = tunggu.length ? ui.table([{ t: I, k: 'jenis' }, { t: 'Nomor / Nama', k: 'nomor' }], tunggu, 'beranda.controller.buka') : '<p>Tidak ada ' + e(I.toLowerCase()) + ' yang ' + e(beranda.cfg().tungguTeks) + '.</p>';
             var tBaru = ui.table(m.kolTerbaru(), m.terbaru());
             var ct = beranda.cfg().cetak, tCetak = ct && menu.RUTE[ct.menu] ? '<div class="aksi-bar">' + ui.btn(e(ct.teks), 'printer', "navigate('" + e(menu.RUTE[ct.menu]) + "')", true, 'Info') + '</div>' : '';
-            d.gebi('content').innerHTML = '<div class="dash">' + ui.head('Dashboard', 'Ringkasan data') + tCetak +
+            d.gebi('content').innerHTML = ui.dash(ui.head('Dashboard', 'Ringkasan data') + tCetak +
                 '<div class="row" id="stat-cards">' + ui.renderKpi(m.kpi()) + ui.renderKpi(m.kpi2()) + '</div>' +
                 '<div class="row">' + card('col-2-3', 'Grafik', 'chart', e(beranda.cfg().bar.judul), '<div id="bar-chart">' + ui.renderBars(m.bar(), beranda.cfg().bar.satuan) + '</div>') +
                 card('col-1-3', 'Status', 'donat', 'Status ' + e(I), ui.pie(st, warna, m.dokumen().length, I)) + '</div>' +
                 '<div class="row">' + card('col-1-2', 'Menunggu', 'bel', e(I) + ' ' + e(beranda.cfg().tungguTeks) + ' (' + tunggu.length + ')', '<div class="gTable">' + tTunggu + '</div>') +
-                card('col-1-2', 'Terbaru', 'file', e(I) + ' Terbaru', '<div class="gTable">' + tBaru + '</div>') + '</div></div>';
+                card('col-1-2', 'Terbaru', 'file', e(I) + ' Terbaru', '<div class="gTable">' + tBaru + '</div>') + '</div>');
             ui.gambar();
         },
 
@@ -207,9 +207,9 @@ var beranda = {
             var status = ui.kisi(tiles.map(function(t) { return ui.kartuAngka({ icon: t[2], nama: e(t[0]), isi: t[1] }, { aksen: t[3] }); }), 4);
             var hak = '<p>Peran <b>' + e(p.peran) + '</b> dapat membuka' + kelola + ' kelompok menu berikut.</p><ul class="legend">' +
                 akses.map(function(n) { var k = menu.anak(n.id); return '<li onclick="navigate(\'' + e(menu.path(k[0])) + '\')" style="cursor:pointer"><i style="background:' + ui.warna('Aktif') + '"></i><span>' + e(n.nama) + '</span><b>' + k.length + ' halaman</b></li>'; }).join('') + '</ul>';
-            d.gebi('content').innerHTML = '<div class="dash"' + ui.temaAttr() + '>' + ui.head('Profil', 'Akun dan hak akses') + '<div class="pf-layout">' + ui.kartu('person', '', side, { kunci: 'Profil', kelas: 'pf-side tetap' }) +
+            d.gebi('content').innerHTML = ui.dash(ui.head('Profil', 'Akun dan hak akses') + '<div class="pf-layout">' + ui.kartu('person', '', side, { kunci: 'Profil', kelas: 'pf-side tetap' }) +
                 '<div class="pf-body">' + (window.auth && auth.kartuPublik ? auth.kartuPublik() : '') + ui.kartu('chart', istilah + ' di sistem', status, { kelas: 'tetap' }) + ui.kartu('lock', 'Hak akses', hak, { kelas: 'tetap' }) +
-                ui.kartu('file', istilah + ' terbaru', '<div class="gTable">' + ui.table(m.kolTerbaru(), m.terbaru()) + '</div>', { kelas: 'tetap' }) + '</div></div></div>';
+                ui.kartu('file', istilah + ' terbaru', '<div class="gTable">' + ui.table(m.kolTerbaru(), m.terbaru()) + '</div>', { kelas: 'tetap' }) + '</div></div>');
             ui.gambar();
         },
         formProfil: function(p) {
