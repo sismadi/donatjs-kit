@@ -12,6 +12,21 @@ var crud = {
     MAKS_KOLOM: 7,   // kolom tabel inti; selebihnya di drawer
     MAKS_FILTER: 4,
 
+    /* ---- tampilan kartu berkas (appModul[..].kartu = {berkas, teks, kelompok, kelola: [peran]}) ---- */
+    kelola: function(k) { return !!(window.auth && auth.akun() && (k.kelola || []).indexOf(auth.peran()) >= 0); },
+    kartu: function(c) {
+        var k = c.kartu, e = ui.esc, urut = [], per = {};
+        var baris = window.auth && auth.saring ? auth.saring(c.tb, ui.baris(c.tb)) : ui.baris(c.tb);
+        baris.forEach(function(r) { var j = r[k.kelompok] || 'Lainnya'; if (!per[j]) { per[j] = []; urut.push(j); } per[j].push(r); });
+        var satu = function(r) {
+            var url = r[k.berkas] || '', m = /\.([a-z0-9]+)(?:\?|$)/i.exec(url), ekst = m ? m[1].toUpperCase() : 'BERKAS';
+            // pratinjau hanya untuk gambar beralamat aman; gagal dimuat = gambar dibuang
+            var gambar = /^(PNG|JPE?G|GIF|WEBP|SVG|AVIF)$/.test(ekst) && ui.urlAman(url) ? '<img class="kartu-gambar" src="' + e(url) + '" alt="Pratinjau ' + e(r.nama) + '" loading="lazy" onerror="this.remove()">' : '';
+            return ui.kartu('file', e(r.nama), gambar + ui.badge(ekst, 'var(--pColor)') + '<p>' + e(r[k.teks] || '') + '</p><div class="aksi-bar">' + ui.unduh('Unduh', url) + '</div>', { kelas: 'tetap' });
+        };
+        ui.halaman(c.judul, c.sub, urut.length ? urut.map(function(j) { return '<h3>' + e(j) + '</h3>' + ui.kisi(per[j].map(satu)); }).join('') : '<p>Belum ada berkas.</p>');
+    },
+
     buat: function(key, c) {
         var tb = c.tb, e = ui.esc, anak = c.anak || [], M = window[key] = {}, fil = c.filter || ui.filterDasar(tb, crud.MAKS_FILTER);
 
@@ -114,6 +129,8 @@ var crud = {
             view: function() { if (M.st.lv) { M.controller.halaman(); } else { M.controller.lihat(); } },
 
             lihat: function() {
+                // c.kartu: selain peran pengelola (termasuk tamu) melihat kartu berkas, bukan tabel
+                if (c.kartu && !crud.kelola(c.kartu)) { crud.kartu(c); return; }
                 d.gebi('content').innerHTML = ui.listPage(ui.head(c.judul, c.sub || ''),
                     ui.barTabel(ui.filter(M.view.bar()), key, M.view.tabel(), key + '.controller.tambah()'), menu.subnav());
                 ui.tabsFit(); M.controller.draw();

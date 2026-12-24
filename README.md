@@ -114,6 +114,8 @@ Data saja: tanpa fungsi, tanpa penugasan turunan, tanpa tabel `dataset` (tabel a
 
 Rute: `?m_xxx/m_xxx/1` (daftar), `?m_xxx/detail/<id>.<tabelAnak>` (detail). Tabel anak punya kolom `ref` ke induknya.
 
+`kartu` (opsional): halaman tampil sebagai kartu berkas yang bisa diunduh, bukan tabel, untuk tamu dan peran di luar `kelola`. Bentuk: `{"berkas": kolom alamat berkas, "teks": kolom uraian, "kelompok": kolom pengelompokan, "kelola": [peran yang tetap melihat tabel]}`.
+
 ### `appHitung` (kolom hitung)
 
 `appHitung[nama] = { tb, t, fmt?, <satu rumus> }`. `tb` = tabel pemilik baris, `t` = judul kolom, `fmt: "angka"` bila bukan rupiah. Dipakai sebagai `"#nama"` di `cols`, `ringkas`, `terbilang`, laporan, dan KPI.
