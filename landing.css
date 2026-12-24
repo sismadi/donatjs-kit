@@ -145,8 +145,8 @@
 .lp-solo[data-font="serif"] { --f-display: Georgia, "Times New Roman", serif; }
 .lp-solo[data-font="mono"] { --f-display: var(--f-mono); --f-body: var(--f-mono); }
 
-:is(.lp-solo, .dash)[data-sudut="tajam"] { --rKartu: 2px; --rTombol: 2px; --rBesar: 4px; }
-:is(.lp-solo, .dash)[data-sudut="bulat"] { --rKartu: 24px; --rTombol: 999px; --rBesar: 32px; }
+:is(.lp-solo, .dash)[data-sudut="tajam"] { --rKartu: 5px; --rTombol: 2px; --rBesar: 4px; }
+:is(.lp-solo, .dash)[data-sudut="bulat"] { --rKartu: 15px; --rTombol: 999px; --rBesar: 32px; }
 :is(.lp-solo, .dash)[data-sudut] .card, :is(.lp-solo, .dash)[data-sudut] .lp-kode, :is(.lp-solo, .dash)[data-sudut] .lp-tags span, :is(.lp-solo, .dash)[data-sudut] .lp-about li { border-radius: var(--rKartu); }
 :is(.lp-solo, .dash)[data-sudut] .lp-btn, :is(.lp-solo, .dash)[data-sudut] .lp-aksi-sec .lp-btn, :is(.lp-solo, .dash)[data-sudut] .button { border-radius: var(--rTombol); }
 :is(.lp-solo, .dash)[data-sudut] .lp-slider, :is(.lp-solo, .dash)[data-sudut] .lp-cta { border-radius: var(--rBesar); }
