@@ -1285,12 +1285,15 @@ ui.pilihFoto = function(cb, maks) {
             var k = cari1('katalog'), r = M.model.all().filter(function(x) { return x.id == id; })[0]; if (!r) { return; }
             lp.tutupDetail();
             var o = document.createElement('div'), u = String(r[k.kunci]);
+            // alamat tujuan: kunci yang sudah berupa URL dipakai apa adanya, selain itu demo + kunci (sama dengan kartu)
+            var luar = /^https?:\/\//i.test(u), tuju = luar ? u : (A.demo || '') + u;
             o.id = 'lp-detail'; o.className = 'depan konfirm';
             o.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><div class="row modalbar"><span class="kiri">' + e(r.nama) + '</span>' +
                 '<button type="button" class="merah" title="Tutup" onclick="lp.tutupDetail()">x</button></div>' +
                 '<div class="row modalcontent"><div class="info"><small>' + e(r[k.per]) + '</small><p>' + e(r[k.desk]) + '</p>' +
-                (/^https?:\/\//i.test(u) ? '<a href="' + e(u) + '" target="_blank" rel="noopener">Buka sumber</a>' : '') + '</div>' +
-                '<div class="gButton kanan">' + ui.btn('Tutup', 'x', 'lp.tutupDetail()', true, 'Cancel') + '</div></div></div>';
+                (/^https?:\/\//i.test(tuju) ? '<small>' + e(tuju.replace(/^https?:\/\//i, '')) + '</small>' : '') + '</div>' +
+                '<div class="gButton kanan">' + (/^https?:\/\//i.test(tuju) ? ui.btn(e(k.buka || (luar ? 'Buka sumber' : 'Buka halaman')), 'next', M.nama + ".controller.buka('" + e(tuju) + "')", true, 'Info') : '') +
+                ui.btn('Tutup', 'x', 'lp.tutupDetail()', true, 'Cancel') + '</div></div></div>';
             o.onclick = function(ev) { if (ev.target === o) { lp.tutupDetail(); } };
             document.body.appendChild(o);
             lp.alamat('?p=' + M.model.slug(u));
