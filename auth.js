@@ -185,7 +185,8 @@ var auth = {
     },
     // kartu "Profil publik" di halaman Profil (dipanggil beranda.view.profil); kosong bila fitur tidak dipakai
     kartuPublik: function() {
-        var r = auth.akun(), P = window.profilPublik; if (!r || !P) { return ''; }
+        var r = auth.akun(), P = window.profilPublik;
+        if (!r || !P) { return auth.session() ? ui.kartu('person', 'Akun', '<p>' + ui.esc(auth.session().email) + '</p><div class="aksi-bar">' + ui.btn('Keluar', 'prev', 'auth.logout()', true, 'Back') + '</div>', { kelas: 'tetap' }) : ''; }
         var buka = r[P.status] === P.terbuka, e = ui.esc, u = auth.tautan(r[P.slug]);
         return ui.kartu('person', 'Profil publik', '<p>Status: ' + ui.badge(r[P.status] || P.tertutup, ui.warna(buka ? 'Aktif' : 'Nonaktif')) + ' &nbsp; Peran: <b>' + e(auth.label(r[appAkses.peran])) + '</b></p>' +
             (buka ? '<p class="au-tautan"><a href="' + e(u) + '">' + e(u) + '</a></p>' : '<p>Profil ini privat. Hanya Anda yang dapat melihatnya.</p>') +
@@ -320,11 +321,8 @@ var auth = {
         auth.terapkan();
         var kunci = (auth.session() ? auth.session().email : '') + '|' + auth.peran() + '|' + auth.izinDelegasi().join();
         if (auth.ketat() && window.menu && menu.build && auth._menu !== kunci) { auth._menu = kunci; var ul = document.getElementById('leftmenu'); if (ul) { ul.removeAttribute('data-mode'); menu.build(); } }
-        var box = d.gebi('auth-box'); if (!box) return;
-        var s = auth.session(), p = auth.peran();
-        box.innerHTML = s
-            ? '<div class="au-user"><span class="au-ava">' + ui.esc((s.name || '?').charAt(0).toUpperCase()) + '</span><span class="au-name">' + ui.esc(s.name) + (p ? ' <small>(' + ui.esc(p) + ')</small>' : '') + '</span></div><button onclick="auth.logout()">Keluar</button>'
-            : '<button onclick="navigate(\'auth/login/1\')">Masuk / Daftar</button>';
+        // status login tidak ditampilkan di sidebar: Masuk ada di beranda, Keluar di halaman Profil
+        var box = d.gebi('auth-box'); if (box) { box.innerHTML = ''; }
     },
     logout: function() {
         auth.db.del('auth_session');

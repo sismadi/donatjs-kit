@@ -106,7 +106,7 @@ var beranda = {
         var A = beranda.cfg().alur, I = beranda.cfg();
         return [{ tipe: 'kpi' }, { tipe: 'menu', id: 'kelompok', eyebrow: 'Layanan', judul: 'Kelompok menu', teks: 'Pilih kelompok untuk membuka halaman pertamanya; halaman lain ada di menu kiri.' }]
             .concat(A ? [{ tipe: 'langkah', id: 'alur', eyebrow: 'Alur', judul: A.judul, teks: A.teks, langkah: A.langkah }] : [])
-            .concat([{ tipe: 'cta', id: 'mulai', nav: 'Mulai', ikon: 'donat', judul: 'Mulai dari ringkasan hari ini', teks: 'Lihat ' + I.istilah.toLowerCase() + ' yang ' + I.tungguTeks + ' dan angka terbaru.', tombol: [['Buka Dashboard', 'dashboard'], ['Profil Saya', 'profil']] }]);
+            .concat([{ tipe: 'cta', id: 'mulai', nav: 'Mulai', ikon: 'donat', judul: 'Mulai dari ringkasan hari ini', teks: 'Lihat ' + I.istilah.toLowerCase() + ' yang ' + I.tungguTeks + ' dan angka terbaru.', tombol: window.auth ? [beranda.tombolAkun()] : [['Buka Dashboard', 'dashboard'], ['Profil Saya', 'profil']] }]);
     },
     // appBeranda -> bentuk appLanding. Kunci landing (tema, hero, gerak, ikon*, detik, logo, nav, footer, slides, bagian) dibaca apa adanya dari cfg().
     lpCfg: function() {
@@ -116,7 +116,7 @@ var beranda = {
         A.slides = (c.slides || []).map(function(x) { return Object.assign({}, x, { pill: x.pill || appInfo.organisasi }); });
         A.bagian = c.bagian || beranda.bagianBawaan();
         // menu atas: c.nav, atau dari bagian yang punya id (teks tautan = nav | eyebrow | judul)
-        A.nav = c.nav || { tautan: A.bagian.filter(function(b) { return b.id && (b.nav || b.eyebrow || b.judul); }).map(function(b) { return [b.nav || b.eyebrow || b.judul, b.id]; }), tombol: ['Dashboard', 'dashboard'] };
+        A.nav = c.nav || { tautan: A.bagian.filter(function(b) { return b.id && (b.nav || b.eyebrow || b.judul); }).map(function(b) { return [b.nav || b.eyebrow || b.judul, b.id]; }), tombol: beranda.tombolAkun() };
         A.tipe = {
             // angka dari data hidup (kpi appBeranda, atau b.item = spesifikasi KPI); tampil sebagai bagian angka landing
             kpi: function(b, M) {
@@ -136,6 +136,12 @@ var beranda = {
     },
     // instance mesin; dibuat ulang tiap render karena cfg() bergantung peran dan data
     lp: null,
+
+    // tombol akun di beranda: tamu = Masuk (halaman login), sudah masuk = Profil; aplikasi tanpa auth.js tetap Dashboard
+    tombolAkun: function() {
+        if (!window.auth) { return ['Dashboard', 'dashboard']; }
+        return auth.session() ? ['Profil', 'profil'] : ['Masuk', 'auth/login/1'];
+    },
 
     view: {
         // ikon kecil kartu (dibuat aksen.js) diberi warna --aksen kartunya
@@ -163,13 +169,16 @@ var beranda = {
                 var tombol = x.tombol.map(function(t, n) { return '<button type="button" class="lp-btn ' + (n ? 'lp-btn-ghost' : 'lp-btn-accent') + '" onclick="navigate(\'' + e(menu.RUTE[t[1]]) + '\')">' + e(t[0]) + '</button>'; }).join('');
                 return { kelas: x.kelas, isi: '<div class="lp-slide-text"><span class="lp-pill">' + e(x.pill) + '</span><h1>' + e(x.judul) + '</h1><p>' + e(x.teks) + '</p><div class="lp-aksi">' + tombol + '</div></div><div class="lp-slide-art"><span class="lp-ikon"><img data-src="?' + e(x.art) + '/150x150" alt=""></span></div>' };
             });
-            var aksi = '<button type="button" class="lp-btn lp-btn-solid" onclick="navigate(\'' + e(menu.RUTE.dashboard) + '\')">Dashboard</button>';
+            var akun = beranda.tombolAkun(), rute = menu.RUTE[akun[1]] || akun[1];
+            var aksi = '<button type="button" class="lp-btn lp-btn-solid" onclick="navigate(\'' + e(rute) + '\')">' + e(akun[0]) + '</button>';
             d.gebi('content').innerHTML = '<div class="lp">' + ui.navbar(appInfo.nama, [['Layanan', 'kelompok'], ['Alur', 'alur'], ['Mulai', 'mulai']], aksi) + ui.slider(slide, 6) +
                 '<div class="lp-stats">' + angka.map(function(x) { return '<div><b>' + e(x[0]) + '</b><span>' + e(x[1]) + '</span></div>'; }).join('') + '</div>' +
                 '<section class="lp-section" id="kelompok"><h2>Kelompok menu</h2><p class="lp-sub">Pilih kelompok untuk membuka halaman pertamanya; halaman lain ada di menu kiri.</p><div class="lp-grid ' + (kelompok.length > 3 ? 'lp-grid-4' : 'lp-grid-3') + '">' + grup + '</div></section>' +
                 '<section class="lp-section" id="alur"><div class="lp-about"><div><h2>' + e(A.judul) + '</h2><p>' + e(A.teks) + '</p></div>' +
                 '<ul>' + A.langkah.map(function(x) { return '<li><b>' + e(x[0]) + '</b><br><small>' + e(x[1]) + '</small></li>'; }).join('') + '</ul></div></section>' +
-                '<div class="lp-cta" id="mulai"><h2>Mulai dari ringkasan hari ini</h2><p>Lihat ' + e(beranda.cfg().istilah.toLowerCase()) + ' yang ' + e(beranda.cfg().tungguTeks) + ' dan angka terbaru.</p><div><button class="lp-btn lp-btn-accent" onclick="navigate(\'beranda/dashboard/1\')">Buka Dashboard</button><button class="lp-btn lp-btn-ghost" onclick="navigate(\'beranda/profil/1\')">Profil Saya</button></div></div></div>';
+                '<div class="lp-cta" id="mulai"><h2>Mulai dari ringkasan hari ini</h2><p>Lihat ' + e(beranda.cfg().istilah.toLowerCase()) + ' yang ' + e(beranda.cfg().tungguTeks) + ' dan angka terbaru.</p><div>' + (window.auth
+                    ? '<button class="lp-btn lp-btn-accent" onclick="navigate(\'' + e(rute) + '\')">' + e(akun[0]) + '</button>'
+                    : '<button class="lp-btn lp-btn-accent" onclick="navigate(\'beranda/dashboard/1\')">Buka Dashboard</button><button class="lp-btn lp-btn-ghost" onclick="navigate(\'beranda/profil/1\')">Profil Saya</button>') + '</div></div></div>';
             ui.gambar(); ui.sliderMulai();
         },
 

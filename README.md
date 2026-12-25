@@ -321,7 +321,7 @@ Batasan: tanpa `simpan`, keranjang hanya di memori (hilang saat halaman dimuat u
 
 ### `auth` (login demo, opsional)
 
-`auth.js` menyediakan rute `auth/login/1`, `auth/register/1`, dan `auth/forgot/1`, dengan captcha hitung sederhana. Aktif sebagai penjaga halaman bila `appInfo.login` bernilai `true`; elemen `#auth-box` di sidebar menampilkan tombol Masuk/Keluar bila ada.
+`auth.js` menyediakan rute `auth/login/1`, `auth/register/1`, dan `auth/forgot/1`, dengan captcha hitung sederhana. Aktif sebagai penjaga halaman bila `appInfo.login` bernilai `true`; tombol di beranda menjadi "Masuk" untuk tamu dan "Profil" setelah login; Keluar ada di halaman Profil. Sidebar tidak menampilkan status login.
 
 **Hanya untuk demo dan prototipe.** Akun, sesi, dan kode reset disimpan di `localStorage` peramban (kata sandi di-hash SHA-256 bergaram, kunci berawalan `appInfo.prefix`); kode reset ditampilkan di layar karena tidak ada email. Ini bukan kontrol akses yang aman: siapa pun yang bisa membuka konsol peramban bisa melewatinya, dan tiap perangkat punya akun sendiri. Login dan hak akses sungguhan memerlukan server dan ada di luar lingkup kit.
 
