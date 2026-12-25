@@ -926,6 +926,37 @@ ui.gulir = function(id) {
     var el = d.gebi(id); if (el) { el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
 };
 
+// garis indikator di tepi atas + tombol kembali ke atas untuk semua aplikasi. Matikan: appInfo.gulir = false (config.js).
+// Dilewati bila halaman sudah membawa versi tanam (.gulir-bar).
+ui.gulirPasang = function() {
+    if ((window.appInfo && appInfo.gulir === false) || document.querySelector('.gulir-garis, .gulir-bar')) { return; }
+    document.body.insertAdjacentHTML('beforeend', '<div class="gulir-garis" aria-hidden="true"></div>' +
+        '<button type="button" class="gulir-atas" aria-label="Kembali ke atas" title="Kembali ke atas"><img data-src="?prev/20x20/white" alt=""></button>');
+    var garis = document.querySelector('.gulir-garis'), tombol = document.querySelector('.gulir-atas');
+    var akar = document.scrollingElement || document.documentElement, wadah = akar, antre = false;
+    function perbarui() {
+        antre = false;
+        var sisa = wadah.scrollHeight - wadah.clientHeight;
+        garis.style.transform = 'scaleX(' + (sisa > 0 ? Math.min(1, Math.max(0, wadah.scrollTop / sisa)) : 0) + ')';
+        tombol.classList.toggle('tampil', wadah.scrollTop > 300);
+    }
+    function jadwal() { if (!antre) { antre = true; requestAnimationFrame(perbarui); } }
+    // capture: ikut menangkap gulir wadah halaman (.main, .content); gulir drawer, menu, dan tabel diabaikan
+    document.addEventListener('scroll', function(e) {
+        var t = e.target;
+        if (t === document) { wadah = akar; } else if (t.id === 'main' || t.id === 'content') { wadah = t; } else { return; }
+        jadwal();
+    }, { capture: true, passive: true });
+    window.addEventListener('resize', jadwal);
+    // tinggi halaman berubah setelah pindah rute atau katalog difilter
+    if (window.ResizeObserver) { new ResizeObserver(jadwal).observe(document.getElementById('main') || document.body); }
+    tombol.addEventListener('click', function() {
+        wadah.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    jadwal();
+};
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', ui.gulirPasang); } else { ui.gulirPasang(); }
+
 // gambar avatar: foto pengguna bila ada, selain itu inisial (ui.initial)
 ui.avatar = function(nama, foto) { return foto || ui.initial(nama); };
 // pilih gambar dari perangkat, kecilkan (sisi terpanjang maks px, JPEG) lalu cb(dataURL); berkas bukan gambar ditolak
