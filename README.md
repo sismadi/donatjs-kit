@@ -325,6 +325,22 @@ Batasan: tanpa `simpan`, keranjang hanya di memori (hilang saat halaman dimuat u
 
 **Hanya untuk demo dan prototipe.** Akun, sesi, dan kode reset disimpan di `localStorage` peramban (kata sandi di-hash SHA-256 bergaram, kunci berawalan `appInfo.prefix`); kode reset ditampilkan di layar karena tidak ada email. Ini bukan kontrol akses yang aman: siapa pun yang bisa membuka konsol peramban bisa melewatinya, dan tiap perangkat punya akun sendiri. Login dan hak akses sungguhan memerlukan server dan ada di luar lingkup kit.
 
+### SSO (opsional, `appSso`)
+
+Bagian dari `auth.js`; aktif hanya bila `config.js` memuat `appSso`. Tanpa `appSso` perilaku login tidak berubah.
+
+| Kunci | Sisi | Isi |
+| --- | --- | --- |
+| `server`, `slug`, `app` | klien | alamat server SSO, slug terdaftar, kode aplikasi. Login dialihkan ke `server?auth/login/<slug>`; sesi di `sessionStorage` |
+| `peranDitolak` | klien | peran yang hanya boleh login lokal (`?auth/login/lokal`) |
+| `klien` | penerbit | `{"<slug>": {"app": "KODE", "url": "https://..."}}` |
+| `tunggu`, `umur` | penerbit | batas menunggu login (bawaan 600000 ms) dan umur token (60000 ms) |
+| `tabel` | penerbit | nama tabel `{"aplikasi": "...", "akses": "..."}` bila berbeda |
+
+Penerbit juga mengenal `?login` (alamat pendek) dan `?logout=<slug>`. Halaman portal: `appModul[..].kartu = {..., "portal": true, "kelola": []}` di atas tabel aplikasi (`kode`, `nama`, `status`) dan akses (`pengguna_id`, `aplikasi_id`, `tgl`, `sampai`, `status`).
+
+**Hanya untuk demo:** token tidak bertanda tangan sehingga bisa dipalsukan.
+
 ### LMS dan hak akses (opsional)
 
 Modul tambahan, dimuat hanya oleh aplikasi yang memerlukan: `lms.js` (kursus, ujian, sertifikat; `appLms`), `pesan.js` (pesan internal), `kinerja.js` (laporan kinerja dosen). Urutan `<script>`: `kinerja.js` dan `pesan.js` setelah `laporan.js`; lalu `beranda.js`, `notif.js`, `auth.js`, `lms.js`, `menu.js`. `auth.js` harus dimuat setelah `app.js`, `<aplikasi>.data.js`, dan `config.js`.

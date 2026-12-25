@@ -14,7 +14,19 @@ var crud = {
 
     /* ---- tampilan kartu berkas (appModul[..].kartu = {berkas, teks, kelompok, kelola: [peran]}) ---- */
     kelola: function(k) { return !!(window.auth && auth.akun() && (k.kelola || []).indexOf(auth.peran()) >= 0); },
+    // kartu portal SSO (kartu.portal: true): hanya aplikasi yang boleh dibuka, tombol Buka
+    portal: function(c) {
+        var e = ui.esc, orang = auth.akun();
+        var rows = ui.baris(c.tb).filter(function(a) { return auth.sso.boleh(a, orang); });
+        var satu = function(a) {
+            var k = auth.sso.dari(a.kode), url = k ? k.url + '?auth/login/1' : String(a[c.kartu.berkas] || '');
+            var tombol = ui.urlAman(url) ? '<a class="' + css.button + '" href="' + e(url) + '">Buka</a>' : '';
+            return ui.kartu('database', e(a.nama), '<p>' + e(a[c.kartu.teks] || '') + '</p><div class="aksi-bar">' + tombol + '</div>', { kelas: 'tetap' });
+        };
+        ui.halaman(c.judul, c.sub, rows.length ? ui.kisi(rows.map(satu)) : '<p>Belum ada aplikasi yang bisa Anda buka. Minta akses lewat menu Pesan.</p>');
+    },
     kartu: function(c) {
+        if (c.kartu.portal && window.auth && auth.sso.penerbit()) { return crud.portal(c); }
         var k = c.kartu, e = ui.esc, urut = [], per = {};
         var baris = window.auth && auth.saring ? auth.saring(c.tb, ui.baris(c.tb)) : ui.baris(c.tb);
         baris.forEach(function(r) { var j = r[k.kelompok] || 'Lainnya'; if (!per[j]) { per[j] = []; urut.push(j); } per[j].push(r); });

@@ -1,8 +1,9 @@
 log=console.log.bind(window.console);
-var kitVersi = '2026-12-25a'; // naikkan tiap kit diunggah; muncul di Console agar mudah memastikan versi kit yang termuat
+var kitVersi = '2026-12-25b'; // naikkan tiap kit diunggah; muncul di Console agar mudah memastikan versi kit yang termuat
 log('donat', kitVersi);
 
 url=function(id){
+    if (window.auth && auth.sso && auth.sso.saring()) return; // SSO penerbit (appSso)
     var slug = window.location.search.replace("?", "").toLowerCase();
     if(!slug) slug = "beranda/beranda/1"; // Default route
     let [app, func, param] = slug.split("/");

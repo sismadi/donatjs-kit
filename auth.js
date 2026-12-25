@@ -17,12 +17,143 @@ var auth = {
     /* ---------- penyimpanan ---------- */
     db: {
         kunci: function(k) { return ((window.appInfo && appInfo.prefix) ? appInfo.prefix + '.' : '') + k; },
-        get: function(k, def) { try { var v = window.localStorage.getItem(auth.db.kunci(k)); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
-        set: function(k, v) { try { window.localStorage.setItem(auth.db.kunci(k), JSON.stringify(v)); return true; } catch (e) { return false; } },
-        del: function(k) { try { window.localStorage.removeItem(auth.db.kunci(k)); } catch (e) {} }
+        // aplikasi klien SSO (appSso.server): sesi login hanya hidup selama tab terbuka
+        toko: function(k) { return k === 'auth_session' && window.appSso && appSso.server ? window.sessionStorage : window.localStorage; },
+        get: function(k, def) { try { var v = auth.db.toko(k).getItem(auth.db.kunci(k)); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
+        set: function(k, v) { try { auth.db.toko(k).setItem(auth.db.kunci(k), JSON.stringify(v)); return true; } catch (e) { return false; } },
+        del: function(k) { try { auth.db.toko(k).removeItem(auth.db.kunci(k)); } catch (e) {} }
     },
     users: function() { return auth.db.get('auth_users', []); },
     session: function() { return auth.db.get('auth_session', null); },
+
+    /* ---------- SSO (appSso, opsional; tanpa appSso tidak ada yang berubah) ----------
+       Klien:    appSso = { server, slug, app, peranDitolak? }  -> login dialihkan ke server, sesi dibuat dari token.
+       Penerbit: appSso = { klien: { <slug>: { app, url } }, tunggu?, umur?, tabel?: { aplikasi, akses } }
+       HANYA untuk demo: token TIDAK bertanda tangan, jadi bisa dipalsukan. Token bertanda tangan memerlukan server. */
+    sso: {
+        MINTA: 'sso.minta',   // penerbit: permintaan masuk yang menunggu login
+        STATE: 'sso.state',   // klien: penanda sekali pakai
+        token: null,          // klien: token dari alamat, dibaca saat berkas dimuat
+        klien: function() { return !!(window.appSso && appSso.server); },
+        penerbit: function() { return !!(window.appSso && appSso.klien); },
+        ingat: function(k, v) {
+            try {
+                if (v === undefined) { return JSON.parse(sessionStorage.getItem(k)); }
+                if (v === null) { sessionStorage.removeItem(k); } else { sessionStorage.setItem(k, JSON.stringify(v)); }
+                return true;
+            } catch (e) { return null; }
+        },
+        kode: function(o) {
+            var s = '';
+            new TextEncoder().encode(JSON.stringify(o)).forEach(function(x) { s += String.fromCharCode(x); });
+            return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        },
+        urai: function(t) {
+            var b = atob(t.replace(/-/g, '+').replace(/_/g, '/'));
+            return JSON.parse(new TextDecoder().decode(Uint8Array.from(b, function(c) { return c.charCodeAt(0); })));
+        },
+        tabel: function(k) { return (appSso.tabel && appSso.tabel[k]) || k; },
+        slug: function(s) { return Object.prototype.hasOwnProperty.call(appSso.klien, s) ? appSso.klien[s] : null; },
+        // klien terdaftar menurut kode aplikasi
+        dari: function(kode) { return Object.keys(appSso.klien).map(auth.sso.slug).filter(function(k) { return k.app === kode; })[0] || null; },
+        aplikasi: function(kode) { return ui.baris(auth.sso.tabel('aplikasi')).filter(function(a) { return a.kode === kode; })[0] || null; },
+        // aplikasi Aktif, dan pengguna admin atau punya akses Aktif yang masih berlaku
+        boleh: function(app, orang) {
+            var hari = auth.hariIni();
+            if (!app || !orang || app.status !== 'Aktif' || orang.status === 'Nonaktif') { return false; }
+            if (orang[appAkses.peran] === appAkses.admin) { return true; }
+            return ui.baris(auth.sso.tabel('akses')).some(function(x) {
+                return x.pengguna_id == orang.id && x.aplikasi_id == app.id && x.status === 'Aktif' && (!x.tgl || x.tgl <= hari) && (!x.sampai || x.sampai >= hari);
+            });
+        },
+        // penerbit: kirim token untuk permintaan tertunda; true = halaman sudah ditangani
+        proses: function() {
+            var S = auth.sso, m = S.ingat(S.MINTA); if (!m) { return false; }
+            if (Date.now() - m.at > (appSso.tunggu || 600000)) { S.ingat(S.MINTA, null); return false; }
+            if (!auth.session()) { return false; }
+            var orang = auth.akun(), k = S.dari(m.app);
+            S.ingat(S.MINTA, null);
+            if (!k || !S.boleh(S.aplikasi(m.app), orang)) {
+                auth.renderBox();
+                d.gebi('content').innerHTML = ui.panel(ui.head('Akses ditolak', ui.esc(m.app)),
+                    '<p>Akun ' + ui.esc(auth.session().email) + ' belum punya akses aktif ke aplikasi ini.</p><div class="aksi-bar">' +
+                    ui.btn('Ke Beranda', 'house', "navigate('" + auth.rute.beranda + "')", true, 'Info') + ui.btn('Ganti akun', 'prev', 'auth.logout()', true, 'Back') + '</div>');
+                ui.gambar();
+                return true;
+            }
+            var token = S.kode({ iss: location.origin, aud: m.app, email: auth.session().email, nama: orang.nama, state: m.state, exp: Date.now() + (appSso.umur || 60000) });
+            // alamat tujuan hanya dari appSso.klien, tidak pernah dari URL permintaan
+            location.replace(k.url + '?auth/sso/1#sso=' + token);
+            return true;
+        },
+        // penerbit: dipanggil script.js url() sebelum rute dibaca; true = jangan teruskan
+        saring: function() {
+            var S = auth.sso; if (!S.penerbit()) { return false; }
+            var keluar = /^\?logout(?:=([a-z0-9-]+))?$/.exec(location.search);
+            if (keluar) {
+                S.ingat(S.MINTA, null); auth.db.del('auth_session');
+                var k = keluar[1] && S.slug(keluar[1]);
+                if (k) { location.replace(k.url + '?' + auth.rute.beranda); return true; }
+                history.replaceState(null, '', '?' + auth.rute.beranda);
+            }
+            if (location.search === '?login') { history.replaceState(null, '', '?' + auth.rute.setelah); } // alamat pendek portal
+            if (location.search === '?' + auth.rute.beranda) { S.ingat(S.MINTA, null); } // batal masuk ke aplikasi
+            return S.proses();
+        },
+        // penerbit: ?auth/login/<slug>
+        minta: function(slug, form) {
+            var S = auth.sso, k = S.slug(slug);
+            if (!k) { return auth.shell('Aplikasi tidak terdaftar', 'Slug "' + ui.esc(slug) + '" tidak ada di daftar SSO.', ''); }
+            var h = /^#state=([a-f0-9]{32})$/.exec(location.hash), m = S.ingat(S.MINTA);
+            if (h) {
+                m = { app: k.app, state: h[1], at: Date.now() };
+                S.ingat(S.MINTA, m);
+                history.replaceState(null, '', location.pathname + location.search);
+            }
+            // dibuka langsung (tanpa state): mulai dari aplikasinya, yang kembali ke sini membawa state
+            if (!m || m.app !== k.app) { return location.replace(k.url + '?auth/login/1'); }
+            if (S.proses()) { return; }
+            var a = S.aplikasi(k.app);
+            form(a ? 'Masuk untuk melanjutkan ke ' + a.nama + '.' : '');
+        },
+        // klien: alihkan ke server; false = tidak bisa (pakai form lokal)
+        alihkan: function() {
+            var S = auth.sso, state = auth.rand(16);
+            if (!S.ingat(S.STATE, state)) { return false; }
+            location.replace(appSso.server + '?auth/login/' + encodeURIComponent(appSso.slug) + '#state=' + state);
+            return true;
+        },
+        gagal: function(pesan) {
+            auth.shell('Login SSO gagal', ui.esc(pesan), '<p class="au-links"><a href="?auth/login/1">Coba lagi</a><a href="?auth/login/lokal">Login lokal</a></p>');
+        },
+        // klien: ?auth/sso/1#sso=<token>
+        terima: function() {
+            var S = auth.sso, t, state;
+            if (auth.session()) { return navigate(auth.rute.setelah); }
+            try { state = S.ingat(S.STATE); S.ingat(S.STATE, null); t = S.urai(S.token); }
+            catch (e) { return S.gagal('Token tidak ada atau rusak.'); }
+            S.token = null;
+            var email = String(t.email || '').toLowerCase(), nama = String(t.nama || email);
+            if (!state || t.state !== state) { return S.gagal('Permintaan login tidak cocok.'); }
+            if (t.iss !== new URL(appSso.server).origin || t.aud !== appSso.app) { return S.gagal('Token bukan untuk aplikasi ini.'); }
+            if (!(t.exp > Date.now())) { return S.gagal('Token sudah kedaluwarsa.'); }
+            if (!email) { return S.gagal('Token tanpa email.'); }
+            var baris = ui.baris(appAkses.tb).filter(function(r) { return String(r[appAkses.email]).toLowerCase() === email; })[0];
+            if (baris && baris.status === 'Nonaktif') { return S.gagal('Akun ini dinonaktifkan.'); }
+            // token tidak bertanda tangan: peran istimewa tidak boleh lewat SSO
+            if (baris && (appSso.peranDitolak || []).indexOf(baris[appAkses.peran]) >= 0) { return S.gagal('Peran ' + baris[appAkses.peran] + ' harus memakai login lokal.'); }
+            auth.buatPengguna(nama, email, function() {
+                auth.db.set('auth_session', { email: email, name: nama, at: Date.now() });
+                navigate(auth.izin('beranda', 'dashboard') ? auth.rute.setelah : auth.rute.beranda);
+            });
+        },
+        // saat dimuat: ambil token lalu hapus dari alamat
+        mulai: function() {
+            if (!auth.sso.klien()) { return; }
+            var h = /^#sso=([A-Za-z0-9_-]+)$/.exec(location.hash);
+            if (h) { auth.sso.token = h[1]; history.replaceState(null, '', location.pathname + location.search); }
+        }
+    },
 
     /* ---------- peran ---------- */
     // baris pengguna untuk akun yang sedang login (null bila tidak ada)
@@ -326,6 +457,8 @@ var auth = {
     },
     logout: function() {
         auth.db.del('auth_session');
+        // klien SSO: akhiri juga sesi di server, lalu kembali ke aplikasi ini
+        if (auth.sso.klien()) { return location.assign(appSso.server + '?logout=' + encodeURIComponent(appSso.slug)); }
         d.info('Anda sudah keluar');
         navigate(auth.rute.beranda);
     },
@@ -442,10 +575,13 @@ var auth = {
             }
             auth.shell(e(r.nama), e(auth.label(r[A.peran])), ui.detail(pairs.concat(auth.daftarKontak(r))) + (kirim ? '<div class="aksi-bar" style="margin-top:12px">' + kirim + '</div>' : '') + rin, '720px');
         },
-        login: function() {
+        sso: function() { if (auth.sso.klien()) { auth.sso.terima(); } else { navigate(auth.rute.beranda); } },
+        login: function(param) {
+            if (auth.sso.klien() && param !== 'lokal' && auth.sso.alihkan()) { return; }
+            var form = function(sub) {
             var demo = window.appAkses && appAkses.akunDemo ? '<div class="au-demo"><b>Akun demo:</b><br>' + appAkses.akunDemo.map(function(x) {
                 return ui.esc(x.peran) + ': ' + ui.esc(x.email) + ' / ' + ui.esc(x.password); }).join('<br>') + '</div>' : '';
-            auth.shell('Masuk', 'Masuk untuk melanjutkan ke dashboard Anda.', demo +
+            auth.shell('Masuk', ui.esc(sub || 'Masuk untuk melanjutkan ke dashboard Anda.'), demo +
                 '<form class="au-form" novalidate onsubmit="return auth.login(event)">' +
                 auth.field('au-email', 'Email', 'email', 'username') +
                 auth.field('au-pw', 'Password', 'password', 'current-password', 'data-pw="1"') +
@@ -453,6 +589,9 @@ var auth = {
                 '<button class="au-btn" type="submit">Masuk</button></form>' +
                 '<p class="au-links"><a href="javascript:void(0)" onclick="navigate(\'auth/forgot/1\')">Lupa password?</a>' +
                 '<span>Belum punya akun? <a href="javascript:void(0)" onclick="navigate(\'auth/register/1\')">Daftar</a></span></p>');
+            };
+            if (auth.sso.penerbit() && param && param !== '1' && param !== 'lokal') { return auth.sso.minta(param, form); }
+            form();
         },
         register: function() {
             auth.shell('Buat akun', 'Daftar gratis, hanya butuh satu menit.',
@@ -501,3 +640,4 @@ if (window.appAkses && window.d && d.service && d.service.req) {
 }
 // jalankan setelah dataset.js, *.data.js, dan config.js termuat
 auth.lengkapiKolom();
+auth.sso.mulai();
