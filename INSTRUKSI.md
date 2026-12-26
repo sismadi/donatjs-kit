@@ -53,7 +53,7 @@ Contoh acuan: `kasir/`, `perpustakaan/`, dan `landing/`. Mulai aplikasi baru den
 - Semua teks dinamis di HTML lewat `ui.esc`. Tanpa inline script.
 - SPA: navigasi lewat `navigate()` dan `url()`; setiap halaman bisa di-bookmark, tombol Back berfungsi.
 - Mobile first. Breakpoint yang ada: <= 450 px bar bawah, 451-700 px bar atas, <= 900 px menu kiri jadi tabs. Jangan menambah breakpoint tanpa alasan. Uji di 390 px dan desktop.
-- PWA: baru berisi meta di `index.html`. Manifest dan service worker dibuat hanya bila diminta, sebagai berkas bersama di `kit/` (bagian 8).
+- PWA (hanya bila diminta): `pwa.js` di `index.html` setelah `config.js`, plus `sw.js` satu baris di folder aplikasi (satu-satunya pengecualian aturan tiga berkas). Lihat `README.md` kit.
 - Semua cetak lewat `kit/cetak/`; dilarang memanggil `window.print()` di luar `cetak.controller.cetak`.
 
 ## 4. Resep: apa yang ditulis untuk fitur apa

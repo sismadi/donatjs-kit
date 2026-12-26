@@ -360,6 +360,16 @@ Modul tambahan, dimuat hanya oleh aplikasi yang memerlukan: `lms.js` (kursus, uj
 
 Semua pembatasan hanya di antarmuka (peramban), bukan keamanan server.
 
+### PWA (opsional)
+
+Aplikasi bisa dipasang ke layar utama dan dibuka offline.
+
+1. Di `index.html`, setelah `config.js`: `<script src="https://kit.donat.id/pwa.js?v=2026-12-26a" defer></script>`
+2. Di folder aplikasi, berkas `sw.js` berisi satu baris: `importScripts('https://kit.donat.id/pwa/sw-kit.js');`
+3. Opsional di `config.js`: `appInfo.pwa = { "namaPendek": "", "warna": "", "latar": "", "ikon": { "192": "", "512": "", "maskable": "" } }` (tulis sebagai kunci `pwa` di dalam `appInfo`). `"pwa": false` mematikan dan membersihkan cache.
+
+Aplikasi harus disajikan lewat HTTPS (atau `localhost`), dan kit harus mengirim header CORS. Offline berlaku setelah satu kali kunjungan saat online; data tetap di `localStorage` dan tidak disinkronkan.
+
 ## Pola yang dicontohkan
 
 | Pola | `kasir/` | `perpustakaan/` |
@@ -383,7 +393,7 @@ Opsi `tema` dan `hero` (palet, font, sudut, kartu, layout hero, foto hero) juga 
 ## Catatan
 
 - CSV memakai pemisah titik koma, UTF-8 dengan BOM; impor mengenali koma, titik koma, tab, dan CSV Excel lama. Batas impor 500 baris dan 1 MB per berkas (`ui.csv.MAKS`).
-- `apple-touch-icon` di `index.html` menunjuk ke `donat.id`; ganti dengan ikon aplikasi saat membuat PWA (manifest dan service worker belum ada).
+- PWA: lihat bagian `PWA (opsional)`.
 - Di luar lingkup kit: backend, login dan hak akses, audit trail, upload berkas, ekspor PDF/Excel, integrasi API, perhitungan yang mengubah data antar tabel (mis. stok otomatis), denda otomatis dari tanggal.
 - Asal kit: diturunkan dari DonatJS Kit; lapisan proyek lama (`app.data.js`, `menu.data.js`, `dataset.js`, `hitung.js`, `laporan.js`, `beranda.js`, `notif.js`) kini generik atau digabung ke `config.js` dan `<aplikasi>.data.js`.
 
