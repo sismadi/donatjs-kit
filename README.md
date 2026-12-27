@@ -33,6 +33,8 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md).
 - **Aksen warna dan latar gen.js** (`aksen.js`): skrip biasa (bukan modul, jadi aman dimuat lintas domain tanpa CORS), dimuat paling akhir dengan `defer` setelah `svg/gen.data.js` dan `svg/gen.js`; dibaca dari `appAksen` dan `appAksenPalet` di `config.js`. Matikan sementara dengan `?polos`. Manual `latar: []`: `README-latar.md`.
 - **PWA** (opsional, `pwa.js` + `pwa/sw-kit.js`): bisa dipasang ke layar utama dan dibuka offline.
 - **Login demo dan SSO** (opsional, `auth.js`): masuk, daftar, lupa password, peran; satu aplikasi bisa menjadi penerbit SSO untuk aplikasi lain.
+- **Penunjuk gulir**: garis posisi di tepi atas dan tombol kembali ke atas (muncul setelah digulir 300 px), aktif di semua aplikasi; matikan dengan `appInfo.gulir: false`.
+- **LMS, pesan, dan kinerja** (opsional, `lms.js`, `pesan.js`, `kinerja.js`): kursus, ujian, sertifikat, pesan internal, dan laporan kinerja dosen.
 
 ## Membuat aplikasi baru
 
@@ -101,6 +103,7 @@ Data saja: tanpa fungsi, tanpa penugasan turunan, tanpa tabel `dataset` (tabel a
 | `profil` | bawaan profil: `nama`, `jabatan`, `peran`, `unit`, `email`, `telepon`, `bio` |
 | `login` | (opsional) `true` = semua halaman selain `auth` hanya terbuka setelah masuk (`auth.js`); lihat bagian `auth` di bawah |
 | `pwa` | (opsional) pengaturan PWA, atau `false` untuk mematikan; lihat bagian [PWA](#pwa-opsional) |
+| `gulir` | (opsional) `false` mematikan garis penunjuk gulir dan tombol kembali ke atas |
 | `qris` | (opsional) berkas gambar QRIS statis toko untuk pembayaran QRIS di `appKatalog`; kosong = kotak penanda |
 
 ### `appModul` (halaman daftar)
@@ -156,7 +159,22 @@ Tombol Cetak tabel (`?cetak/tabel/<id>`) ada di setiap tabel tanpa konfigurasi.
 - `per`: kolom pengelompok. `ref` = satu baris per baris tabel acuan (termasuk yang kosong), `date` = per bulan (`MM/YYYY`), `option` = per nilai.
 - `pJudul`: judul kolom pengelompok (bawaan dari nama kolom).
 - `kolom`: `[[judul, kolom?]]`. Tanpa kolom = banyak baris; dengan nama kolom atau `"#hitungan"` = jumlahnya.
-- `chip`: kolom `option` penyaring; param rute = nilai huruf kecil atau `semua`.
+- `chip`: kolom `option` atau `ref` penyaring; param rute = nilai (untuk `ref`, id) dalam huruf kecil, atau `semua`.
+
+Kunci tambahan (opsional):
+
+| Kunci | Arti | Bawaan |
+| --- | --- | --- |
+| `grup` | nama kelompok; laporan sekelompok bisa dipilih lewat chip jenis laporan | tanpa |
+| `awal` | `true` pada laporan yang menjadi entri menu kelompoknya | laporan pertama di kelompok |
+| `singkat` | teks chip jenis laporan | `judul` |
+| `lbl` | daftar kolom yang digabung menjadi nama kelompok (mis. kode dan nama), menggantikan nilai `per` | tanpa |
+| `tgl` | kolom tanggal untuk filter periode; `"kolomRef.kolom"` = tanggal dari tabel induk; `false` = tanpa periode | `per` bila bertipe `date`, atau kolom `tgl` |
+| `rinci` | kolom daftar dokumen di panel samping (muncul saat baris diklik) | kolom `appModul` tabel itu, atau kolom dasar |
+
+Setiap laporan punya pencarian, urutan (nama, nilai terbesar, nilai terkecil), baris Total, serta Ekspor CSV dan Cetak. Filter periode: semua, hari ini, 7 atau 30 hari terakhir, bulan ini, bulan lalu, kuartal ini, tahun ini, tahun lalu, atau rentang tanggal.
+
+Untuk kelompok laporan, `menuData.rute` cukup satu entri per kelompok. Param rute boleh `<laporan>.<chip>` untuk membuka laporan lain di kelompok yang sama.
 
 ### `appBeranda` (landing, dashboard, profil, notifikasi)
 
@@ -320,6 +338,23 @@ Opsi toko (semua opsional):
 | `kegiatan[].wajib` | kolom form yang tidak boleh kosong |
 | `kegiatan[].untukSemua` | bersama `login`: setiap akun yang masuk boleh membuat transaksi ini; ubah dan hapus tetap mengikuti `appAkses` |
 
+**Kegiatan** (opsional). Tanpa `appKatalog.kegiatan`, keranjang bekerja sebagai kasir biasa. Dengan `kegiatan`, pengguna memilih jenis transaksi (jual, beli, retur, mutasi, dan sebagainya) di drawer keranjang, dan isinya disimpan ke tabel kegiatan itu. Rute `katalog/katalog/<nama>` membuka kegiatan tertentu.
+
+| Kunci `kegiatan[]` | Arti |
+| --- | --- |
+| `nama`, `ikon` | label dan ikon pilihan |
+| `bayar` | `true` = kegiatan kasir (Tunai/QRIS, uang diterima, kembalian); tabel, status, awalan, dan cetak diambil dari `keranjang` kecuali ditulis lagi |
+| `induk`, `item`, `awalan`, `status`, `cetak` | tabel transaksi, tabel rincian, awalan nomor, status awal, dan kunci `appCetak` |
+| `harga` | `true` = harga produk (tetap), `"edit"` = bisa diubah di keranjang, `false` = tanpa harga |
+| `isi` | `{kolom: nilai}` nilai tetap untuk tabel induk |
+| `form` | kolom induk yang diisi di keranjang |
+| `saring` | pembatas pilihan `ref`, mis. `{"pelanggan_id": {"kategori": "Pelanggan"}}` |
+| `opsional` | kolom `form` yang boleh kosong (kolom `ref` dan `option` lain wajib) |
+| `satu` | kolom `form` yang minimal salah satunya harus diisi |
+| `modul` | halaman daftar yang dibuka lewat tombol setelah simpan |
+
+`appKatalog.catat = {"kegiatan": kolom, "ringkasan": kolom}` (opsional): setiap kegiatan juga tercatat di `keranjang.induk`; kegiatan selain bayar ditulis sebagai satu baris berisi nomor dokumen dan ringkasan. Kedua kolom ada di tabel `keranjang.induk`.
+
 Batasan: tanpa `simpan`, keranjang hanya di memori (hilang saat halaman dimuat ulang); pembayaran QRIS dikonfirmasi manual oleh kasir; stok tidak dikurangi otomatis (di luar lingkup kit). Menyimpan lewat `d.service.req`, jadi mengikuti mode offline atau API host.
 
 ### `auth` (login demo, opsional)
@@ -382,6 +417,9 @@ Modul tambahan, dimuat hanya oleh aplikasi yang memerlukan: `lms.js` (kursus, uj
 
 | Kunci | Isi |
 | --- | --- |
+| `appAkses.tb`, `.email`, `.peran` | tabel pengguna, serta nama kolom email dan peran di tabel itu |
+| `appAkses.bawaan` | peran untuk akun baru atau akun tanpa baris pengguna |
+| `appAkses.akunDemo` | `[{peran, email, nama, password}]`: akun dibuat saat halaman dimuat dan ditampilkan di halaman Masuk. **Hanya demo**: kata sandi terbuka, hapus sebelum produksi |
 | `appAkses.ketat` | `true` = menu disaring, rute ditolak, penulisan diperiksa. Otomatis aktif bila ada `admin`, `bebas`, `delegasi`, `milik`, atau `lihat` |
 | `appAkses.admin` | nama peran admin |
 | `appAkses.bebas` | rute tanpa login, `["modul/fungsi"]` |
@@ -389,11 +427,35 @@ Modul tambahan, dimuat hanya oleh aplikasi yang memerlukan: `lms.js` (kursus, uj
 | `appAkses.delegasi` | `{tb, akun, izin, sampai, untuk, peta}`: hak sementara |
 | `appBeranda.peran` | menimpa `appBeranda` per peran (`tamu` atau nama peran) |
 | `appBeranda.cetak` | `{teks, menu}`: tombol cetak di dashboard |
+| `profilPublik.slug`, `.status`, `.bio` | nama kolom alamat profil, status tampil, dan bio (bawaan `bio`) |
+| `profilPublik.terbuka`, `.tertutup` | nilai `status` untuk profil yang dibagikan dan yang privat; akun baru privat |
+| `profilPublik.tampil` | kolom yang tampil di profil publik (`?auth/publik/<slug>`) |
+| `profilPublik.peserta` | kolom di baris pengguna yang dipakai mencocokkan `rincian` |
 | `profilPublik.pesan` | nama kolom izin dikirimi pesan |
 | `profilPublik.kontak` | `[{k, label, jenis: email\|telepon\|url\|sosial, basis?, contoh?}]` |
-| `profilPublik.rincian` | satu rincian, atau per peran |
+| `profilPublik.rincian` | `{tb, fk, kolom, saring?, judul?}`: baris `tb` yang `fk`-nya sama dengan nilai `peserta`; satu rincian, atau per peran |
 
 Semua pembatasan hanya di antarmuka (peramban), bukan keamanan server.
+
+#### LMS (`appLms`)
+
+`appLms = { kursus, materi, soal, peserta, sertifikat, terbit, pelajar, awalan }`. Lima kunci pertama adalah nama tabel. `terbit` = status kursus yang tampil, `pelajar` = peran yang boleh mendaftar, `awalan` = awalan nomor sertifikat (bawaan `CRT-`). Perlu `app.js`, `auth.js`, dan `appAkses`.
+
+| Tabel | Kolom yang dipakai |
+| --- | --- |
+| `kursus` | `kode`, `nama`, `slug`, `pengguna_id`, `deskripsi`, `lulus`, `durasi` (menit), `status`, `periode` (`option`) |
+| `materi` | `kursus_id`, `nama`, `urut`, `isi`, `pdf`, `youtube` |
+| `soal` | `kursus_id`, `nama`, `a`, `b`, `c`, `d`, `kunci` (`A` sampai `D`), `pdf`, `youtube` |
+| `peserta` | `pengguna_id`, `kursus_id`, `tgl`, `selesai`, `nilai`, `status` |
+| `sertifikat` | `nomor`, `nama`, `pengguna_id`, `kursus_id`, `tgl`, `nilai`, `status` |
+
+Alur: katalog, daftar, belajar semua materi, ujian berwaktu, lalu sertifikat bila nilai mencapai `lulus`. Nomor sertifikat bisa diperiksa di `lms/verifikasi/<nomor>`. Penilaian berjalan di peramban dan kunci jawaban bisa dibaca pengguna, jadi ujian resmi memerlukan server.
+
+#### Pesan dan laporan kinerja
+
+**Pesan** (`pesan.js`): kotak masuk, terkirim, tulis, dan balas, dengan rute `pesan/kotak/masuk`, `pesan/kotak/keluar`, `pesan/baca/<id>`, dan `pesan/tulis/1`. Perlu tabel `pesan` = `pengirim_id`, `penerima_id`, `nama` (subjek), `isi`, `tgl`, `jam`, `status` (`Belum dibaca` atau `Dibaca`). Pada aplikasi ber-`appLms`, selain peran `pelajar` bisa mengirim siaran ke peserta satu kursus. Pesan tersimpan di `localStorage` peramban yang sama, jadi hanya untuk demo.
+
+**Kinerja** (`kinerja.js`): laporan per periode yang siap cetak, rute `kinerja/semester/p1` (`p<N>` = urutan pilihan `kursus.periode`). Hanya kursus berstatus `terbit` yang dihitung. Perlu `app.js`, `hitung.js`, `lms.js`, dan `cetak/cetak.js`.
 
 ### PWA (opsional)
 
