@@ -6,7 +6,8 @@ Template untuk membuat banyak aplikasi web serupa (kasir, perpustakaan, LMS, keu
 
 ```
 https://kit.donat.id/    kit bersama (folder kit/ ini di-host apa adanya di akar domain)
-kasir/                   index.html + config.js + kasir.data.js          (contoh)
+kasir/                   index.html + config.js + kasir.data.js          (contoh: jual beli)
+sekolah/                 index.html + config.js + sekolah.data.js        (contoh: akademik)
 ```
 
 ```
@@ -32,7 +33,7 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md). Prompt
 
 ## Membuat aplikasi baru
 
-1. Salin folder `kasir/`, ganti namanya, dan ganti nama berkas data (`<aplikasi>.data.js`).
+1. Salin folder contoh yang paling relevan (`kasir/` atau `sekolah/`, lihat INSTRUKSI.md), ganti namanya, dan ganti nama berkas data (`<aplikasi>.data.js`).
 2. `index.html`: ganti `<title>`, meta description, `apple-mobile-web-app-title`, teks sidebar awal, dan nama berkas data di `<script>`. URL `https://kit.donat.id/...` dan urutan `<script>` tidak diubah.
 3. `<aplikasi>.data.js`: ganti `dataset` dengan tabel aplikasi dan naikkan `datasetVersi` setiap skema berubah.
 4. `config.js`: isi `appInfo` (`prefix` wajib unik per aplikasi), lalu `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData` sesuai tabel. Aplikasi landing mengisi `appInfo` dan `appLanding`.
@@ -377,6 +378,8 @@ Aplikasi harus disajikan lewat HTTPS (atau `localhost`), dan kit harus mengirim 
 | Alur status + tabel anak sebagai tab | `penjualan` + `penjualan_item` (`#total`, `#kembali`) |
 | Laporan dengan chip | `bulanan` (chip metode), `rekap` |
 | Dokumen cetak | `struk` (kop ringkas), `nota` (terbilang, tanda tangan) |
+
+`sekolah/` mencontohkan pola tambahan: peran admin, guru, dan siswa dengan data milik sendiri, kursus dan sertifikat (`appLms`), rapor, kwitansi SPP, serta PPDB.
 
 Contoh khusus halaman landing (`appLanding`) belum ada di repositori.
 

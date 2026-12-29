@@ -1,6 +1,6 @@
 # Prompt membuat aplikasi baru
 
-Salin, isi bagian dalam kurung, lalu kirim ke AI. Bila AI tidak bisa membuka tautan, lampirkan kelima berkas itu.
+Salin, isi bagian dalam kurung, lalu kirim ke AI. Bila AI tidak bisa membuka tautan, lampirkan INSTRUKSI.md, README.md, dan tiga berkas acuan.
 
 ```
 Bangun aplikasi [sekolah] dengan DonatJS Kit.
@@ -8,10 +8,16 @@ Bangun aplikasi [sekolah] dengan DonatJS Kit.
 BACA DULU, seluruhnya, sebelum menulis kode:
 1. https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md
 2. https://raw.githubusercontent.com/sismadi/donatjs-kit/main/README.md
-3. https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/index.html
-4. https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/config.js
-5. https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/kasir.data.js
-Bila salah satu tidak bisa dibuka, BERHENTI dan minta saya melampirkannya. Jangan menebak.
+3. Pilih SATU acuan yang paling relevan dengan DOMAIN di bawah, lalu baca ketiga berkasnya:
+   - jual beli, katalog, pembayaran, stok, antrian -> kasir/
+     https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/index.html
+     https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/config.js
+     https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/kasir.data.js
+   - siswa/anggota, jadwal, kehadiran, nilai, tagihan, pendaftaran, kursus -> sekolah/
+     https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/index.html
+     https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/config.js
+     https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/sekolah.data.js
+Sebutkan acuan yang dipilih dan alasannya. Bila berkas tidak bisa dibuka, BERHENTI dan minta saya melampirkannya.
 
 DOMAIN
 - Pengguna: [admin sekolah, guru]
@@ -22,9 +28,10 @@ DOMAIN
 - Nama organisasi dan kota: [SMP Contoh, Tangerang]
 
 HASIL: tepat 3 berkas lengkap dan siap pakai: index.html, config.js, [sekolah].data.js.
-- index.html ditulis utuh dari kasir/index.html. Ubah hanya title, meta, teks sidebar, dan nama berkas data. Jangan menyuruh saya menyalin atau mengedit sendiri.
+- index.html ditulis utuh dari index.html acuan. Ubah hanya title, meta, teks sidebar, dan nama berkas data. Jangan menyuruh saya menyalin atau mengedit sendiri.
 - Pakai hanya kunci config, tipe kolom, dan nama ikon yang ada di contoh, README, atau svg/svg.data.js.
-- 2 record contoh per tabel, semua ref menunjuk id yang ada. appInfo.prefix unik. Ganti semua sisa teks dan data kasir.
+- 2 record contoh per tabel, semua ref menunjuk id yang ada. appInfo.prefix unik. Ganti semua sisa teks dan data contoh, dan buang modul yang tidak diminta.
+- config.js berisi data saja; jangan menyalin blok kode di akhir sekolah/config.js.
 
 SEBELUM MENYERAHKAN, periksa dan laporkan hasilnya:
 - node --check untuk config.js dan [sekolah].data.js
@@ -32,4 +39,13 @@ SEBELUM MENYERAHKAN, periksa dan laporkan hasilnya:
 - bila bisa menjalankan peramban: buka setiap rute di desktop dan 390 px tanpa error konsol; bila tidak, tulis "belum diuji di peramban"
 
 Kebutuhan yang tidak didukung kit (mis. rata-rata nilai, login sungguhan) sebutkan di awal beserta alternatifnya, jangan diam-diam dilewati.
+```
+
+## Versi minimal
+
+```
+Bangun aplikasi [nama] dengan DonatJS Kit: https://github.com/sismadi/donatjs-kit
+Baca INSTRUKSI.md dan README.md, lalu pilih acuan paling relevan (kasir/ atau sekolah/).
+Modul: [daftar modul].
+Hasil: 3 berkas utuh (index.html, config.js, [nama].data.js).
 ```
