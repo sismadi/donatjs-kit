@@ -15,20 +15,22 @@ https://kit.donat.id/   kit bersama (satu salinan; sumbernya folder kit/ di repo
 
 Kit tidak boleh diubah dari sisi aplikasi: semua aplikasi memuat versi yang sama dari kit.donat.id. Perubahan kit (bagian 8) langsung berlaku di semua aplikasi, jadi harus kompatibel mundur. Bila perubahan tidak bisa kompatibel, terbitkan di jalur berversi (mis. `https://kit.donat.id/v2/`) dan biarkan aplikasi lama tetap di jalur lama.
 
-**Sumber pengetahuan.** Untuk membuat aplikasi baru, rujukan yang cukup adalah: berkas ini, `README.md` kit (referensi `config.js` dan `_T`), dan tiga berkas contoh (`kasir/`, `perpustakaan/`, atau `landing/` untuk halaman landing). Bila hanya tiga berkas contoh yang tersedia, tiru polanya dan baca komentar di kepala `config.js`; jangan mengarang kunci konfigurasi yang tidak ada di contoh atau README. Bila ragu apakah suatu kunci ada, tanyakan atau pakai pola yang sudah dicontohkan. Tanpa akses ke kit, uji peramban tidak bisa dilakukan: sebutkan bahwa hasil belum diuji.
+**Sumber pengetahuan.** Sebelum menulis kode, baca seluruhnya: berkas ini, `README.md`, dan `kasir/` (`index.html`, `config.js`, `kasir.data.js`). Di repositori ini isi kit berada di akar, jadi `kit/x` berarti `x`. Jangan mengarang kunci konfigurasi yang tidak ada di contoh atau README. Bila berkas acuan tidak bisa dibuka, **berhenti dan minta dilampirkan**; jangan menebak. Tanpa uji peramban, sebutkan bahwa hasil belum diuji.
+
+**Serah terima.** Ketiga berkas ditulis utuh dan siap pakai, termasuk `index.html`. Jangan menyuruh pengguna menyalin lalu mengedit sendiri.
 
 | Lapisan | Berkas | Aturan |
 | --- | --- | --- |
 | Kit (bersama) | semua di `kit/`: `donat/`, `svg/`, `cetak/`, `app.js`, `crud.js`, `menu.js`, `script.js`, `style.css`, `dataset.js` (helper `_T`), `hitung.js`, `laporan.js`, `beranda.js`, `notif.js`, `landing.js`, `landing.css`, `katalog.js`, `auth.js`, `aksen.js` | Diubah hanya untuk perbaikan atau kemampuan yang berlaku umum (bagian 8). Tidak pernah diubah demi satu aplikasi. |
 | Aplikasi (3 berkas) | `index.html`, `config.js`, `<aplikasi>.data.js` | Semua kekhasan domain ada di sini sebagai data. |
 
-- `index.html`: hanya berbeda dari aplikasi lain pada `<title>`, meta, teks sidebar awal, dan nama berkas data. URL `https://kit.donat.id/...` dan urutan `<script>` dan `<link>` mengikuti contoh `kasir/index.html` (aplikasi landing: `landing/index.html`) dan jangan diubah.
+- `index.html`: hanya berbeda dari aplikasi lain pada `<title>`, meta, teks sidebar awal, dan nama berkas data. URL `https://kit.donat.id/...` dan urutan `<script>` dan `<link>` mengikuti contoh `kasir/index.html` dan jangan diubah.
 - `<aplikasi>.data.js`: `datasetVersi` dan `dataset` (tabel lewat `_T`). Naikkan `datasetVersi` setiap skema berubah.
 - `config.js`: `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData`; aplikasi landing memakai `appInfo` dan `appLanding`; kasir katalog menambah `appKatalog`; aksen warna memakai `appAksen` dan `appAksenPalet`. Data saja, tanpa fungsi (bagian 5). Format lengkap ada di `kit/README.md`.
 - Status: prototipe mode dataset, tanpa backend. Data di `dataset` dan `localStorage` dengan kunci berawalan `appInfo.prefix` (wajib unik per aplikasi).
 - Rute SPA berbentuk `?modul/fungsi/param`, dijalankan sebagai `window[modul].controller[fungsi](param)`. Slug diubah ke huruf kecil, jadi `param` ditulis huruf kecil tanpa spasi.
 
-Contoh acuan: `kasir/`, `perpustakaan/`, dan `landing/`. Mulai aplikasi baru dengan menyalin salah satunya, bukan menulis dari nol. Ketiga berkas dibuat dan diserahkan sebagai satu paket; jangan menambah berkas lain.
+Contoh acuan: `kasir/`. Mulai aplikasi baru dari salinannya, bukan menulis dari nol. Ketiga berkas dibuat dan diserahkan sebagai satu paket; jangan menambah berkas lain.
 
 ## 2. Prinsip
 
@@ -80,7 +82,7 @@ Semua resep hanya mengubah `config.js` dan `<aplikasi>.data.js`.
 | Warna aksen mengikuti palet | `appAksenPalet` + `appAksen` (tanpa `warna`); `aksen.js` memilih menurut `tema.palet`. |
 | Identitas, kop cetak, profil | `appInfo`. |
 
-Sebelum menulis apa pun, cari dulu di `kasir/`, `perpustakaan/`, dan `landing/` apakah polanya sudah dicontohkan, dan di `kit/` apakah kemampuannya sudah ada. Halaman baru yang terasa butuh berkas JS atau CSS baru berarti kemampuan itu belum ada di kit: lihat bagian 8, jangan membuat berkas di folder aplikasi.
+Sebelum menulis apa pun, cari dulu di `kasir/` apakah polanya sudah dicontohkan, dan di `kit/` apakah kemampuannya sudah ada. Halaman baru yang terasa butuh berkas JS atau CSS baru berarti kemampuan itu belum ada di kit: lihat bagian 8, jangan membuat berkas di folder aplikasi.
 
 ## 5. Konvensi
 
@@ -135,7 +137,7 @@ Bila domain butuh sesuatu yang tidak bisa dinyatakan lewat konfigurasi (rumus je
 
 1. Berhenti dan sebutkan kebutuhannya, bagian konfigurasi mana yang kurang, dan usulan bentuk konfigurasinya.
 2. Setelah disetujui, perluas modul bersama di `kit/` dengan opsi baru yang berlaku umum dan tidak mengubah perilaku konfigurasi lama (nilai bawaan opsi baru = tampilan lama). Jangan menambah berkas JS atau CSS di folder aplikasi.
-3. Dokumentasikan opsi baru di `kit/README.md` (dan kepala `config.js` contoh bila relevan), uji `kasir/`, `perpustakaan/`, dan `landing/` agar tidak rusak, dan laporkan perubahan kit sebagai dampak lintas aplikasi. Naikkan `?v=` di `index.html` dan `kitVersi` di `script.js` saat kit diunggah.
+3. Dokumentasikan opsi baru di `kit/README.md` (dan kepala `config.js` contoh bila relevan), uji `kasir/` agar tidak rusak, dan laporkan perubahan kit sebagai dampak lintas aplikasi. Naikkan `?v=` di `index.html` dan `kitVersi` di `script.js` saat kit diunggah.
 
 **Memindahkan fungsi dari `config.js` ke kit.** Tentukan tujuannya menurut jenis kode:
 

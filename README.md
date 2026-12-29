@@ -7,8 +7,6 @@ Template untuk membuat banyak aplikasi web serupa (kasir, perpustakaan, LMS, keu
 ```
 https://kit.donat.id/    kit bersama (folder kit/ ini di-host apa adanya di akar domain)
 kasir/                   index.html + config.js + kasir.data.js          (contoh)
-perpustakaan/            index.html + config.js + perpustakaan.data.js   (contoh)
-landing/                 index.html + config.js + landing.data.js        (contoh landing, appLanding)
 ```
 
 ```
@@ -17,7 +15,7 @@ cd kasir && python3 -m http.server 8000     # http://localhost:8000/
 
 Aplikasi memuat kit lewat internet, jadi perlu koneksi ke kit.donat.id. Untuk bekerja offline atau menguji perubahan kit: jalankan kit di port lain (`cd kit && python3 -m http.server 8001`) dan ganti `https://kit.donat.id/` menjadi `http://localhost:8001/` di `index.html` (satu ganti-semua; kembalikan sebelum diunggah).
 
-Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md).
+Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md). Prompt siap pakai ada di [PROMPT.md](PROMPT.md).
 
 ## Isi kit
 
@@ -34,7 +32,7 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md).
 
 ## Membuat aplikasi baru
 
-1. Salin folder `kasir/` (atau `perpustakaan/`; untuk halaman landing, `landing/`), ganti namanya, dan ganti nama berkas data (`<aplikasi>.data.js`).
+1. Salin folder `kasir/`, ganti namanya, dan ganti nama berkas data (`<aplikasi>.data.js`).
 2. `index.html`: ganti `<title>`, meta description, `apple-mobile-web-app-title`, teks sidebar awal, dan nama berkas data di `<script>`. URL `https://kit.donat.id/...` dan urutan `<script>` tidak diubah.
 3. `<aplikasi>.data.js`: ganti `dataset` dengan tabel aplikasi dan naikkan `datasetVersi` setiap skema berubah.
 4. `config.js`: isi `appInfo` (`prefix` wajib unik per aplikasi), lalu `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData` sesuai tabel. Aplikasi landing mengisi `appInfo` dan `appLanding`.
@@ -62,7 +60,7 @@ Tanpa berkas contoh sama sekali, AI tidak akan tahu format `config.js`; tanpa `I
 - Semua aplikasi memakai kit yang sama dan langsung terdampak setiap perubahan di sana. Perubahan harus kompatibel mundur (opsi baru, bukan perilaku baru untuk konfigurasi lama); perubahan yang merusak diterbitkan di jalur berversi (mis. `/v2/`) dan aplikasi memilih jalurnya sendiri di `index.html`.
 - Cache: beri umur cache pendek atau pakai penanda versi pada jalur bila perubahan harus cepat sampai ke semua aplikasi. Naikkan `?v=` di `index.html` dan `kitVersi` di `script.js` setiap kit diunggah.
 - Urutan muat CSS: `landing.css` dimuat setelah `style.css`, dan `cetak/cetak.css` setelah `style.css`; jangan dipindahkan.
-- Setelah mengubah kit, uji ulang `kasir/`, `perpustakaan/`, dan `landing/` sebelum menerbitkan.
+- Setelah mengubah kit, uji ulang `kasir/` sebelum menerbitkan.
 
 ## Mengunggah perubahan kit
 
@@ -175,7 +173,7 @@ Status alur (grafik status, kartu profil) diambil dari `alur` di `appModul`.
 
 ### `appLanding` (halaman landing, opsional)
 
-Dibaca `landing.js` (aktif hanya bila `appLanding` ada). Aplikasi landing memuat `landing.css` setelah `style.css` dan `landing.js` setelah `app.js` (urutan `<script>` mengikuti `landing/index.html`). Rute: `landing/landing/1` (dipasang juga sebagai `beranda/beranda/1` bila modul `beranda` tidak dimuat). Tabel katalog ada di `<aplikasi>.data.js`.
+Dibaca `landing.js` (aktif hanya bila `appLanding` ada). Aplikasi landing memuat `landing.css` setelah `style.css` dan `landing.js` setelah `app.js` (urutan `<script>` mengikuti `kasir/index.html`). Rute: `landing/landing/1` (dipasang juga sebagai `beranda/beranda/1` bila modul `beranda` tidak dimuat). Tabel katalog ada di `<aplikasi>.data.js`.
 
 | Kunci | Arti | Bawaan |
 | --- | --- | --- |
@@ -372,23 +370,23 @@ Aplikasi harus disajikan lewat HTTPS (atau `localhost`), dan kit harus mengirim 
 
 ## Pola yang dicontohkan
 
-| Pola | `kasir/` | `perpustakaan/` |
-| --- | --- | --- |
-| Master sederhana | `kategori` | `kategori`, `anggota` |
-| Daftar berelasi, kolom hitung | `produk` (`#nilai`) | `buku` |
-| Alur status + tabel anak sebagai tab | `penjualan` + `penjualan_item` (`#total`, `#kembali`) | `peminjaman` + `peminjaman_item` (`#buku`) |
-| Laporan dengan chip | `bulanan` (chip metode), `rekap` | `bulanan` (chip status), `rekap` |
-| Dokumen cetak | `struk` (kop ringkas), `nota` (terbilang, tanda tangan) | `bukti` |
+| Pola | `kasir/` |
+| --- | --- |
+| Master sederhana | `kategori` |
+| Daftar berelasi, kolom hitung | `produk` (`#nilai`) |
+| Alur status + tabel anak sebagai tab | `penjualan` + `penjualan_item` (`#total`, `#kembali`) |
+| Laporan dengan chip | `bulanan` (chip metode), `rekap` |
+| Dokumen cetak | `struk` (kop ringkas), `nota` (terbilang, tanda tangan) |
 
-Halaman landing dicontohkan di `landing/` (`appLanding`: slider, simulasi, kartu, katalog, harga, FAQ).
+Contoh khusus halaman landing (`appLanding`) belum ada di repositori.
 
 ## Pengujian
 
 Uji lewat server statis dari folder induk di 390 px dan desktop, tanpa error konsol. Diuji di Chromium: landing, dashboard, profil, daftar, detail bertab, alur status, tambah item, laporan dan chip, dokumen cetak (tampilan layar). Belum diuji: layar 451-700 px, `localStorage` penuh, hasil cetak PDF dari template baru, dan cetak di Firefox/Safari (halaman bernama `@page dok` perlu dicek).
 
-Opsi ikon kartu landing (`ikonUkuran`, `ikonWarna`, `ikonOpasitas`, `ikonAnimasi`, `ikonPutar`, `ikonTampil`) baru lolos pemeriksaan sintaks dan belum diuji di peramban. Uji di 390 px dan desktop, dan pastikan `kasir/` dan `perpustakaan/` tidak berubah.
+Opsi ikon kartu landing (`ikonUkuran`, `ikonWarna`, `ikonOpasitas`, `ikonAnimasi`, `ikonPutar`, `ikonTampil`) baru lolos pemeriksaan sintaks dan belum diuji di peramban. Uji di 390 px dan desktop, dan pastikan `kasir/` tidak berubah.
 
-Opsi `tema` dan `hero` (palet, font, sudut, kartu, layout hero, foto hero) juga baru disusun dan belum diuji di peramban. Yang perlu diperiksa: landing tanpa `tema` dan `hero` identik dengan sebelumnya; tiap palet mewarnai ikon dengan benar dan teks pada tombol, badge, dan hero tetap terbaca; tiap layout hero di 390 px dan desktop; layout `foto` dengan URL yang gagal dimuat jatuh ke gradien; `kasir/` dan `perpustakaan/` tidak berubah.
+Opsi `tema` dan `hero` (palet, font, sudut, kartu, layout hero, foto hero) juga baru disusun dan belum diuji di peramban. Yang perlu diperiksa: landing tanpa `tema` dan `hero` identik dengan sebelumnya; tiap palet mewarnai ikon dengan benar dan teks pada tombol, badge, dan hero tetap terbaca; tiap layout hero di 390 px dan desktop; layout `foto` dengan URL yang gagal dimuat jatuh ke gradien; `kasir/` tidak berubah.
 
 ## Catatan
 
