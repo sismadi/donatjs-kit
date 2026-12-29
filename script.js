@@ -1,5 +1,5 @@
 log=console.log.bind(window.console);
-var kitVersi = '2026-12-25b'; // naikkan tiap kit diunggah; muncul di Console agar mudah memastikan versi kit yang termuat
+var kitVersi = '2026-12-29e'; // naikkan tiap kit diunggah; muncul di Console agar mudah memastikan versi kit yang termuat
 log('donat', kitVersi);
 
 url=function(id){
@@ -21,6 +21,9 @@ url=function(id){
     }
     } catch (e) {
         console.error("Routing Error:", e);
+        // jangan tinggalkan halaman sebelumnya (mis. form Masuk) di layar: tampilkan galatnya
+        var c = d.gebi('content');
+        if (c) { c.innerHTML = '<p role="alert" style="padding:16px">Halaman gagal dimuat: ' + String(e && e.message || e).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '. Periksa config.js, lihat rincian di Console.</p>'; }
     }
     
 };

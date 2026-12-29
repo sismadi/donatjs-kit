@@ -1,6 +1,6 @@
 # DonatJS Kit (template)
 
-> **AI: diminta "Bangun aplikasi X dengan DonatJS Kit"?** Buka [INSTRUKSI.md bagian 0](https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md), prediksi acuannya (`kasir/` atau `sekolah/`), lalu teruskan tanpa bertanya. Tautan yang dibutuhkan:
+> **AI: diminta "Bangun aplikasi X dengan DonatJS Kit"?** Buka [INSTRUKSI.md bagian 0](https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md), prediksi acuannya (`kasir/` atau `sekolah/`, bagian 0.2), sertakan enam menu wajib (bagian 0.4: beranda, dashboard, data master, unduhan, laporan, profil), lalu teruskan tanpa bertanya. Tautan yang dibutuhkan:
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/README.md
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/index.html
@@ -41,13 +41,21 @@ Aturan kerja untuk pengembang dan AI ada di [INSTRUKSI.md](INSTRUKSI.md). Prompt
 - Tema warna lewat variabel CSS; pustaka ikon SVG (`svg/index.html` menampilkan semua ikon) dan, terpisah dan opsional, generator ilustrasi niche (`svg/gen.js` + `svg/gen.data.js`; `svg/gen.html` menampilkan semua).
 - **Aksen warna dan latar gen.js** (`aksen.js`): skrip biasa (bukan modul, jadi aman dimuat lintas domain tanpa CORS), dimuat paling akhir dengan `defer` setelah `svg/gen.data.js` dan `svg/gen.js`; dibaca dari `appAksen` dan `appAksenPalet` di `config.js`. Matikan sementara dengan `?polos`. Manual `latar: []`: `README-latar.md`.
 
+## Menu wajib
+
+Setiap aplikasi punya **Beranda, Dashboard, Data Master, Unduhan, Laporan, dan Profil**. Kerangka siap salin ada di [INSTRUKSI.md bagian 0.4](INSTRUKSI.md). Periksa sebelum mengunggah:
+
+```
+node alat/periksa.js kasir      # dari akar kit; hasil: LOLOS atau daftar kekurangan
+```
+
 ## Membuat aplikasi baru
 
 1. Salin folder contoh yang paling relevan (`kasir/` atau `sekolah/`, lihat INSTRUKSI.md), ganti namanya, dan ganti nama berkas data (`<aplikasi>.data.js`).
 2. `index.html`: ganti `<title>`, meta description, `apple-mobile-web-app-title`, teks sidebar awal, dan nama berkas data di `<script>`. URL `https://kit.donat.id/...` dan urutan `<script>` tidak diubah.
 3. `<aplikasi>.data.js`: ganti `dataset` dengan tabel aplikasi dan naikkan `datasetVersi` setiap skema berubah.
-4. `config.js`: isi `appInfo` (`prefix` wajib unik per aplikasi), lalu `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData` sesuai tabel. Aplikasi landing mengisi `appInfo` dan `appLanding`.
-5. Uji di 390 px dan desktop, tanpa error konsol.
+4. `config.js`: isi `appInfo` (`prefix` wajib unik per aplikasi), lalu `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData` sesuai tabel, termasuk menu wajib. `appLanding` hanya tambahan untuk halaman depan.
+5. Jalankan `node alat/periksa.js <folder-aplikasi>`, lalu uji di 390 px dan desktop, tanpa error konsol. Login akun demo harus berakhir di dashboard.
 
 Kebutuhan yang tidak bisa dinyatakan lewat konfigurasi diselesaikan dengan memperluas kit (satu tempat, berlaku untuk semua aplikasi), bukan dengan berkas tambahan di folder aplikasi. Lihat INSTRUKSI.md bagian 8.
 
@@ -171,6 +179,7 @@ Tombol Cetak tabel (`?cetak/tabel/<id>`) ada di setiap tabel tanpa konfigurasi.
 | `istilah` | kata untuk dokumen beralur (mis. "Penjualan"), dipakai di judul kartu |
 | `tunggu`, `tungguTeks` | status yang dianggap menunggu tindakan dan frasanya (mis. "Draft", "belum dibayar"); dipakai dashboard dan notifikasi |
 | `slides` | `[{kelas, art, pill?, judul, teks, tombol}]`; `art` = ikon `svg/`; `tombol` = `[[teks, kunciMenu]]`; teks boleh memuat `{tabel}` (banyak baris) dan `{tunggu}` |
+| (wajib) | `istilah`, `tunggu`, `tungguTeks`, `slides`, `kpi`, `kpi2`, `bar`, `terbaru` diisi di setiap aplikasi. Bila terlewat, bagian itu kosong atau disembunyikan |
 | `kpi`, `kpi2` | `[{nama, icon, tb, jumlah?, saring?, tunggu?}]`: tanpa `jumlah` = banyak baris; `jumlah` = kolom atau `#hitungan`; `saring` = `{kolom: nilai}`; `tunggu: 1` = banyak yang menunggu. `kpi` juga menjadi angka di landing |
 | `bar` | `{judul, tb, per, jumlah, bagi, satuan}`: nilai per kelompok dibagi `bagi` |
 | `terbaru` | `{tb, tgl, kolom}`: 5 baris terbaru menurut kolom `tgl` |
@@ -400,6 +409,10 @@ Uji lewat server statis dari folder induk di 390 px dan desktop, tanpa error kon
 Opsi ikon kartu landing (`ikonUkuran`, `ikonWarna`, `ikonOpasitas`, `ikonAnimasi`, `ikonPutar`, `ikonTampil`) baru lolos pemeriksaan sintaks dan belum diuji di peramban. Uji di 390 px dan desktop, dan pastikan `kasir/` tidak berubah.
 
 Opsi `tema` dan `hero` (palet, font, sudut, kartu, layout hero, foto hero) juga baru disusun dan belum diuji di peramban. Yang perlu diperiksa: landing tanpa `tema` dan `hero` identik dengan sebelumnya; tiap palet mewarnai ikon dengan benar dan teks pada tombol, badge, dan hero tetap terbaca; tiap layout hero di 390 px dan desktop; layout `foto` dengan URL yang gagal dimuat jatuh ke gradien; `kasir/` tidak berubah.
+
+## Login berhasil tetapi dashboard tidak tampil
+
+Buka Console. `Routing Error` di `beranda.js` berarti `appBeranda` tidak lengkap atau menunjuk tabel atau kolom yang tidak ada. Jalankan `node alat/periksa.js <folder-aplikasi>`. Sejak kit `2026-12-29e`, pesan galat tampil di halaman, dan `kpi`, `kpi2`, `bar`, `terbaru` yang terlewat tidak lagi menggagalkan dashboard. Akun hasil Daftar (peran `bawaan`) memang diarahkan ke beranda.
 
 ## Catatan
 

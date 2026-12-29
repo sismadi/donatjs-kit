@@ -21,14 +21,22 @@ Baca INSTRUKSI, README, lalu ketiga berkas **satu** acuan terpilih. Halaman web 
 
 ### 0.2 Prediksi acuan
 
-Tanyakan pada diri sendiri: **apa catatan utama yang dibuat setiap hari?**
+Jalankan berurutan dan **berhenti pada aturan pertama yang cocok**:
 
-| Catatan utama | Acuan | Contoh |
-| --- | --- | --- |
-| Transaksi atau kunjungan singkat: barang/jasa, biaya, bayar, struk, antrian, stok | `kasir/` | parkir, laundry, bengkel, restoran, apotek, rental, tiket, gudang |
-| Orang yang terdaftar dan diikuti berkala: jadwal, hadir, nilai, iuran, pendaftaran, riwayat | `sekolah/` | bimbel, kursus, kampus, klinik, posyandu, gym, koperasi simpan pinjam, keanggotaan |
+1. Pengguna menyebut acuan ("pakai kasir", "seperti sekolah"): ikuti.
+2. Permintaan memuat kata penanda **sekolah**: anggota, siswa, murid, santri, mahasiswa, peserta, pasien, penghuni, warga, langganan, iuran, SPP, jadwal, absensi, kehadiran, nilai, rapor, pendaftaran, rekam medis: pakai `sekolah/`.
+3. Domain ada di tabel di bawah: ikuti tabel.
+4. Selain itu tanyakan pada diri sendiri (bukan pada pengguna): **apa catatan utama yang dibuat setiap hari?** Kejadian yang selesai dalam satu kali datang (beli, sewa, pinjam, servis, antri) = `kasir/`. Orang yang sama dicatat berulang sepanjang waktu = `sekolah/`.
+5. Masih seimbang atau tidak dikenal: `kasir/`.
 
-Kata dalam permintaan menang atas contoh (mis. "parkir langganan bulanan dengan anggota" lebih dekat ke `sekolah/`). Bila seimbang atau domain tidak dikenal, pakai `kasir/`.
+| Acuan | Domain |
+| --- | --- |
+| `kasir/` | toko, warung, restoran, kafe, apotek, bengkel, laundry, salon, barbershop, parkir, rental, tiket, hotel, penginapan, gudang, inventaris, perpustakaan (peminjaman), percetakan, katering, koperasi toko, antrian |
+| `sekolah/` | sekolah, kampus, pesantren, bimbel, kursus, pelatihan, klinik, posyandu, gym, sanggar, koperasi simpan pinjam, kos atau kontrakan (tagihan bulanan), RT/RW, organisasi keanggotaan, kepegawaian |
+
+Contoh campuran: "parkir" = `kasir/`; "parkir langganan bulanan" = `sekolah/` (aturan 2); "kantin sekolah" = `sekolah` hanya domainnya, catatan utamanya penjualan. Kata "sekolah", "kampus", atau "klinik" sebagai **tempat** dari usaha jual beli (kantin, koperasi toko, apotek klinik) bukan penanda: pakai `kasir/`.
+
+Baris pertama jawaban selalu: `Acuan: kasir/` atau `Acuan: sekolah/`, diikuti satu alasan.
 
 ### 0.3 Isi yang tidak disebut
 
@@ -36,15 +44,79 @@ Hal yang disebut pengguna selalu menang. Sisanya:
 
 | Butir | Bawaan |
 | --- | --- |
-| Modul | 2 sampai 3 master/transaksi inti, 1 dokumen cetak, 1 laporan, dashboard. Jangan menambah katalog, LMS, antrian, atau unduhan bila tidak diperlukan. |
+| Modul | menu wajib (0.4), lalu 2 sampai 3 master/transaksi inti, 1 dokumen cetak, 1 sampai 2 laporan. Jangan menambah katalog, LMS, atau antrian bila tidak diperlukan. |
 | Alur status | satu alur pada transaksi utama, 2 sampai 3 langkah |
 | Akses | beranda tanpa login, selain itu harus login (lihat 0.4) |
 | Organisasi, kota | "Contoh <Domain>", kota dikosongkan atau "Kota Contoh" |
 | Data | 2 record per tabel, `prefix` unik |
 
-### 0.4 Pola akses
+### 0.4 Menu wajib dan pola akses
 
-`appInfo.login: true`, ditambah `appAkses` lengkap meniru `kasir/`: `tb`, `email`, `peran`, `admin`, `bawaan`, `bebas: ["beranda/beranda"]`, `aturan` (untuk peran `admin` dan `bawaan`), dan `akunDemo`; tabel `pengguna` di berkas data. Jangan hanya menulis `bebas`: tanpa `aturan` aplikasi galat. Akun yang mendaftar sendiri mendapat peran `bawaan`, jadi beri peran itu menu minimal (`beranda`, `profil`). Sebutkan bahwa login ini hanya demo, bukan keamanan.
+**Setiap aplikasi wajib punya enam menu ini**, termasuk bila prompt tidak menyebutnya dan juga di luar mode prompt singkat:
+
+| Menu | `menuData.nav` | `menuData.rute` | Pendukung | `slot` |
+| --- | --- | --- | --- | --- |
+| Beranda | `url: "beranda"` | `beranda/beranda/1` | `appBeranda.slides` | 1 |
+| Data Master | grup (`url: ""`), minimal 1 anak | `m_xxx/m_xxx/1` | tabel master domain + `appModul` | 2 |
+| Dashboard | `url: "dashboard"` | `beranda/dashboard/1` | `appBeranda` lengkap (lihat bawah) | 3 |
+| Unduhan | `url: "m_unduhan-m_unduhan"` | `m_unduhan/m_unduhan/1` | tabel `unduhan` + `appModul.m_unduhan` dengan `kartu` | 4 |
+| Laporan | grup (`url: ""`), minimal 1 anak `lap-xxx` | `lap/xxx/...` | `appLaporan` | 4 |
+| Profil | `url: "profil"` | `beranda/profil/1` | `appInfo.profil` | 5 |
+
+Menu transaksi utama (Karcis, Penjualan, Akademik, dan sejenisnya) memakai `slot` 4. Slot sama digabung menjadi tombol Lainnya di ponsel. Landing `appLanding` hanya tambahan, bukan pengganti menu wajib.
+
+**Kunci `appBeranda` yang wajib diisi:** `istilah`, `tunggu`, `tungguTeks`, `slides`, `kpi`, `kpi2`, `bar`, `terbaru`. `tunggu` = salah satu status di `alur`. Setiap `tb` dan kolom harus ada. Bila `appBeranda.peran` dipakai, kunci ini harus lengkap untuk setiap peran yang punya menu `dashboard`. Kunci yang hilang membuat bagian dashboard kosong (pada kit lama: galat, dan layar tertinggal di form Masuk walau login berhasil).
+
+`appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, dan `menuData` semuanya wajib dideklarasikan; yang tidak terpakai ditulis `{}` (tanpa `appHitung` muncul galat `appHitung is not defined`).
+
+**Salin kerangka ini**, lalu ganti yang bertanda `<...>`:
+
+```js
+var appAkses = {
+  "tb": "pengguna", "email": "email", "peran": "peran", "admin": "petugas", "bawaan": "pelanggan",
+  "bebas": ["beranda/beranda", "m_unduhan/m_unduhan"],
+  "aturan": {
+    "petugas": {"menu": "*"},
+    "pelanggan": {"menu": ["beranda", "m_unduhan-m_unduhan", "profil"]}
+  },
+  "akunDemo": [{"peran": "petugas", "email": "admin@example.com", "nama": "Admin", "password": "admin12345"}]
+};
+
+// di dalam appModul
+"m_unduhan": {"tb":"unduhan","judul":"Unduhan","sub":"Berkas yang bisa diunduh","kartu":{"berkas":"berkas","teks":"uraian","kelompok":"kelompok","kelola":["petugas"]}}
+
+var appBeranda = {
+  "istilah": "<Transaksi>", "tunggu": "<status menunggu>", "tungguTeks": "<belum dibayar>",
+  "slides": [{"kelas":"v0","art":"<ikon>","judul":"<judul>","teks":"<teks>","tombol":[["Buka Dashboard","dashboard"],["Unduhan","m_unduhan-m_unduhan"]]}],
+  "kpi": [{"nama":"<Jumlah ...>","icon":"database","tb":"<tabel>"}],
+  "kpi2": [{"nama":"<Belum ...>","icon":"bel","tunggu":1}],
+  "bar": {"judul":"<... per ...>","tb":"<tabel>","per":"<kolom ref>","jumlah":"<kolom atau #hitungan>","bagi":1000,"satuan":"ribu"},
+  "terbaru": {"tb":"<tabel>","tgl":"<kolom date>","kolom":["<kolom>"]}
+};
+
+var menuData = {
+  "rute": {
+    "beranda": "beranda/beranda/1", "dashboard": "beranda/dashboard/1", "profil": "beranda/profil/1",
+    "m_<master>-m_<master>": "m_<master>/m_<master>/1", "m_<transaksi>-m_<transaksi>": "m_<transaksi>/m_<transaksi>/1",
+    "m_unduhan-m_unduhan": "m_unduhan/m_unduhan/1", "lap-<nama>": "lap/<nama>/semua"
+  },
+  "nav": [
+    {"id":1,"parent_id":0,"slot":1,"nama":"Beranda","singkat":"Beranda","deskripsi":"","url":"beranda","ikon":"house"},
+    {"id":2,"parent_id":0,"slot":3,"nama":"Dashboard","singkat":"Dashboard","deskripsi":"Ringkasan data","url":"dashboard","ikon":"menu"},
+    {"id":3,"parent_id":0,"slot":2,"nama":"Data Master","singkat":"Master","deskripsi":"","url":"","ikon":"database"},
+    {"id":4,"parent_id":3,"nama":"<Master>","singkat":"<Master>","deskripsi":"","url":"m_<master>-m_<master>","ikon":""},
+    {"id":5,"parent_id":0,"slot":4,"nama":"<Transaksi>","singkat":"<Transaksi>","deskripsi":"","url":"m_<transaksi>-m_<transaksi>","ikon":"struk"},
+    {"id":6,"parent_id":0,"slot":4,"nama":"Unduhan","singkat":"Unduhan","deskripsi":"Berkas yang bisa diunduh","url":"m_unduhan-m_unduhan","ikon":"download"},
+    {"id":7,"parent_id":0,"slot":4,"nama":"Laporan","singkat":"Laporan","deskripsi":"","url":"","ikon":"chart"},
+    {"id":8,"parent_id":7,"nama":"<Laporan>","singkat":"<Laporan>","deskripsi":"","url":"lap-<nama>","ikon":""},
+    {"id":9,"parent_id":0,"slot":5,"nama":"Profil","singkat":"Profil","deskripsi":"Akun","url":"profil","ikon":"person"}
+  ]
+};
+```
+
+Di berkas data, tabel `pengguna` (`nama|email|peran:option:petugas,pelanggan|status:option:Aktif,Nonaktif`, berisi setiap email `akunDemo`) dan `unduhan` (`nama|kelompok|uraian|berkas`, `berkas` = URL `https`).
+
+`appInfo.login: true`. Jangan hanya menulis `bebas`: tanpa `aturan` aplikasi galat. Acuan `sekolah/` memakai nama peran `admin` dan `siswa`; sesuaikan, termasuk `kelola`. Akun yang mendaftar sendiri mendapat peran `bawaan` tanpa menu `dashboard`, sehingga setelah login diarahkan ke beranda: itu disengaja. Akun demo harus masuk ke dashboard. Sebutkan bahwa login ini hanya demo, bukan keamanan.
 
 ### 0.5 Keterbatasan: pilih pengganti, laporkan, teruskan
 
@@ -59,13 +131,13 @@ Jangan mengubah kit di mode ini.
 
 ### 0.6 Contoh: "Bangun aplikasi parkir"
 
-Acuan `kasir/` (transaksi, bayar, struk). Tabel `area`, `tarif`, `karcis` (`area_id`, `tarif_id`, `plat`, `tgl`, `lama`, `tarif`, `status`), `pengguna`. Alur Masuk > Keluar > Lunas. `biaya` = `kali` [`lama`, `tarif`]. Cetak struk. Laporan pendapatan parkir.
+Acuan `kasir/` (transaksi, bayar, struk). Data Master: `area`, `tarif`. Transaksi: `karcis` (`nomor`, `nama` = nomor polisi, `area_id`, `tarif_id`, `tgl`, `lama`, `harga`, `status`). Wajib: `unduhan`, `pengguna`. Alur Masuk > Keluar > Lunas. `biaya` = `kali` [`lama`, `harga`]. Cetak struk. Laporan pendapatan per bulan.
 
 ### 0.7 Format jawaban
 
 1. Satu blok pembuka: acuan dan alasan, modul, asumsi, pengganti dari 0.5.
 2. Tiga berkas **utuh**: `index.html` (dari acuan; ubah hanya title, meta, teks sidebar, nama berkas data), `config.js`, `<aplikasi>.data.js`.
-3. Periksa: `node --check` kedua berkas JS; setiap `ref`, `cols`, `"#hitungan"`, ikon, dan url menu berpasangan. Bila tidak bisa dijalankan, tulis "belum diperiksa" atau "belum diuji di peramban".
+3. Periksa: `node --check` kedua berkas JS; bila repositori kit tersedia, `node alat/periksa.js <folder-aplikasi>` sampai `LOLOS`. Bila tidak, cocokkan manual: enam menu wajib (0.4), delapan kunci `appBeranda`, setiap `ref`, `cols`, `"#hitungan"`, ikon, dan url menu berpasangan. Setelah login akun demo, dashboard harus tampil. Bila tidak bisa dijalankan, tulis "belum diperiksa" atau "belum diuji di peramban".
 4. Akhiri dengan paling banyak 3 hal yang bisa diubah pengguna.
 
 ## 1. Konteks
@@ -90,7 +162,7 @@ Kit tidak boleh diubah dari sisi aplikasi: semua aplikasi memuat versi yang sama
 | `kasir/` | jual beli: katalog produk, keranjang, pembayaran Tunai/QRIS, stok, antrian, struk; peran petugas dan pelanggan | toko, restoran, koperasi, bengkel, gudang |
 | `sekolah/` | data orang dan kegiatannya: jadwal, kehadiran, nilai, tagihan berkala, pendaftaran publik, kursus dan sertifikat; beberapa peran dengan data milik sendiri | sekolah, kampus, bimbel, pelatihan, klinik, keanggotaan |
 
-Bila kebutuhan campuran, pakai satu acuan utama untuk `index.html` dan susunan `config.js`, lalu ambil hanya pola yang diperlukan dari acuan lain (mis. `appKatalog` dari `kasir/` untuk kantin sekolah), beserta baris `<script>`-nya pada urutan yang sama. Jangan membawa modul yang tidak diminta. Sebutkan acuan yang dipilih dan alasannya di awal jawaban.
+Bila kebutuhan campuran, pakai satu acuan utama untuk `index.html` dan susunan `config.js`, lalu ambil hanya pola yang diperlukan dari acuan lain (mis. `appKatalog` dari `kasir/` untuk kantin sekolah), beserta baris `<script>`-nya pada urutan yang sama. Jangan membawa modul yang tidak diminta, kecuali menu wajib (0.4). Sebutkan acuan yang dipilih dan alasannya di awal jawaban.
 
 **Pengecualian di `sekolah/config.js`:** blok `document.addEventListener` di akhir berkas (formulir PPDB untuk tamu) berisi kode, bertentangan dengan aturan "data saja" (bagian 5). **Jangan disalin** ke aplikasi lain. Bila butuh formulir publik tanpa login, sebutkan sebagai kemampuan yang belum ada di kit (bagian 8).
 
@@ -101,6 +173,7 @@ Bila kebutuhan campuran, pakai satu acuan utama untuk `index.html` dan susunan `
 | Kit (bersama) | semua di `kit/`: `donat/`, `svg/`, `cetak/`, `app.js`, `crud.js`, `menu.js`, `script.js`, `style.css`, `dataset.js` (helper `_T`), `hitung.js`, `laporan.js`, `beranda.js`, `notif.js`, `landing.js`, `landing.css`, `katalog.js`, `auth.js`, `aksen.js` | Diubah hanya untuk perbaikan atau kemampuan yang berlaku umum (bagian 8). Tidak pernah diubah demi satu aplikasi. |
 | Aplikasi (3 berkas) | `index.html`, `config.js`, `<aplikasi>.data.js` | Semua kekhasan domain ada di sini sebagai data. |
 
+- Menu wajib setiap aplikasi: beranda, dashboard, data master, unduhan, laporan, profil (bagian 0.4).
 - `index.html`: hanya berbeda dari aplikasi lain pada `<title>`, meta, teks sidebar awal, dan nama berkas data. URL `https://kit.donat.id/...` dan urutan `<script>` dan `<link>` mengikuti contoh acuan yang dipilih dan jangan diubah.
 - `<aplikasi>.data.js`: `datasetVersi` dan `dataset` (tabel lewat `_T`). Naikkan `datasetVersi` setiap skema berubah.
 - `config.js`: `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData`; aplikasi landing memakai `appInfo` dan `appLanding`; kasir katalog menambah `appKatalog`; aksen warna memakai `appAksen` dan `appAksenPalet`. Data saja, tanpa fungsi (bagian 5). Format lengkap ada di `kit/README.md`.
@@ -179,7 +252,8 @@ Sebelum menulis apa pun, cari dulu di `kasir/` dan `sekolah/` apakah polanya sud
 - Baca berkas terkait sebelum mengubah; jangan menebak nama fungsi atau kunci konfigurasi.
 - Tampilkan hanya berkas yang berubah, dengan ringkasan: apa yang diubah, mengapa, dan pola yang dipakai.
 - Tulis dahulu apakah perubahan menyentuh `kit/` atau hanya tiga berkas aplikasi. Menyentuh `kit/` = beri tahu eksplisit, karena berdampak ke semua aplikasi.
-- Uji lewat server statis (`python3 -m http.server 8000` di folder aplikasi), di 390 px dan desktop, tanpa error konsol: landing, dashboard, profil, setiap daftar, detail bertab, alur status, laporan dan chip, dokumen cetak. Untuk aplikasi landing: setiap tipe bagian, katalog (filter, pencarian, paging), simulasi, opsi ikon yang dipakai, serta palet, layout hero, dan foto hero yang dipakai. Sebutkan bagian yang belum diuji; pemeriksaan sintaks saja tidak sama dengan uji peramban.
+- Jalankan `node alat/periksa.js <folder-aplikasi>` (dari akar kit), lalu uji login akun demo sampai dashboard tampil.
+- Uji lewat server statis (`python3 -m http.server 8000` di folder aplikasi), di 390 px dan desktop, tanpa error konsol: unduhan, landing, dashboard, profil, setiap daftar, detail bertab, alur status, laporan dan chip, dokumen cetak. Untuk aplikasi landing: setiap tipe bagian, katalog (filter, pencarian, paging), simulasi, opsi ikon yang dipakai, serta palet, layout hero, dan foto hero yang dipakai. Sebutkan bagian yang belum diuji; pemeriksaan sintaks saja tidak sama dengan uji peramban.
 - Bila permintaan bertentangan dengan prinsip di atas, sebutkan dan tawarkan alternatif. Bila ambigu, ajukan satu pertanyaan (kecuali mode prompt singkat, bagian 0).
 - Di luar lingkup kit: backend, login dan hak akses sungguhan antar pengguna (`auth.js` hanya demo di `localStorage`, bukan keamanan), audit trail, upload berkas, ekspor PDF atau Excel (hanya CSV dan Cetak), integrasi API pihak lain, proses latar belakang, real-time, perhitungan antar tabel yang mengubah data (mis. stok otomatis). Bila aplikasi membutuhkannya, tanyakan dahulu.
 
@@ -187,7 +261,7 @@ Sebelum menulis apa pun, cari dulu di `kasir/` dan `sekolah/` apakah polanya sud
 
 Untuk domain baru (LMS, keuangan, gudang, antrian, parkir, rekam medis, dan sejenisnya) kerjakan berurutan, satu modul selesai dan teruji sebelum modul berikutnya:
 
-1. **Inventaris.** Tabel: Entitas | Kolom dan tipe | Relasi | Status dan alur | Halaman | Hitungan | Laporan | Dokumen cetak. Butir yang tidak jelas ditandai, tidak ditebak.
+1. **Inventaris.** Mulai dari menu wajib (0.4). Tabel: Entitas | Kolom dan tipe | Relasi | Status dan alur | Halaman | Hitungan | Laporan | Dokumen cetak. Butir yang tidak jelas ditandai, tidak ditebak.
 2. **Pemetaan** dengan tabel di bawah; tanyakan semua butir di luar lingkup dan yang ambigu dalam satu daftar singkat.
 3. **Skema** di `<aplikasi>.data.js`, lalu `config.js`.
 4. **Verifikasi.** Tabel: Kebutuhan | Padanan konfigurasi | Status (Setara, Disederhanakan, Ditunda, Di luar lingkup) | Catatan. Jangan menyatakan selesai sebelum semua butir punya status.
