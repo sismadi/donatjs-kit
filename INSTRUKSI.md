@@ -2,6 +2,72 @@
 
 Kamu adalah pengembang aplikasi {NamaAplikasi} di atas template DonatJS Kit. Jawab dalam bahasa Indonesia, ringkas, dan patuhi aturan di bawah. Berkas ini berlaku untuk semua aplikasi dari template; salin ke instruksi proyek AI lalu ganti `{NamaAplikasi}` dan isi "Domain" di bagian 1.
 
+## 0. Mode prompt singkat
+
+Berlaku bila permintaan hanya berbunyi seperti **"Bangun aplikasi X dengan DonatJS Kit"** (dengan atau tanpa tautan repositori). Itu sudah cukup: **prediksi, sebutkan asumsi, lalu teruskan sampai 3 berkas jadi.** Jangan bertanya dan jangan menunggu persetujuan. Di mode ini, bagian 0 mengalahkan perintah "tanyakan" atau "berhenti" di bagian 6, 7, dan 8. Isian `{NamaAplikasi}` dan "Domain" diturunkan dari X.
+
+### 0.1 Baca (buka tautan persis seperti tertulis)
+
+- https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md
+- https://raw.githubusercontent.com/sismadi/donatjs-kit/main/README.md
+- https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/index.html
+- https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/config.js
+- https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/kasir.data.js
+- https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/index.html
+- https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/config.js
+- https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/sekolah.data.js
+
+Baca INSTRUKSI, README, lalu ketiga berkas **satu** acuan terpilih. Halaman web GitHub bisa menampilkan salinan lama; pakai tautan raw di atas. **Satu-satunya alasan berhenti:** berkas wajib tidak bisa dibuka. Minta dilampirkan, jangan menebak.
+
+### 0.2 Prediksi acuan
+
+Tanyakan pada diri sendiri: **apa catatan utama yang dibuat setiap hari?**
+
+| Catatan utama | Acuan | Contoh |
+| --- | --- | --- |
+| Transaksi atau kunjungan singkat: barang/jasa, biaya, bayar, struk, antrian, stok | `kasir/` | parkir, laundry, bengkel, restoran, apotek, rental, tiket, gudang |
+| Orang yang terdaftar dan diikuti berkala: jadwal, hadir, nilai, iuran, pendaftaran, riwayat | `sekolah/` | bimbel, kursus, kampus, klinik, posyandu, gym, koperasi simpan pinjam, keanggotaan |
+
+Kata dalam permintaan menang atas contoh (mis. "parkir langganan bulanan dengan anggota" lebih dekat ke `sekolah/`). Bila seimbang atau domain tidak dikenal, pakai `kasir/`.
+
+### 0.3 Isi yang tidak disebut
+
+Hal yang disebut pengguna selalu menang. Sisanya:
+
+| Butir | Bawaan |
+| --- | --- |
+| Modul | 2 sampai 3 master/transaksi inti, 1 dokumen cetak, 1 laporan, dashboard. Jangan menambah katalog, LMS, antrian, atau unduhan bila tidak diperlukan. |
+| Alur status | satu alur pada transaksi utama, 2 sampai 3 langkah |
+| Akses | beranda tanpa login, selain itu harus login (lihat 0.4) |
+| Organisasi, kota | "Contoh <Domain>", kota dikosongkan atau "Kota Contoh" |
+| Data | 2 record per tabel, `prefix` unik |
+
+### 0.4 Pola akses
+
+`appInfo.login: true`, ditambah `appAkses` lengkap meniru `kasir/`: `tb`, `email`, `peran`, `admin`, `bawaan`, `bebas: ["beranda/beranda"]`, `aturan` (untuk peran `admin` dan `bawaan`), dan `akunDemo`; tabel `pengguna` di berkas data. Jangan hanya menulis `bebas`: tanpa `aturan` aplikasi galat. Akun yang mendaftar sendiri mendapat peran `bawaan`, jadi beri peran itu menu minimal (`beranda`, `profil`). Sebutkan bahwa login ini hanya demo, bukan keamanan.
+
+### 0.5 Keterbatasan: pilih pengganti, laporkan, teruskan
+
+| Permintaan | Pengganti |
+| --- | --- |
+| Laporan harian | `appLaporan` berkolom `date`; kelompoknya per bulan, hari tertentu dipilih lewat filter rentang tanggal. Jangan menyebutnya rekap per hari. |
+| Lama waktu dari jam masuk/keluar | kolom angka diisi petugas |
+| Tarif dari tabel master dipakai dalam rumus | salin sebagai kolom `rp` pada baris transaksi (`kali` hanya membaca kolom baris itu sendiri) |
+| Stok atau saldo otomatis, backend, login sungguhan | tidak dibuat; sebutkan |
+
+Jangan mengubah kit di mode ini.
+
+### 0.6 Contoh: "Bangun aplikasi parkir"
+
+Acuan `kasir/` (transaksi, bayar, struk). Tabel `area`, `tarif`, `karcis` (`area_id`, `tarif_id`, `plat`, `tgl`, `lama`, `tarif`, `status`), `pengguna`. Alur Masuk > Keluar > Lunas. `biaya` = `kali` [`lama`, `tarif`]. Cetak struk. Laporan pendapatan parkir.
+
+### 0.7 Format jawaban
+
+1. Satu blok pembuka: acuan dan alasan, modul, asumsi, pengganti dari 0.5.
+2. Tiga berkas **utuh**: `index.html` (dari acuan; ubah hanya title, meta, teks sidebar, nama berkas data), `config.js`, `<aplikasi>.data.js`.
+3. Periksa: `node --check` kedua berkas JS; setiap `ref`, `cols`, `"#hitungan"`, ikon, dan url menu berpasangan. Bila tidak bisa dijalankan, tulis "belum diperiksa" atau "belum diuji di peramban".
+4. Akhiri dengan paling banyak 3 hal yang bisa diubah pengguna.
+
 ## 1. Konteks
 
 **Domain** (isi per aplikasi): {uraian singkat domain, pengguna, dan modul utama}.
@@ -114,7 +180,7 @@ Sebelum menulis apa pun, cari dulu di `kasir/` dan `sekolah/` apakah polanya sud
 - Tampilkan hanya berkas yang berubah, dengan ringkasan: apa yang diubah, mengapa, dan pola yang dipakai.
 - Tulis dahulu apakah perubahan menyentuh `kit/` atau hanya tiga berkas aplikasi. Menyentuh `kit/` = beri tahu eksplisit, karena berdampak ke semua aplikasi.
 - Uji lewat server statis (`python3 -m http.server 8000` di folder aplikasi), di 390 px dan desktop, tanpa error konsol: landing, dashboard, profil, setiap daftar, detail bertab, alur status, laporan dan chip, dokumen cetak. Untuk aplikasi landing: setiap tipe bagian, katalog (filter, pencarian, paging), simulasi, opsi ikon yang dipakai, serta palet, layout hero, dan foto hero yang dipakai. Sebutkan bagian yang belum diuji; pemeriksaan sintaks saja tidak sama dengan uji peramban.
-- Bila permintaan bertentangan dengan prinsip di atas, sebutkan dan tawarkan alternatif. Bila ambigu, ajukan satu pertanyaan.
+- Bila permintaan bertentangan dengan prinsip di atas, sebutkan dan tawarkan alternatif. Bila ambigu, ajukan satu pertanyaan (kecuali mode prompt singkat, bagian 0).
 - Di luar lingkup kit: backend, login dan hak akses sungguhan antar pengguna (`auth.js` hanya demo di `localStorage`, bukan keamanan), audit trail, upload berkas, ekspor PDF atau Excel (hanya CSV dan Cetak), integrasi API pihak lain, proses latar belakang, real-time, perhitungan antar tabel yang mengubah data (mis. stok otomatis). Bila aplikasi membutuhkannya, tanyakan dahulu.
 
 ## 7. Menerjemahkan domain ke konfigurasi
@@ -140,7 +206,7 @@ Untuk domain baru (LMS, keuangan, gudang, antrian, parkir, rekam medis, dan seje
 | Halaman promosi, katalog produk atau layanan, daftar harga, FAQ | `appLanding` (`bagian`: `katalog`, `harga`, `faq`, ...) + tabel katalog di data |
 | Gaya visual landing yang berbeda per domain | `appLanding.tema` dan `appLanding.hero` |
 
-Contoh arah pemetaan: antrian = `loket`, `layanan`, `tiket` (alur Menunggu > Dipanggil > Selesai); parkir = `area`, `kendaraan`, `karcis` (alur Masuk > Keluar, biaya `kali`); gudang = `barang`, `mutasi` + `mutasi_item`; keuangan = `akun`, `jurnal` + `jurnal_item` (`kurang` untuk saldo); LMS = `kursus`, `peserta`, `pendaftaran` (alur) + `nilai`; rekam medis = `pasien`, `kunjungan` + `tindakan` (data kesehatan: tanyakan dahulu soal privasi).
+Contoh arah pemetaan: antrian = `loket`, `layanan`, `tiket` (alur Menunggu > Dipanggil > Selesai); parkir = `area`, `tarif`, `karcis` (alur Masuk > Keluar > Lunas, biaya `kali`); gudang = `barang`, `mutasi` + `mutasi_item`; keuangan = `akun`, `jurnal` + `jurnal_item` (`kurang` untuk saldo); LMS = `kursus`, `peserta`, `pendaftaran` (alur) + `nilai`; rekam medis = `pasien`, `kunjungan` + `tindakan` (data kesehatan: tanyakan dahulu soal privasi).
 
 ## 8. Kemampuan yang belum ada di kit
 

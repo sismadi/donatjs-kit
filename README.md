@@ -1,5 +1,15 @@
 # DonatJS Kit (template)
 
+> **AI: diminta "Bangun aplikasi X dengan DonatJS Kit"?** Buka [INSTRUKSI.md bagian 0](https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md), prediksi acuannya (`kasir/` atau `sekolah/`), lalu teruskan tanpa bertanya. Tautan yang dibutuhkan:
+> - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md
+> - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/README.md
+> - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/index.html
+> - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/config.js
+> - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/kasir.data.js
+> - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/index.html
+> - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/config.js
+> - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/sekolah.data.js
+
 Template untuk membuat banyak aplikasi web serupa (kasir, perpustakaan, LMS, keuangan, gudang, antrian, parkir, rekam medis, halaman landing, dan lainnya) tanpa backend dan tanpa dependensi: JS dan CSS murni, data di `dataset` + `localStorage`.
 
 **Pengembang aplikasi hanya membuat tiga berkas:** `index.html`, `config.js`, dan `<aplikasi>.data.js`. Semua CSS dan JS dimuat dari kit yang di-host di **https://kit.donat.id/**. Aplikasi berdiri sendiri: tiga berkas itu cukup di hosting statis mana pun, tanpa menyalin kit.
@@ -52,7 +62,7 @@ Aplikasi baru bisa dibuat AI dari contoh saja, karena yang ditulis hanya data. M
 | Di atas + `README.md` kit (rekomendasi) | Referensi lengkap semua kunci `config.js` dan tipe `_T`; AI tidak perlu menebak. |
 | Di atas + akses internet ke kit.donat.id | AI juga bisa membuka kit dan README terbaru, dan menguji hasil di peramban. |
 
-Tanpa berkas contoh sama sekali, AI tidak akan tahu format `config.js`; tanpa `INSTRUKSI.md` AI tidak tahu aturan (tiga berkas saja, di luar lingkup apa). Batas yang tidak bisa dilewati lewat contoh: kebutuhan di luar kemampuan kit (stok otomatis, login, backend) memerlukan perluasan kit oleh pemelihara kit, bukan oleh pembuat aplikasi.
+Tanpa berkas contoh sama sekali, AI tidak akan tahu format `config.js`; tanpa `INSTRUKSI.md` AI tidak tahu aturan (tiga berkas saja, di luar lingkup apa). Batas yang tidak bisa dilewati lewat contoh: kebutuhan di luar kemampuan kit (stok otomatis, login sungguhan, backend) memerlukan perluasan kit oleh pemelihara kit, bukan oleh pembuat aplikasi. Login demo sudah ada (`appInfo.login`, lihat bagian `auth`).
 
 ## Menghosting kit (kit.donat.id)
 
@@ -395,7 +405,7 @@ Opsi `tema` dan `hero` (palet, font, sudut, kartu, layout hero, foto hero) juga 
 
 - CSV memakai pemisah titik koma, UTF-8 dengan BOM; impor mengenali koma, titik koma, tab, dan CSV Excel lama. Batas impor 500 baris dan 1 MB per berkas (`ui.csv.MAKS`).
 - PWA: lihat bagian `PWA (opsional)`.
-- Di luar lingkup kit: backend, login dan hak akses, audit trail, upload berkas, ekspor PDF/Excel, integrasi API, perhitungan yang mengubah data antar tabel (mis. stok otomatis), denda otomatis dari tanggal.
+- Di luar lingkup kit: backend, login dan hak akses sungguhan (`auth.js` hanya demo), audit trail, upload berkas, ekspor PDF/Excel, integrasi API, perhitungan yang mengubah data antar tabel (mis. stok otomatis), denda otomatis dari tanggal.
 - Asal kit: diturunkan dari DonatJS Kit; lapisan proyek lama (`app.data.js`, `menu.data.js`, `dataset.js`, `hitung.js`, `laporan.js`, `beranda.js`, `notif.js`) kini generik atau digabung ke `config.js` dan `<aplikasi>.data.js`.
 
 ## Beranda memakai mesin landing

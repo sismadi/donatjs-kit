@@ -43,9 +43,10 @@ Kebutuhan yang tidak didukung kit (mis. rata-rata nilai, login sungguhan) sebutk
 
 ## Versi minimal
 
+Cukup satu baris. AI mengikuti INSTRUKSI.md bagian 0: memprediksi acuan, menyebut asumsi, lalu meneruskan.
+
 ```
-Bangun aplikasi [nama] dengan DonatJS Kit: https://github.com/sismadi/donatjs-kit
-Baca INSTRUKSI.md dan README.md, lalu pilih acuan paling relevan (kasir/ atau sekolah/).
-Modul: [daftar modul].
-Hasil: 3 berkas utuh (index.html, config.js, [nama].data.js).
+Bangun aplikasi parkir dengan DonatJS Kit: https://github.com/sismadi/donatjs-kit
 ```
+
+Tambahkan hanya yang ingin berbeda dari bawaan, misalnya: `Modul: ... . Akses: tanpa login.`
