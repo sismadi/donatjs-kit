@@ -212,14 +212,13 @@
 @media (prefers-reduced-motion: reduce) { .lp-hp-latar .lp-slide-art > .lp-ikon { transition: none; } }
 
 /* bagian tipe "daftar" */
-.lp-daftar { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.25rem; text-align: left; }
-.lp-daftar article { border-top: 3px solid var(--pColor); padding-top: .5rem; overflow-wrap: anywhere; }
-.lp-daftar img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.lp-galeri { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+.lp-item img[src] { max-width: 100%; }
+.lp-item .artikel img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 
-.lp-daftar article { cursor: pointer; }
+.lp-item { cursor: pointer; }
 .lp-cari { font: inherit; padding: .5rem .75rem; width: 100%; max-width: 22rem; box-sizing: border-box; }
 .lp-ringkas { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 #lp-detail .lp-isi { max-height: 75vh; overflow: auto; }
 #lp-detail .lp-isi img { max-width: 100%; }
 #lp-detail .lp-isi p { white-space: pre-line; }
+.lp-geser { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }

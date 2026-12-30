@@ -449,3 +449,4 @@ Muat `qr/jsQR.js`, `qr/qrcode.js`, `scan.js` sebelum `auth.js`. Rute `scan/scan/
 `ui.bunyi.siapkan(mode)` dari klik, lalu `ui.bunyi.main(jenis, teks, mode)`. Jenis: `ok`, `telat`, `ganda`, `galat`. Mode: `"nada"`, `"bicara"`, `false`.
 
 Bagian `daftar` punya pencarian, paging, dan modal rincian (klik kartu atau Enter).
+Kartu `daftar` memakai `ui.kartu`/`ui.kisi` (opsi `kolom`, `ikon`); modal punya panah, tombol panah papan ketik, dan usap.

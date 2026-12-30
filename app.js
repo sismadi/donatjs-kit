@@ -997,6 +997,11 @@ ui.pilihFoto = function(cb, maks) {
     lp.alamat = function(q) { try { window.history.replaceState(null, '', window.location.pathname + q); } catch (x) { } };
     lp.tutupDetail = function() { var o = document.getElementById('lp-detail'); if (o) { o.remove(); lp.alamat(''); } };
     document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape') { lp.tutupDetail(); } });
+    document.addEventListener('keydown', function(ev) {   // panah = geser modal; Enter/spasi = buka kartu daftar
+        var t = /^Arrow(Left|Right)$/.test(ev.key) && document.querySelector('#lp-detail [data-geser="' + ev.key + '"]');
+        if (t) { ev.preventDefault(); t.click(); }
+        else if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('lp-item')) { ev.preventDefault(); ev.target.click(); }
+    });
     window.addEventListener('popstate', function() { var o = document.getElementById('lp-detail'); if (o) { o.remove(); } });
     lp.buat = function(A, nama) {
     var e = ui.esc, M = { nama: nama };
@@ -1260,18 +1265,20 @@ ui.pilihFoto = function(cb, maks) {
     };
 
     M.view.daftarGambar = function(f, alt) { f = String(f || ''); return /^(https:\/\/|data:image\/|\/)/.test(f) ? '<img src="' + e(f) + '" alt="' + e(alt) + '" loading="lazy">' : ''; };
-    M.view.daftarIsi = function(k, st) {
-        var b = st.b, q = st.q.trim().toLowerCase(), rpp = b.rpp || 6;
-        var rows = ui.baris(b.tb).filter(function(r) { return r.status !== 'Nonaktif' && (!q || [r.nama, r[b.tgl], r[b.kolomTeks]].concat((b.rincian || []).map(function(c) { return r[c]; })).join(' ').toLowerCase().indexOf(q) >= 0); })
+    M.view.daftarBaris = function(st) {   // baris tersaring dan terurut; dipakai daftar dan modal
+        var b = st.b, q = st.q.trim().toLowerCase();
+        return ui.baris(b.tb).filter(function(r) { return r.status !== 'Nonaktif' && (!q || [r.nama, r[b.tgl], r[b.kolomTeks]].concat((b.rincian || []).map(function(c) { return r[c]; })).join(' ').toLowerCase().indexOf(q) >= 0); })
             .sort(function(x, y) { return String(y[b.tgl]).localeCompare(String(x[b.tgl])); });
-        var np = Math.max(1, Math.ceil(rows.length / rpp)); st.page = Math.min(Math.max(1, st.page), np);
-        var isi = rows.slice((st.page - 1) * rpp, st.page * rpp).map(function(r) {
-            var buka = M.nama + ".controller.daftarBuka('" + e(k) + "', " + Number(r.id) + ')';
-            return '<article tabindex="0" role="button" onclick="' + buka + '" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();' + buka + '}">' + M.view.daftarGambar(r[b.foto], r.nama) +
-                '<h3>' + e(r.nama) + '</h3>' + (b.tgl ? '<small>' + e(r[b.tgl]) + '</small>' : '') + (b.kolomTeks ? '<p class="lp-ringkas">' + e(r[b.kolomTeks]) + '</p>' : '') + '</article>';
-        }).join('');
+    };
+    M.view.daftarIsi = function(k, st) {
+        var b = st.b, rows = M.view.daftarBaris(st), rpp = b.rpp || 6, np = Math.max(1, Math.ceil(rows.length / rpp));
+        st.page = Math.min(Math.max(1, st.page), np);
+        var item = rows.slice((st.page - 1) * rpp, st.page * rpp).map(function(r) {
+            return ui.kartu(b.ikon || '', e(r.nama), M.view.daftarGambar(r[b.foto], r.nama) + (b.tgl ? '<small>' + e(r[b.tgl]) + '</small>' : '') + (b.kolomTeks ? '<p class="lp-ringkas">' + e(r[b.kolomTeks]) + '</p>' : ''),
+                { latar: !!b.ikon, kelas: 'lp-item', klik: M.nama + ".controller.daftarBuka('" + e(k) + "', " + Number(r.id) + ')' });
+        });
         var ke = function(p) { return M.nama + ".controller.daftarHalaman('" + e(k) + "', " + p + ')'; };
-        return '<div class="lp-daftar' + (b.bentuk === 'galeri' ? ' lp-galeri' : '') + '">' + (isi || '<p>Tidak ada yang cocok.</p>') + '</div>' +
+        return (item.length ? ui.kisi(item, b.kolom || 3) : '<p>Tidak ada yang cocok.</p>') +
             (np > 1 ? '<div class="aksi-bar">' + ui.btn('Sebelumnya', 'prev', ke(st.page - 1), st.page > 1, 'Info') + '<span>Halaman ' + st.page + ' dari ' + np + '</span>' + ui.btn('Berikutnya', 'next', ke(st.page + 1), st.page < np, 'Info') + '</div>' : '');
     };
 
@@ -1280,15 +1287,21 @@ ui.pilihFoto = function(cb, maks) {
         daftarCari: function(k, q) { var st = M.st.daftar[k]; st.q = q; st.page = 1; M.controller.daftarGambarUlang(k); },
         daftarHalaman: function(k, p) { M.st.daftar[k].page = p; M.controller.daftarGambarUlang(k); },
         daftarBuka: function(k, id) {
-            var b = M.st.daftar[k].b, r = ui.baris(b.tb).filter(function(x) { return x.id == id; })[0]; if (!r) { return; }
+            var st = M.st.daftar[k], b = st.b, rows = M.view.daftarBaris(st), i = rows.map(function(x) { return Number(x.id); }).indexOf(Number(id)), r = rows[i]; if (!r) { return; }
+            var geser = function(n) { return M.nama + ".controller.daftarBuka('" + e(k) + "', " + Number(rows[(i + n + rows.length) % rows.length].id) + ')'; };
             lp.tutupDetail();
             var asal = document.activeElement, o = document.createElement('div');
             var info = [b.tgl].concat(b.rincian || []).map(function(c) { return r[c]; }).filter(Boolean).join(', ');
             o.id = 'lp-detail'; o.className = 'depan konfirm';
             o.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="' + e(r.nama) + '"><div class="row modalbar"><span class="kiri">' + e(r.nama) + '</span>' +
                 '<button type="button" class="merah" title="Tutup" onclick="lp.tutupDetail()">x</button></div><div class="row modalcontent lp-isi">' + M.view.daftarGambar(r[b.foto], r.nama) +
-                '<small>' + e(info) + '</small>' + (b.kolomTeks ? '<p>' + e(r[b.kolomTeks]) + '</p>' : '') + '<div class="gButton kanan">' + ui.btn('Tutup', 'x', 'lp.tutupDetail()', true, 'Cancel') + '</div></div></div>';
+                '<small>' + e(info) + '</small>' + (b.kolomTeks ? '<p>' + e(r[b.kolomTeks]) + '</p>' : '') + (rows.length > 1 ? '<div class="lp-geser"><button type="button" class="button" data-geser="ArrowLeft" aria-label="Sebelumnya" onclick="' + geser(-1) + '">&#8249;</button><span>' + (i + 1) + ' dari ' + rows.length +
+                '</span><button type="button" class="button" data-geser="ArrowRight" aria-label="Berikutnya" onclick="' + geser(1) + '">&#8250;</button></div>' : '') +
+                '<div class="gButton kanan">' + ui.btn('Tutup', 'x', 'lp.tutupDetail()', true, 'Cancel') + '</div></div></div>';
             o.onclick = function(ev) { if (ev.target === o) { lp.tutupDetail(); if (asal) { asal.focus(); } } };
+            var x0 = null;   // usap kiri/kanan di layar sentuh
+            o.ontouchstart = function(ev) { x0 = ev.touches[0].clientX; };
+            o.ontouchend = function(ev) { var dx = x0 === null ? 0 : ev.changedTouches[0].clientX - x0; var t = Math.abs(dx) > 50 && o.querySelector('[data-geser="' + (dx > 0 ? 'ArrowLeft' : 'ArrowRight') + '"]'); if (t) { t.click(); } };
             document.body.appendChild(o);
             ui.gambar(); o.querySelector('[data-action="Cancel"]').focus();
         },
