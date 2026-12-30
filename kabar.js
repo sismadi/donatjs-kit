@@ -40,7 +40,15 @@
                 { kol: 'col-1-3', ik: M.model.ik(null, k) });
         };
         M.controller.detail = function(id) {
-            var r = M.model.all().filter(function(x) { return x.id == id; })[0]; if (!r) { return; }
+            // geser mengikuti chip dan pencarian; tautan ?p= di luar hasil filter memakai semua baris
+            var rows = M.model.rows(), ada = function(x) { return x.id == id; };
+            if (!rows.some(ada)) { rows = M.model.all(); }
+            var r = rows.filter(ada)[0]; if (!r) { return; }
+            var i = rows.indexOf(r), n = rows.length;
+            var tombol = function(arah, kunci, label, teks) {
+                return '<button type="button" class="button" data-geser="' + kunci + '" aria-label="' + label + '" onclick="' + M.nama + '.controller.detail(' +
+                    Number(rows[(i + arah + n) % n].id) + ')">' + teks + '</button>';
+            };
             lp.tutupDetail();
             var o = document.createElement('div');
             o.id = 'lp-detail'; o.className = 'depan konfirm';
@@ -48,8 +56,17 @@
                 '<button type="button" class="merah" title="Tutup" onclick="lp.tutupDetail()">x</button></div><div class="row modalcontent lp-isi">' +
                 M.view.daftarGambar(r.foto, r.nama) +
                 '<small>' + e([r.kelompok, ui.tgl(r.tgl), r.tempat].filter(Boolean).join(', ')) + '</small><p>' + e(r.deskripsi) + '</p>' +
+                (n > 1 ? '<div class="lp-geser">' + tombol(-1, 'ArrowLeft', 'Sebelumnya', '&#8249;') + '<span>' + (i + 1) + ' dari ' + n + '</span>' +
+                    tombol(1, 'ArrowRight', 'Berikutnya', '&#8250;') + '</div>' : '') +
                 '<div class="gButton kanan">' + ui.btn('Tutup', 'x', 'lp.tutupDetail()', true, 'Cancel') + '</div></div></div>';
             o.onclick = function(ev) { if (ev.target === o) { lp.tutupDetail(); } };
+            var x0 = null;   // usap kiri/kanan di layar sentuh
+            o.ontouchstart = function(ev) { x0 = ev.touches[0].clientX; };
+            o.ontouchend = function(ev) {
+                var dx = x0 === null ? 0 : ev.changedTouches[0].clientX - x0;
+                var t = Math.abs(dx) > 50 && o.querySelector('[data-geser="' + (dx > 0 ? 'ArrowLeft' : 'ArrowRight') + '"]');
+                if (t) { t.click(); }
+            };
             document.body.appendChild(o);
             lp.alamat('?p=' + M.model.slug(r.kunci));
             ui.gambar(); o.querySelector('[data-action="Cancel"]').focus();
