@@ -1139,7 +1139,7 @@ ui.pilihFoto = function(cb, maks) {
             var aksi = Array.isArray(b.tombol) ? '<div class="lp-aksi-sec">' + b.tombol.map(function(t, i) {
                 return '<button type="button" class="lp-btn ' + (i ? 'lp-btn-garis' : 'lp-btn-solid') + '" onclick="' + M.nama + '.controller.buka(\'' + e(t[1]) + '\')">' + e(M.model.teks(t[0])) + '</button>';
             }).join('') + '</div>' : '';
-            return '<span class="lp-pill">' + e(b.eyebrow) + '</span><h2>' + M.model.sorot(b.judul) + '</h2>' + (b.teks ? '<p class="lp-sub">' + e(M.model.teks(b.teks)) + '</p>' : '') + aksi;
+            return '<span class="lp-pill">' + e(b.eyebrow) + '</span><h2>' + M.model.sorot(b.judul) + '</h2>' + (b.kolomTeks ? '<p class="lp-sub">' + e(M.model.teks(b.teks)) + '</p>' : '') + aksi;
         },
         // latar ikon besar samar di belakang satu bagian: b.latar = nama ikon, b.latarPos = ka (bawaan) | kb | ki
         latar: function(b) {
@@ -1223,6 +1223,16 @@ ui.pilihFoto = function(cb, maks) {
             },
             katalog: function(b) {
                 return M.view.sec(b, '<div class="lp-filter">' + ui.filter(M.view.bar()) + '</div><div id="lp-apps" class="row card-container"></div><div id="lp-paging" class="gpaging"></div>');
+            },
+            // daftar dari tabel (berita, event, galeri); boleh dipakai berkali-kali; baris Nonaktif = draf
+            daftar: function(b) {
+                var isi = ui.baris(b.tb).filter(function(r) { return r.status !== 'Nonaktif'; })
+                    .sort(function(x, y) { return String(y[b.tgl]).localeCompare(String(x[b.tgl])); }).slice(0, b.batas || 6)
+                    .map(function(r) {
+                        var f = String(r[b.foto] || ''), img = /^(https:\/\/|data:image\/|\/)/.test(f) ? '<img src="' + e(f) + '" alt="' + e(r.nama) + '" loading="lazy">' : '';
+                        return '<article>' + img + '<h3>' + e(r.nama) + '</h3>' + (b.tgl ? '<small>' + e(r[b.tgl]) + '</small>' : '') + (b.kolomTeks ? '<p>' + e(r[b.kolomTeks]) + '</p>' : '') + '</article>';
+                    }).join('');
+                return M.view.sec(b, '<div class="lp-daftar' + (b.bentuk === 'galeri' ? ' lp-galeri' : '') + '">' + (isi || '<p>Belum ada isi.</p>') + '</div>');
             },
             tag: function(b) { return M.view.sec(b, '<div class="lp-tags">' + b.item.map(function(x) { return '<span>' + e(x) + '</span>'; }).join('') + '</div>'); },
             harga: function(b) {

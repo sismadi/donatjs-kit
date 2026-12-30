@@ -434,3 +434,12 @@ Mesin bersama `lp.buat(config, nama)` ada di `app.js`, bersama komponen `ui.*`; 
 - `appBeranda.tema.palet` dipasang di `body` sekali saat `beranda.js` dimuat, sehingga seluruh halaman aplikasi ikut palet itu. Font, sudut, dan kartu hanya berlaku di beranda.
 - Mesin menerima `config.tipe = {nama: function(b, M)}` untuk tipe bagian tambahan, `config.teksFn` untuk penanda teks tambahan, dan `config.seo = false` untuk mematikan JSON-LD.
 - Ilustrasi hero (`hero.gen`) memerlukan `svg/gen.data.js` lalu `svg/gen.js` (opsional, tidak ikut daftar skrip dasar); keduanya membaca konfigurasi aktif dari `window.lpAktif` bila tidak ada `appLanding`. Pasang setelah `config.js` dan `svg.js`, sebelum `landing.js`: `<script src="https://kit.donat.id/svg/gen.data.js?v=..." defer></script>` lalu `gen.js`. Pemakaian di luar hero: `<img data-gen="slug/varian/mode">` (varian 0 sampai 17; mode `scene` atau `prop`; segmen ke-4 `slice` untuk latar).
+
+## Bagian landing `daftar`
+`{"tipe":"daftar","tb":"berita","judul":"Berita","tgl":"tgl","kolomTeks":"isi","foto":"foto","batas":6,"bentuk":"galeri"}`. Judul kartu = kolom `nama`; `tgl`, `kolomTeks`, `foto`, `batas`, `bentuk` opsional. Baris `Nonaktif` disembunyikan.
+
+## Scan QR (`scan.js`)
+Muat `qr/jsQR.js`, `qr/qrcode.js`, `scan.js` sebelum `auth.js`. Rute `scan/scan/1`.
+`var appScan = {tb, orang, kode, ref, tgl, jam, telat, batas:"07:00", status:["Hadir","Terlambat"], isi:{}, pencatat, peran:[], awalan:"QR:", judul}`.
+`qr/`: jsQR 1.4.0 (Apache-2.0), qrcode-generator 1.4.4 (MIT, Kazuhiko Arase).
+`appBeranda.utama: "landing"` menjadikan `appLanding` halaman awal, berdampingan dengan dashboard.

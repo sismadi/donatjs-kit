@@ -273,3 +273,6 @@ var beranda = {
     var t = window.appBeranda && appBeranda.tema, ok = ['laut', 'hutan', 'senja', 'anggur', 'batu', 'mawar', 'emas'];
     if (t && ok.indexOf(t.palet) >= 0 && document.body) { document.body.setAttribute('data-palet', t.palet); }
 })();
+
+/* appBeranda.utama = "landing": halaman awal (beranda) memakai appLanding; dashboard tetap. Perlu landing.js. */
+if (window.appBeranda && appBeranda.utama === 'landing' && window.landing) { window.beranda.controller.beranda = window.landing.controller.landing; }

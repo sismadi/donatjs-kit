@@ -210,3 +210,9 @@
 .lp-hp-latar .lp-slide:not(.lh-tengah):not(.lh-polos):not(.lh-foto):is(:hover, :active) > .lp-slide-art > .lp-ikon { opacity: .5; transform: rotate(0deg) scale(1.08); }
 }
 @media (prefers-reduced-motion: reduce) { .lp-hp-latar .lp-slide-art > .lp-ikon { transition: none; } }
+
+/* bagian tipe "daftar" */
+.lp-daftar { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.25rem; text-align: left; }
+.lp-daftar article { border-top: 3px solid var(--pColor); padding-top: .5rem; overflow-wrap: anywhere; }
+.lp-daftar img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.lp-galeri { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
