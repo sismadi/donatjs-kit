@@ -6,22 +6,47 @@
     var dua = function(n) { return String(n).padStart(2, '0'); };
     var boleh = function() { return !window.auth || (!!auth.akun() && S.peran.indexOf(auth.peran()) >= 0); };
     var tolak = function() { ui.halaman('Scan QR', '', '<p>Peran Anda tidak memiliki akses ke halaman ini.</p>'); };
-    var pesan = function(t) { var el = d.gebi('sc-pesan'); if (el) { el.textContent = t; } };
+    // suara bawaan peramban (tanpa berkas audio): appScan.suara = "nada" (bawaan), "bicara" (nada + ucapan), atau false
+    var audio = null;
+    var siapkan = function() {   // harus dipanggil dari klik agar peramban mengizinkan suara
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (S.suara === false || !AC) { return; }
+        if (!audio) { audio = new AC(); }
+        if (audio.state === 'suspended') { audio.resume(); }
+    };
+    var NADA = { ok: [880, 1320], telat: [660, 660], ganda: [440], galat: [220, 180] };
+    var bunyi = function(jenis, teks) {
+        if (S.suara === false) { return; }
+        if (audio) {
+            NADA[jenis].forEach(function(hz, i) {
+                var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.18;
+                o.frequency.value = hz; g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+                o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.16);
+            });
+        }
+        if (navigator.vibrate) { navigator.vibrate(jenis === 'ok' ? 100 : [100, 80, 100]); }
+        if (S.suara === 'bicara' && window.speechSynthesis) {
+            var u = new SpeechSynthesisUtterance(teks); u.lang = 'id-ID';
+            speechSynthesis.cancel(); speechSynthesis.speak(u);
+        }
+    };
+    var pesan = function(t, jenis) { var el = d.gebi('sc-pesan'); if (el) { el.textContent = t; } if (jenis) { bunyi(jenis, t); } };
     var henti = function() { clearInterval(timer); if (stream) { stream.getTracks().forEach(function(t) { t.stop(); }); } stream = null; };
     var catat = function(kode) {
         var o = ui.baris(S.orang).filter(function(r) { return String(r[S.kode]) === kode; })[0];
-        if (!o) { pesan('Kode ' + kode + ' tidak terdaftar'); return; }
+        if (!o) { pesan('Kode ' + kode + ' tidak terdaftar', 'galat'); return; }
         var n = new Date(), tgl = n.getFullYear() + '-' + dua(n.getMonth() + 1) + '-' + dua(n.getDate()), jam = dua(n.getHours()) + '.' + dua(n.getMinutes());
         var kunci = Object.keys(S.isi || {});
-        if (ui.baris(S.tb).some(function(r) { return r[S.ref] == o.id && r[S.tgl] === tgl && kunci.every(function(k) { return r[k] === S.isi[k]; }); })) { pesan(o.nama + ' sudah tercatat hari ini'); return; }
+        if (ui.baris(S.tb).some(function(r) { return r[S.ref] == o.id && r[S.tgl] === tgl && kunci.every(function(k) { return r[k] === S.isi[k]; }); })) { pesan(o.nama + ' sudah tercatat hari ini', 'ganda'); return; }
         var b = S.batas.split(':'), m = Math.max(0, n.getHours() * 60 + n.getMinutes() - (b[0] * 60 + Number(b[1])));
         var row = Object.assign({ nama: 'Scan QR', keterangan: '' }, S.isi);
         row[S.ref] = o.id; row[S.tgl] = tgl; row[S.jam] = jam; row[S.telat] = m; row.status = S.status[m ? 1 : 0];
         row.nomor = 'SC-' + tgl + '-' + o.id;
         if (S.pencatat && window.auth) { row[S.pencatat] = auth.akun().id; }
-        d.service.req({ t: S.tb, mod: 'create', data: row }, function() { pesan(o.nama + ' tercatat ' + jam + (m ? ', terlambat ' + m + ' menit' : '')); });
+        d.service.req({ t: S.tb, mod: 'create', data: row }, function() { pesan(o.nama + ' tercatat ' + jam + (m ? ', terlambat ' + m + ' menit' : ''), m ? 'telat' : 'ok'); });
     };
     var kamera = function() {
+        siapkan();
         henti();
         if (!navigator.mediaDevices || !window.jsQR) { pesan('Kamera tidak tersedia (perlu HTTPS atau localhost). Ketik nomornya.'); return; }
         navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function(st) {
@@ -45,7 +70,7 @@
                 ui.btn('Catat', 'check', 'scan.controller.manual()', true, 'Info') + '</p><p id="sc-pesan" role="status"></p><video id="sc-video" playsinline style="max-width:100%"></video>');
         },
         kamera: kamera,
-        manual: function() { if (boleh()) { catat(d.gebi('sc-no').value.trim()); } },
+        manual: function() { if (boleh()) { siapkan(); catat(d.gebi('sc-no').value.trim()); } },
         kartu: function() {
             henti();
             if (!boleh()) { tolak(); return; }

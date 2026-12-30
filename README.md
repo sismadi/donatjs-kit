@@ -440,6 +440,7 @@ Mesin bersama `lp.buat(config, nama)` ada di `app.js`, bersama komponen `ui.*`; 
 
 ## Scan QR (`scan.js`)
 Muat `qr/jsQR.js`, `qr/qrcode.js`, `scan.js` sebelum `auth.js`. Rute `scan/scan/1`.
-`var appScan = {tb, orang, kode, ref, tgl, jam, telat, batas:"07:00", status:["Hadir","Terlambat"], isi:{}, pencatat, peran:[], awalan:"QR:", judul}`.
+`var appScan = {tb, orang, kode, ref, tgl, jam, telat, batas:"07:00", status:["Hadir","Terlambat"], isi:{}, pencatat, peran:[], awalan:"QR:", judul, suara}`.
+`suara`: `"nada"` (bawaan), `"bicara"` (nada + nama siswa diucapkan), atau `false`.
 `qr/`: jsQR 1.4.0 (Apache-2.0), qrcode-generator 1.4.4 (MIT, Kazuhiko Arase).
 `appBeranda.utama: "landing"` menjadikan `appLanding` halaman awal, berdampingan dengan dashboard.
