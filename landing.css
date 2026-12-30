@@ -1,14 +1,13 @@
 /* landing.css - pelengkap landing generik (landing.js). Pustaka bersama: hanya variabel tema (tanpa hex), dimuat SETELAH style.css.
    Gaya dasar landing (.lp-*), kartu (.card.shadow), tombol, dan faq sudah ada di style.css dan donat.css; di sini hanya yang belum ada. */
 
-/* font landing (gaya index.html DonatJS): judul Bricolage Grotesque, isi Plus Jakarta Sans, label dan angka JetBrains Mono.
-   Dimuat dari sini (@import harus aturan pertama); variabel hanya berlaku di dalam .lp-solo. Kegagalan memuat = font cadangan sistem. */
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* font landing: judul DonatFont (milik kit, folder font/), isi dan mono memakai font sistem. Tanpa permintaan ke server lain. */
+@font-face { font-family: "DonatFont"; src: url("font/DonatFont-Bold.woff2?v=2026-12-30d") format("woff2"), url("font/DonatFont-Bold.ttf?v=2026-12-30d") format("truetype"); font-weight: 600 800; font-display: swap; }
 
 .lp-solo {
-  --f-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
-  --f-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-display: "DonatFont", system-ui, sans-serif;
+  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--f-body);
 }
 .lp-solo button, .lp-solo input, .lp-solo select, .lp-solo textarea { font-family: inherit; }

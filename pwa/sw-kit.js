@@ -1,7 +1,7 @@
 /* Service worker bersama DonatJS Kit. Dimuat oleh sw.js tiap aplikasi:
      importScripts('https://kit.donat.id/pwa/sw-kit.js');
    Strategi: jaringan dulu, cache sebagai cadangan (offline atau jaringan lambat), agar unggahan baru langsung terpakai.
-   Yang disimpan hanya GET dari aplikasi sendiri, kit, dan Google Fonts. Server lain (SSO, API) tidak disentuh.
+   Yang disimpan hanya GET dari aplikasi sendiri dan kit. Server lain (SSO, API) tidak disentuh.
    self.donatKit (opsional, ditulis di sw.js sebelum importScripts) = alamat kit lain, untuk uji lokal atau jalur /v2/. */
 (function () {
     var KIT = new URL(self.donatKit || 'https://kit.donat.id/', self.location.href);
@@ -9,10 +9,8 @@
     var AWALAN = 'donat-pwa|' + SCOPE + '|', CACHE = AWALAN + '1';
     var BATAS = 4000; // ms: lewat dari ini pakai cache bila ada
 
-    var FONT = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
-
     var dikenal = function (u) {
-        return u.href.indexOf(SCOPE) === 0 || u.href.indexOf(KIT.href) === 0 || FONT.indexOf(u.origin) > -1;
+        return u.href.indexOf(SCOPE) === 0 || u.href.indexOf(KIT.href) === 0;
     };
     // halaman disimpan tanpa query: semua rute ?modul/fungsi memakai satu cangkang, dan token di alamat tidak ikut tersimpan
     var kunci = function (url, halaman) {

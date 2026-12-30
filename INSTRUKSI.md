@@ -201,7 +201,7 @@ Contoh acuan: `kasir/` dan `sekolah/`. Mulai aplikasi baru dari salinan yang pal
 
 **Batasan teknis.**
 
-- Zero dependency: tanpa npm, CDN, framework, atau font eksternal. Ikon dari `svg/`. (Dua warisan: `landing.css` memuat font landing dari Google Fonts lewat `@import`; bila gagal dimuat, font cadangan sistem dipakai. Dan foto hero lewat `hero.foto` atau `slides[].foto`: satu-satunya gambar eksternal yang diizinkan, hanya URL `https`, `data:image`, atau jalur dari akar situs, divalidasi mesin `lp`; bila gagal dimuat, gradien slide menjadi cadangan.)
+- Zero dependency: tanpa npm, CDN, framework, atau font eksternal. Ikon dari `svg/`. Font judul landing adalah DonatFont milik kit (`font/`, sumber `font/build.py`); teks isi dan mono memakai font sistem. (Satu pengecualian: foto hero lewat `hero.foto` atau `slides[].foto`: satu-satunya gambar eksternal yang diizinkan, hanya URL `https`, `data:image`, atau jalur dari akar situs, divalidasi mesin `lp`; bila gagal dimuat, gradien slide menjadi cadangan.)
 - Semua teks dinamis di HTML lewat `ui.esc`. Tanpa inline script.
 - SPA: navigasi lewat `navigate()` dan `url()`; setiap halaman bisa di-bookmark, tombol Back berfungsi.
 - Mobile first. Breakpoint yang ada: <= 450 px bar bawah, 451-700 px bar atas, <= 900 px menu kiri jadi tabs. Jangan menambah breakpoint tanpa alasan. Uji di 390 px dan desktop.
