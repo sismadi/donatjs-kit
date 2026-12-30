@@ -25,7 +25,7 @@ var beranda = {
         profil: function() {
             var p = Object.assign({}, appInfo.profil);
             try { var s = JSON.parse(localStorage.getItem(appInfo.prefix + '.profil') || '{}'); Object.keys(s).forEach(function(k) { if (typeof s[k] === 'string' && s[k]) { p[k] = s[k]; } }); } catch (x) { }
-            return window.profilPublik && window.auth && auth.profilSaya ? Object.assign(p, auth.profilSaya()) : p;
+            return (window.profilPublik || (window.appAkses && appAkses.namaProfil)) && window.auth && auth.profilSaya ? Object.assign(p, auth.profilSaya()) : p;
         },
         simpanProfil: function(o) { try { localStorage.setItem(appInfo.prefix + '.profil', JSON.stringify(o)); return true; } catch (x) { return false; } },
         // foto profil (data URL, sudah dikecilkan ui.pilihFoto); kosong = pakai inisial. Kunci terpisah karena bukan isian form

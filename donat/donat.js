@@ -389,7 +389,7 @@ if (nod && nod.info) {d.info(nod.info)}
 out=`<div class="col-1-1 ${hide} ${label}">
 <div class="${css.gInput}" onClick="tooltip('${id}')" >
 ${inp}
-<label class="${css.label}">${i} ${bintang} </label>
+<label class="${css.label}">${(window.appLabel && appLabel[i]) || i} ${bintang} </label>
 ${info ? `<label class="${css.label} hint" title="${String(info).replace(/"/g,'&quot;')}">${info}</label>` : ''}
 
 </div></div>`;
