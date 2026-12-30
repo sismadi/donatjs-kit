@@ -444,3 +444,6 @@ Muat `qr/jsQR.js`, `qr/qrcode.js`, `scan.js` sebelum `auth.js`. Rute `scan/scan/
 `suara`: `"nada"` (bawaan), `"bicara"` (nada + nama siswa diucapkan), atau `false`.
 `qr/`: jsQR 1.4.0 (Apache-2.0), qrcode-generator 1.4.4 (MIT, Kazuhiko Arase).
 `appBeranda.utama: "landing"` menjadikan `appLanding` halaman awal, berdampingan dengan dashboard.
+
+## Suara (`ui.bunyi`, app.js)
+`ui.bunyi.siapkan(mode)` dari klik, lalu `ui.bunyi.main(jenis, teks, mode)`. Jenis: `ok`, `telat`, `ganda`, `galat`. Mode: `"nada"`, `"bicara"`, `false`.

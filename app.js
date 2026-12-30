@@ -1456,3 +1456,33 @@ ui.pilihFoto = function(cb, maks) {
     return M;
     };
 })();
+
+/* ui.bunyi: suara bawaan peramban (tanpa berkas audio), dipakai bersama.
+   siapkan(mode) dipanggil dari klik agar peramban mengizinkan suara; main(jenis, teks, mode).
+   jenis: "ok" | "telat" | "ganda" | "galat"; mode: "nada" (bawaan), "bicara" (nada + ucapan teks), atau false. */
+ui.bunyi = {
+    audio: null,
+    nada: { ok: [880, 1320], telat: [660, 660], ganda: [440], galat: [220, 180] },
+    siapkan: function(mode) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (mode === false || !AC) { return; }
+        if (!ui.bunyi.audio) { ui.bunyi.audio = new AC(); }
+        if (ui.bunyi.audio.state === 'suspended') { ui.bunyi.audio.resume(); }
+    },
+    main: function(jenis, teks, mode) {
+        if (mode === false) { return; }
+        var audio = ui.bunyi.audio;
+        if (audio) {
+            (ui.bunyi.nada[jenis] || ui.bunyi.nada.ok).forEach(function(hz, i) {
+                var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.18;
+                o.frequency.value = hz; g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+                o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.16);
+            });
+        }
+        if (navigator.vibrate) { navigator.vibrate(jenis === 'ok' ? 100 : [100, 80, 100]); }
+        if (mode === 'bicara' && teks && window.speechSynthesis) {
+            var u = new SpeechSynthesisUtterance(teks); u.lang = 'id-ID';
+            speechSynthesis.cancel(); speechSynthesis.speak(u);
+        }
+    }
+};
