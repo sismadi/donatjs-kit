@@ -2,13 +2,14 @@
    Gaya dasar landing (.lp-*), kartu (.card.shadow), tombol, dan faq sudah ada di style.css dan donat.css; di sini hanya yang belum ada. */
 
 /* font landing: judul DonatFont (milik kit, folder font/), isi dan mono memakai font sistem. Tanpa permintaan ke server lain. */
-@font-face { font-family: "DonatFont"; src: url("font/DonatFont-Bold.woff2?v=2026-12-30d") format("woff2"), url("font/DonatFont-Bold.ttf?v=2026-12-30d") format("truetype"); font-weight: 600 800; font-display: swap; }
+@font-face { font-family: "DonatFont"; src: url("font/DonatFont-Bold.woff2?v=2026-12-30e") format("woff2"), url("font/DonatFont-Bold.ttf?v=2026-12-30e") format("truetype"); font-weight: 600 800; font-display: swap; }
 
 .lp-solo {
   --f-display: "DonatFont", system-ui, sans-serif;
   --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-mono: ui-monospace, Menlo, Consolas, monospace;
   font-family: var(--f-body);
+  letter-spacing: .3px; /* font sistem lebih lebar daripada font landing lama: rapatkan dari bawaan .5px */
 }
 .lp-solo button, .lp-solo input, .lp-solo select, .lp-solo textarea { font-family: inherit; }
 .lp-solo h1, .lp-solo h2, .lp-solo h3 { font-family: var(--f-display); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
@@ -44,7 +45,7 @@
 #lp-sim-isi td:first-child { font-family: var(--f-mono); font-size: .88rem; }
 #lp-sim-isi > small:last-child { display: block; margin-top: 12px; font: 400 var(--simCatatanUkuran)/1.6 var(--f-body); color: var(--simCatatanWarna); }
 #lp-sim-isi > small:last-child a { color: var(--pColor); font-weight: 700; }
-.lp-solo .lp-btn { font-weight: 700; }
+.lp-solo .lp-btn { font-weight: 700; letter-spacing: .1px; }
 .lp-solo .lp-kode { font-family: var(--f-mono); }
 
 /* latar ikon hero (slides[].ikonPos: ka | kb | ki; ikon = latar atau art): besar, samar, terpotong tepi */

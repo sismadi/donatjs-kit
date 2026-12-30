@@ -10,7 +10,7 @@ dan lebar serta spasi huruf dan angka diukur dari font itu. Dipasang lewat `@fon
 Ubah bentuk huruf hanya di `build.py`, lalu lihat hasil rendernya (cacat sambungan tidak memunculkan error). Jangan menyalin outline font lain.
 Setelah build, naikkan `?v=` pada `landing.css` di `index.html`.
 
-## Cakupan (v0.500)
+## Cakupan (v0.600)
 Huruf, angka, seluruh tanda baca ASCII, tanda kutip lengkung, pisah, elipsis, × ÷ ° · •, huruf beraksen Latin yang umum, dan kerning.
 
 Lengkung b d p q n h m u r meruncing di batang: tebal titik temu = `RUNCING` (5% lebar badan b) di `build.py`.

@@ -155,9 +155,7 @@ g('/',bar(0,-80,260,C+40,150),410,10,10)
 def half(x0,y0,x1,y1,right=True):
     m=(x0+x1)/2
     return I(E(x0,y0,x1,y1),R(m,y0-9,x1+9,y1+9) if right else R(x0-9,y0-9,m,y1+9))
-# a: perut bertemu batang tanpa tonjolan
-bo=U(half(0,-O,400,335,False),R(200,-O,320,335)); bi=U(half(V,H-34,460,335-H+20,False),R(310,H-34,320,335-H+20))
-g('a',U(Sub(ring(10,210,470,X+O,V,H-14),R(0,0,300,380)),Sub(U(bo,R(300,0,470,376)),Sub(bi,R(306,0,600,600)))),470,32,52)
+# a: perut bulat, bertemu batang dengan celah runcing di bawah (dibuat setelah fungsi path, lihat bawah)
 # g dua tingkat
 g('g',U(ring(15,160,455,X+O,150,100),ring(0,D-10,500,70,150,92),R(20,40,190,190),R(330,X-95,510,X)),510,30,20)
 # J berbendera, Q berekor datar, y berkait
@@ -204,6 +202,10 @@ g('b',U(R(0,0,V,A),bowlL(bw)),bw,58,36)
 g('p',U(R(0,D,V,X),bowlL(bw)),bw,58,36)
 g('d',U(R(bw-V,0,bw,A),flip(bowlL(bw),-1,1,bw)),bw,36,58)
 g('q',U(R(bw-V,D,bw,X),flip(bowlL(bw),-1,1,bw)),bw,36,58)
+# a
+_perut=path((330,340),(130,340,0,288,0,162),(0,58,72,-O,176,-O),(232,-O,276,18,306,66),(330,66))
+_rongga=path((308,224),(228,224,160,208,160,164),(160,126,184,108,220,108),(254,108,282,122,308,146))
+g('a',U(Sub(ring(10,210,470,X+O,V,H-14),R(0,0,300,380)),Sub(U(R(306,0,470,376),_perut),_rongga)),470,32,52)
 # k: leher ramping, bercelah runcing di batang
 g('k',U(R(0,0,V,A),poly((V-2,212),(300,X),(505,X),(352,322),(520,0),(318,0),(226,192),(V-2,112))),515,58,10)
 # kapital: takik runcing di pinggang dan pertemuan
@@ -318,7 +320,7 @@ for ch in 'ÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜàáâãäçèéêë�
 cmap={ord(c):n for c,n in names.items()}; cmap[32]=cmap[160]='space'
 fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs); fb.setupHorizontalMetrics(metrics)
 fb.setupHorizontalHeader(ascent=950,descent=-250)
-fb.setupNameTable(dict(familyName="DonatFont",styleName="Bold",fullName="DonatFont Bold",psName="DonatFont-Bold",version="Version 0.500"))
+fb.setupNameTable(dict(familyName="DonatFont",styleName="Bold",fullName="DonatFont Bold",psName="DonatFont-Bold",version="Version 0.600"))
 fb.setupOS2(sTypoAscender=950,sTypoDescender=-250,sTypoLineGap=0,usWinAscent=950,usWinDescent=250,usWeightClass=700,fsSelection=0x20,sxHeight=X,sCapHeight=C)
 fb.setupPost(); fb.font['head'].macStyle=1
 # ---- kerning ----
