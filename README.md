@@ -436,7 +436,7 @@ Mesin bersama `lp.buat(config, nama)` ada di `app.js`, bersama komponen `ui.*`; 
 - Ilustrasi hero (`hero.gen`) memerlukan `svg/gen.data.js` lalu `svg/gen.js` (opsional, tidak ikut daftar skrip dasar); keduanya membaca konfigurasi aktif dari `window.lpAktif` bila tidak ada `appLanding`. Pasang setelah `config.js` dan `svg.js`, sebelum `landing.js`: `<script src="https://kit.donat.id/svg/gen.data.js?v=..." defer></script>` lalu `gen.js`. Pemakaian di luar hero: `<img data-gen="slug/varian/mode">` (varian 0 sampai 17; mode `scene` atau `prop`; segmen ke-4 `slice` untuk latar).
 
 ## Bagian landing `daftar`
-`{"tipe":"daftar","tb":"berita","judul":"Berita","tgl":"tgl","kolomTeks":"isi","foto":"foto","batas":6,"bentuk":"galeri"}`. Judul kartu = kolom `nama`; `tgl`, `kolomTeks`, `foto`, `batas`, `bentuk` opsional. Baris `Nonaktif` disembunyikan.
+`{"tipe":"daftar","tb":"berita","judul":"Berita","tgl":"tgl","kolomTeks":"isi","foto":"foto","rpp":6,"cari":"Cari berita","rincian":[],"bentuk":"galeri"}`. Judul kartu = kolom `nama`; `tgl`, `kolomTeks`, `foto`, `rpp` (per halaman, bawaan 6), `cari`, `rincian` (kolom tambahan di modal), `bentuk` opsional. Baris `Nonaktif` disembunyikan.
 
 ## Scan QR (`scan.js`)
 Muat `qr/jsQR.js`, `qr/qrcode.js`, `scan.js` sebelum `auth.js`. Rute `scan/scan/1`.
@@ -447,3 +447,5 @@ Muat `qr/jsQR.js`, `qr/qrcode.js`, `scan.js` sebelum `auth.js`. Rute `scan/scan/
 
 ## Suara (`ui.bunyi`, app.js)
 `ui.bunyi.siapkan(mode)` dari klik, lalu `ui.bunyi.main(jenis, teks, mode)`. Jenis: `ok`, `telat`, `ganda`, `galat`. Mode: `"nada"`, `"bicara"`, `false`.
+
+Bagian `daftar` punya pencarian, paging, dan modal rincian (klik kartu atau Enter).
