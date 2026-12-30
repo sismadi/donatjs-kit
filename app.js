@@ -1232,7 +1232,7 @@ ui.pilihFoto = function(cb, maks) {
                         var f = String(r[b.foto] || ''), img = /^(https:\/\/|data:image\/|\/)/.test(f) ? '<img src="' + e(f) + '" alt="' + e(r.nama) + '" loading="lazy">' : '';
                         return '<article>' + img + '<h3>' + e(r.nama) + '</h3>' + (b.tgl ? '<small>' + e(r[b.tgl]) + '</small>' : '') + (b.kolomTeks ? '<p>' + e(r[b.kolomTeks]) + '</p>' : '') + '</article>';
                     }).join('');
-                return M.view.sec(b, '<div class="lp-daftar' + (b.bentuk === 'galeri' ? ' lp-galeri' : '') + '">' + (isi || '<p>Belum ada isi.</p>') + '</div>');
+                return M.view.sec(Object.assign({ teks: '' }, b), '<div class="lp-daftar' + (b.bentuk === 'galeri' ? ' lp-galeri' : '') + '">' + (isi || '<p>Belum ada isi.</p>') + '</div>');
             },
             tag: function(b) { return M.view.sec(b, '<div class="lp-tags">' + b.item.map(function(x) { return '<span>' + e(x) + '</span>'; }).join('') + '</div>'); },
             harga: function(b) {
