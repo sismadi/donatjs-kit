@@ -90,6 +90,15 @@ const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 ['landing.css', 'svg/gen.data.js', 'svg/gen.js', 'landing.js', 'aksen.js'].forEach(f => cek(html.includes('/' + f), 'index.html tidak memuat ' + f));
 if (PALET === 'laut') { cek(/name="theme-color" content="#064789"/i.test(html), 'index.html: theme-color harus #064789'); }
 
+// PWA dan Open Graph (INSTRUKSI 0.4.3)
+const sw = path.join(dir, 'sw.js');
+cek(fs.existsSync(sw) && fs.readFileSync(sw, 'utf8').includes('pwa/sw-kit.js'), 'sw.js tidak ada atau tidak memuat pwa/sw-kit.js');
+cek(html.includes('/pwa.js') && html.indexOf('config.js') < html.indexOf('/pwa.js'), 'index.html harus memuat pwa.js setelah config.js');
+['og:title', 'og:description', 'og:type', 'og:url', 'og:image', 'twitter:card', 'twitter:image'].forEach(k => {
+    const m = html.match(new RegExp('<meta (?:property|name)="' + k + '" content="([^"]+)"'));
+    if (cek(m, 'index.html: meta ' + k + ' tidak ada') && /url|image/.test(k)) { cek(m[1].startsWith('https://') && !m[1].includes('<'), 'index.html: ' + k + ' harus URL https absolut'); }
+});
+
 // akses
 if (appInfo.login) {
     if (cek(A, 'appInfo.login true tetapi appAkses tidak ada')) {

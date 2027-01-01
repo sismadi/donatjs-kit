@@ -1,23 +1,26 @@
 # DonatJS Kit (template)
 
-> **AI: diminta "Bangun aplikasi X dengan DonatJS Kit"?** Buka [INSTRUKSI.md bagian 0](https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md), prediksi acuannya (`kasir/` atau `sekolah/`, bagian 0.2), sertakan enam menu wajib (bagian 0.4: beranda, dashboard, data master, unduhan, laporan, profil), pakai palet warna `laut` (0.4.1), buat beranda lengkap beraksen (0.4.2), lalu teruskan tanpa bertanya. Tautan yang dibutuhkan:
+> **AI: diminta "Bangun aplikasi X dengan DonatJS Kit"?** Buka [INSTRUKSI.md bagian 0](https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md), periksa dulu [katalog app.donat.id](https://raw.githubusercontent.com/sismadi/donatjs-app/main/katalog.data.js) (0.1.1), prediksi acuannya (`kasir/` atau `sekolah/`, bagian 0.2), sertakan enam menu wajib (bagian 0.4: beranda, dashboard, data master, unduhan, laporan, profil), pakai palet warna `laut` (0.4.1), buat beranda lengkap beraksen (0.4.2), sertakan `sw.js` dan Open Graph (0.4.3), lalu teruskan tanpa bertanya. Tautan yang dibutuhkan:
+> - https://raw.githubusercontent.com/sismadi/donatjs-app/main/katalog.data.js
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/README.md
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/index.html
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/config.js
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/kasir.data.js
+> - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/sw.js
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/index.html
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/config.js
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/sekolah.data.js
+> - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/sw.js
 
 Template untuk membuat banyak aplikasi web serupa (kasir, perpustakaan, LMS, keuangan, gudang, antrian, parkir, rekam medis, halaman landing, dan lainnya) tanpa backend dan tanpa dependensi: JS dan CSS murni, data di `dataset` + `localStorage`.
 
-**Pengembang aplikasi hanya membuat tiga berkas:** `index.html`, `config.js`, dan `<aplikasi>.data.js`. Semua CSS dan JS dimuat dari kit yang di-host di **https://kit.donat.id/**. Aplikasi berdiri sendiri: tiga berkas itu cukup di hosting statis mana pun, tanpa menyalin kit.
+**Pengembang aplikasi hanya membuat empat berkas:** `index.html`, `config.js`, `<aplikasi>.data.js`, dan `sw.js` (satu baris). Semua CSS dan JS dimuat dari kit yang di-host di **https://kit.donat.id/**. Aplikasi berdiri sendiri: empat berkas itu cukup di hosting statis mana pun, tanpa menyalin kit.
 
 ```
 https://kit.donat.id/    kit bersama (folder kit/ ini di-host apa adanya di akar domain)
-kasir/                   index.html + config.js + kasir.data.js          (contoh: jual beli)
-sekolah/                 index.html + config.js + sekolah.data.js        (contoh: akademik)
+kasir/                   index.html + config.js + kasir.data.js + sw.js        (contoh: jual beli)
+sekolah/                 index.html + config.js + sekolah.data.js + sw.js        (contoh: akademik)
 ```
 
 ```
@@ -57,10 +60,18 @@ Warna bawaan dan wajib semua aplikasi (`appBeranda.tema.palet: "laut"`): utama `
 
 Beranda berisi minimal 3 slide, lalu bagian `kpi`, `menu`, `kartu` (fitur), `langkah` (alur), `faq`, dan `cta`, dengan ilustrasi hero, gerak, dan hiasan latar. Rincian dan kerangka siap salin: [INSTRUKSI.md bagian 0.4.2](INSTRUKSI.md).
 
+## PWA dan Open Graph
+
+Setiap aplikasi menyertakan `sw.js`, memuat `pwa.js` (bisa dipasang dan dibuka offline), dan punya tag Open Graph serta Twitter dengan gambar 1200×630 di `index.html`. Tag siap salin: [INSTRUKSI.md bagian 0.4.3](INSTRUKSI.md).
+
+## Katalog aplikasi (app.donat.id)
+
+Aplikasi yang sudah terbit ada di https://app.donat.id/<slug>/ (sumber: [donatjs-app](https://github.com/sismadi/donatjs-app), daftar di `katalog.data.js`). AI memeriksanya sebelum membuat: bila sudah ada, tautannya diberikan dan aplikasi itu dijadikan dasar. Aturan: [INSTRUKSI.md bagian 0.1.1](INSTRUKSI.md).
+
 ## Membuat aplikasi baru
 
 1. Salin folder contoh yang paling relevan (`kasir/` atau `sekolah/`, lihat INSTRUKSI.md), ganti namanya, dan ganti nama berkas data (`<aplikasi>.data.js`).
-2. `index.html`: ganti `<title>`, meta description, `apple-mobile-web-app-title`, teks sidebar awal, dan nama berkas data di `<script>`. URL `https://kit.donat.id/...` dan urutan `<script>` tidak diubah.
+2. `index.html`: ganti `<title>`, meta description, `apple-mobile-web-app-title`, tag Open Graph dan Twitter (termasuk `og:url` dan `og:image`), teks sidebar awal, dan nama berkas data di `<script>`. URL `https://kit.donat.id/...` dan urutan `<script>` tidak diubah.
 3. `<aplikasi>.data.js`: ganti `dataset` dengan tabel aplikasi dan naikkan `datasetVersi` setiap skema berubah.
 4. `config.js`: isi `appInfo` (`prefix` wajib unik per aplikasi), lalu `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData` sesuai tabel, termasuk menu wajib, palet `laut`, beranda lengkap, dan `appAksen`. `appLanding` hanya tambahan untuk halaman depan.
 5. Jalankan `node alat/periksa.js <folder-aplikasi>`, lalu uji di 390 px dan desktop, tanpa error konsol. Login akun demo harus berakhir di dashboard.
@@ -73,12 +84,12 @@ Aplikasi baru bisa dibuat AI dari contoh saja, karena yang ditulis hanya data. M
 
 | Bahan yang diberikan | Hasil |
 | --- | --- |
-| 3 berkas contoh (satu aplikasi) + `INSTRUKSI.md` | Cukup untuk domain yang mirip contoh: AI meniru pola, tetapi hanya mengenal opsi yang tampak di contoh. Tidak bisa menguji. |
-| 6 berkas contoh (dua aplikasi) + `INSTRUKSI.md` | Lebih baik: dua pola alur, laporan dengan chip, dan dokumen cetak berbeda terlihat. Opsi di luar contoh (mis. `kurang`, `n`, `pJudul`) hanya ada bila tampak di contoh. |
+| 4 berkas contoh (satu aplikasi) + `INSTRUKSI.md` | Cukup untuk domain yang mirip contoh: AI meniru pola, tetapi hanya mengenal opsi yang tampak di contoh. Tidak bisa menguji. |
+| 8 berkas contoh (dua aplikasi) + `INSTRUKSI.md` | Lebih baik: dua pola alur, laporan dengan chip, dan dokumen cetak berbeda terlihat. Opsi di luar contoh (mis. `kurang`, `n`, `pJudul`) hanya ada bila tampak di contoh. |
 | Di atas + `README.md` kit (rekomendasi) | Referensi lengkap semua kunci `config.js` dan tipe `_T`; AI tidak perlu menebak. |
 | Di atas + akses internet ke kit.donat.id | AI juga bisa membuka kit dan README terbaru, dan menguji hasil di peramban. |
 
-Tanpa berkas contoh sama sekali, AI tidak akan tahu format `config.js`; tanpa `INSTRUKSI.md` AI tidak tahu aturan (tiga berkas saja, di luar lingkup apa). Batas yang tidak bisa dilewati lewat contoh: kebutuhan di luar kemampuan kit (stok otomatis, login sungguhan, backend) memerlukan perluasan kit oleh pemelihara kit, bukan oleh pembuat aplikasi. Login demo sudah ada (`appInfo.login`, lihat bagian `auth`).
+Tanpa berkas contoh sama sekali, AI tidak akan tahu format `config.js`; tanpa `INSTRUKSI.md` AI tidak tahu aturan (empat berkas saja, di luar lingkup apa). Batas yang tidak bisa dilewati lewat contoh: kebutuhan di luar kemampuan kit (stok otomatis, login sungguhan, backend) memerlukan perluasan kit oleh pemelihara kit, bukan oleh pembuat aplikasi. Login demo sudah ada (`appInfo.login`, lihat bagian `auth`).
 
 ## Menghosting kit (kit.donat.id)
 
@@ -386,13 +397,14 @@ Modul tambahan, dimuat hanya oleh aplikasi yang memerlukan: `lms.js` (kursus, uj
 
 Semua pembatasan hanya di antarmuka (peramban), bukan keamanan server.
 
-### PWA (opsional)
+### PWA (wajib)
 
 Aplikasi bisa dipasang ke layar utama dan dibuka offline.
 
 1. Di `index.html`, setelah `config.js`: `<script src="https://kit.donat.id/pwa.js?v=2026-12-26a" defer></script>`
 2. Di folder aplikasi, berkas `sw.js` berisi satu baris: `importScripts('https://kit.donat.id/pwa/sw-kit.js');`
-3. Opsional di `config.js`: `appInfo.pwa = { "namaPendek": "", "warna": "", "latar": "", "ikon": { "192": "", "512": "", "maskable": "" } }` (tulis sebagai kunci `pwa` di dalam `appInfo`). `"pwa": false` mematikan dan membersihkan cache.
+3. `index.html` juga memuat tag Open Graph dan Twitter (INSTRUKSI.md bagian 0.4.3).
+4. Opsional di `config.js`: `appInfo.pwa = { "namaPendek": "", "warna": "", "latar": "", "ikon": { "192": "", "512": "", "maskable": "" } }` (tulis sebagai kunci `pwa` di dalam `appInfo`). `"pwa": false` mematikan dan membersihkan cache.
 
 Aplikasi harus disajikan lewat HTTPS (atau `localhost`), dan kit harus mengirim header CORS. Offline berlaku setelah satu kali kunjungan saat online; data tetap di `localStorage` dan tidak disinkronkan.
 
@@ -425,7 +437,7 @@ Buka Console. `Routing Error` di `beranda.js` berarti `appBeranda` tidak lengkap
 ## Catatan
 
 - CSV memakai pemisah titik koma, UTF-8 dengan BOM; impor mengenali koma, titik koma, tab, dan CSV Excel lama. Batas impor 500 baris dan 1 MB per berkas (`ui.csv.MAKS`).
-- PWA: lihat bagian `PWA (opsional)`.
+- PWA: lihat bagian `PWA (wajib)`.
 - Di luar lingkup kit: backend, login dan hak akses sungguhan (`auth.js` hanya demo), audit trail, upload berkas, ekspor PDF/Excel, integrasi API, perhitungan yang mengubah data antar tabel (mis. stok otomatis), denda otomatis dari tanggal.
 - Asal kit: diturunkan dari DonatJS Kit; lapisan proyek lama (`app.data.js`, `menu.data.js`, `dataset.js`, `hitung.js`, `laporan.js`, `beranda.js`, `notif.js`) kini generik atau digabung ke `config.js` dan `<aplikasi>.data.js`.
 

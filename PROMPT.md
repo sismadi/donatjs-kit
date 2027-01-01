@@ -1,23 +1,29 @@
 # Prompt membuat aplikasi baru
 
-Salin, isi bagian dalam kurung, lalu kirim ke AI. Bila AI tidak bisa membuka tautan, lampirkan INSTRUKSI.md, README.md, dan tiga berkas acuan.
+Salin, isi bagian dalam kurung, lalu kirim ke AI. Bila AI tidak bisa membuka tautan, lampirkan INSTRUKSI.md, README.md, dan berkas acuan (termasuk sw.js).
 
 ```
 Bangun aplikasi [sekolah] dengan DonatJS Kit.
 
+PERIKSA DULU apakah sudah ada di app.donat.id (INSTRUKSI.md bagian 0.1.1):
+https://raw.githubusercontent.com/sismadi/donatjs-app/main/katalog.data.js
+Bila ada, beri tautan https://app.donat.id/<slug>/ dan jadikan aplikasi itu dasar.
+
 BACA DULU, seluruhnya, sebelum menulis kode:
 1. https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md
 2. https://raw.githubusercontent.com/sismadi/donatjs-kit/main/README.md
-3. Pilih SATU acuan yang paling relevan dengan DOMAIN di bawah, lalu baca ketiga berkasnya:
+3. Pilih SATU acuan yang paling relevan dengan DOMAIN di bawah, lalu baca berkasnya:
    - jual beli, katalog, pembayaran, stok, antrian -> kasir/
      https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/index.html
      https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/config.js
      https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/kasir.data.js
+     https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/sw.js
    - siswa/anggota, jadwal, kehadiran, nilai, tagihan, pendaftaran, kursus -> sekolah/
      https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/index.html
      https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/config.js
      https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/sekolah.data.js
-Sebutkan acuan yang dipilih dan alasannya. Bila berkas tidak bisa dibuka, BERHENTI dan minta saya melampirkannya.
+     https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/sw.js
+Sebutkan status katalog, acuan yang dipilih, dan alasannya. Bila berkas tidak bisa dibuka, BERHENTI dan minta saya melampirkannya.
 
 DOMAIN
 - Pengguna: [admin sekolah, guru]
@@ -29,9 +35,12 @@ DOMAIN
 - Dokumen cetak: [rapor, kwitansi SPP]
 - Laporan: [SPP per bulan, siswa per kelas]
 - Nama organisasi dan kota: [SMP Contoh, Tangerang]
+- Alamat aplikasi: [https://app.donat.id/sekolah/]
+- Gambar OG (1200x630): [https://app.donat.id/og.jpg]
 
-HASIL: tepat 3 berkas lengkap dan siap pakai: index.html, config.js, [sekolah].data.js.
-- index.html ditulis utuh dari index.html acuan. Ubah hanya title, meta, teks sidebar, dan nama berkas data. Jangan menyuruh saya menyalin atau mengedit sendiri.
+HASIL: tepat 4 berkas lengkap dan siap pakai: index.html, config.js, [sekolah].data.js, sw.js.
+- index.html ditulis utuh dari index.html acuan. Ubah hanya title, meta (termasuk Open Graph dan Twitter), teks sidebar, dan nama berkas data. Jangan menyuruh saya menyalin atau mengedit sendiri.
+- sw.js satu baris: importScripts('https://kit.donat.id/pwa/sw-kit.js'); index.html memuat pwa.js setelah config.js (INSTRUKSI.md bagian 0.4.3).
 - Pakai hanya kunci config, tipe kolom, dan nama ikon yang ada di contoh, README, atau svg/svg.data.js.
 - 2 record contoh per tabel, semua ref menunjuk id yang ada. appInfo.prefix unik. Ganti semua sisa teks dan data contoh, dan buang modul yang tidak diminta, kecuali menu wajib.
 - config.js berisi data saja; jangan menyalin blok kode di akhir sekolah/config.js.
@@ -39,6 +48,7 @@ HASIL: tepat 3 berkas lengkap dan siap pakai: index.html, config.js, [sekolah].d
 SEBELUM MENYERAHKAN, periksa dan laporkan hasilnya:
 - node --check untuk config.js dan [sekolah].data.js
 - setiap ref, cols, "#hitungan", dan url menu punya pasangan
+- sw.js ada, pwa.js dimuat, og:image dan og:url berupa URL https absolut
 - palet laut dipakai; beranda lengkap dan aksen aktif
 - enam menu wajib ada, dan appBeranda memuat istilah, tunggu, tungguTeks, slides, kpi, kpi2, bar, terbaru
 - bila repositori kit tersedia: node alat/periksa.js <folder-aplikasi> = LOLOS
@@ -50,10 +60,10 @@ Kebutuhan yang tidak didukung kit (mis. rata-rata nilai, login sungguhan) sebutk
 
 ## Versi minimal
 
-Cukup satu baris. AI mengikuti INSTRUKSI.md bagian 0: memprediksi acuan, menyertakan menu wajib, palet laut, beranda lengkap beraksen, menyebut asumsi, lalu meneruskan.
+Cukup satu baris. AI mengikuti INSTRUKSI.md bagian 0: memeriksa ketersediaan di app.donat.id, memprediksi acuan, menyertakan menu wajib, palet laut, beranda lengkap beraksen, sw.js dan Open Graph, menyebut asumsi, lalu meneruskan.
 
 ```
-Bangun aplikasi parkir dengan DonatJS Kit: https://github.com/sismadi/donatjs-kit
+Buat aplikasi perpustakaan menggunakan https://github.com/sismadi/donatjs-kit
 ```
 
 Tambahkan hanya yang ingin berbeda dari bawaan, misalnya: `Modul: ... . Akses: tanpa login.`

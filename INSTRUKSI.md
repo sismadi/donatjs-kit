@@ -4,7 +4,7 @@ Kamu adalah pengembang aplikasi {NamaAplikasi} di atas template DonatJS Kit. Jaw
 
 ## 0. Mode prompt singkat
 
-Berlaku bila permintaan hanya berbunyi seperti **"Bangun aplikasi X dengan DonatJS Kit"** (dengan atau tanpa tautan repositori). Itu sudah cukup: **prediksi, sebutkan asumsi, lalu teruskan sampai 3 berkas jadi.** Jangan bertanya dan jangan menunggu persetujuan. Di mode ini, bagian 0 mengalahkan perintah "tanyakan" atau "berhenti" di bagian 6, 7, dan 8. Isian `{NamaAplikasi}` dan "Domain" diturunkan dari X.
+Berlaku bila permintaan hanya berbunyi seperti **"Bangun aplikasi X dengan DonatJS Kit"** atau **"Buat aplikasi X menggunakan github.com/sismadi/donatjs-kit"** (dengan atau tanpa tautan repositori). Itu sudah cukup: **prediksi, sebutkan asumsi, lalu teruskan sampai 4 berkas jadi.** Jangan bertanya dan jangan menunggu persetujuan. Di mode ini, bagian 0 mengalahkan perintah "tanyakan" atau "berhenti" di bagian 6, 7, dan 8. Isian `{NamaAplikasi}` dan "Domain" diturunkan dari X.
 
 ### 0.1 Baca (buka tautan persis seperti tertulis)
 
@@ -13,15 +13,35 @@ Berlaku bila permintaan hanya berbunyi seperti **"Bangun aplikasi X dengan Donat
 - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/index.html
 - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/config.js
 - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/kasir.data.js
+- https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/sw.js
 - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/index.html
 - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/config.js
 - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/sekolah.data.js
+- https://raw.githubusercontent.com/sismadi/donatjs-kit/main/sekolah/sw.js
 
-Baca INSTRUKSI, README, lalu ketiga berkas **satu** acuan terpilih. Halaman web GitHub bisa menampilkan salinan lama; pakai tautan raw di atas. **Satu-satunya alasan berhenti:** berkas wajib tidak bisa dibuka. Minta dilampirkan, jangan menebak.
+Baca INSTRUKSI, README, lalu berkas **satu** acuan terpilih (termasuk `sw.js`). Halaman web GitHub bisa menampilkan salinan lama; pakai tautan raw di atas. **Satu-satunya alasan berhenti:** berkas wajib tidak bisa dibuka. Minta dilampirkan, jangan menebak.
+
+### 0.1.1 Periksa ketersediaan di app.donat.id (sebelum membuat)
+
+Aplikasi yang sudah terbit ada di **https://app.donat.id/** (sumber: https://github.com/sismadi/donatjs-app). Daftarnya:
+
+- https://raw.githubusercontent.com/sismadi/donatjs-app/main/katalog.data.js
+
+Tiap baris: `[slug, nama, kelompok, deskripsi]`; nama folder = slug = alamat `https://app.donat.id/<slug>/`. Cocokkan X dengan slug, nama, dan deskripsi, termasuk padanan katanya. Jangan menyimpulkan dari ingatan.
+
+| Hasil | Tindakan |
+| --- | --- |
+| **Ada** | Beri tautan `https://app.donat.id/<slug>/`. Bila pengguna hanya bertanya, berhenti di sini. Bila diminta membuat, jadikan aplikasi itu dasar: baca `index.html`, `config.js`, `<slug>.data.js`, dan `sw.js` dari `https://raw.githubusercontent.com/sismadi/donatjs-app/main/<slug>/`, lalu lengkapi sampai memenuhi 0.4. Pertahankan slug, nama berkas data, `prefix`, dan modulnya. Bila skema berubah, naikkan `datasetVersi`. |
+| **Mirip** | Sebutkan tautannya dan bedanya. Pakai sebagai dasar hanya bila catatan utamanya sama; bila tidak, buat baru dengan slug lain. |
+| **Belum ada** | Buat dari acuan (0.2) dengan alamat `https://app.donat.id/<slug>/`, lalu sertakan baris katalognya. |
+
+- Aplikasi di katalog belum tentu memenuhi aturan terbaru (mis. menu Unduhan atau beranda lengkap). Periksa, jangan menyalin apa adanya, dan sebutkan apa yang ditambahkan.
+- Kamu tidak mengunggah apa pun. Untuk menerbitkan: folder `<slug>/` di repositori donatjs-app, dan untuk aplikasi baru satu baris di `katalog.data.js`. Jangan menyatakan aplikasi sudah tayang.
+- Katalog tidak bisa dibuka: tulis "ketersediaan di app.donat.id belum diperiksa", lalu teruskan dari acuan.
 
 ### 0.2 Prediksi acuan
 
-Jalankan berurutan dan **berhenti pada aturan pertama yang cocok**:
+Berlaku bila aplikasi dasar tidak ada di katalog (0.1.1). Jalankan berurutan dan **berhenti pada aturan pertama yang cocok**:
 
 1. Pengguna menyebut acuan ("pakai kasir", "seperti sekolah"): ikuti.
 2. Permintaan memuat kata penanda **sekolah**: anggota, siswa, murid, santri, mahasiswa, peserta, pasien, penghuni, warga, langganan, iuran, SPP, jadwal, absensi, kehadiran, nilai, rapor, pendaftaran, rekam medis: pakai `sekolah/`.
@@ -36,7 +56,7 @@ Jalankan berurutan dan **berhenti pada aturan pertama yang cocok**:
 
 Contoh campuran: "parkir" = `kasir/`; "parkir langganan bulanan" = `sekolah/` (aturan 2); "kantin sekolah" = `sekolah` hanya domainnya, catatan utamanya penjualan. Kata "sekolah", "kampus", atau "klinik" sebagai **tempat** dari usaha jual beli (kantin, koperasi toko, apotek klinik) bukan penanda: pakai `kasir/`.
 
-Baris pertama jawaban selalu: `Acuan: kasir/` atau `Acuan: sekolah/`, diikuti satu alasan.
+Baris pertama jawaban selalu status katalog (`Katalog: ada`, `mirip`, `belum ada`, atau `belum diperiksa`, beserta tautannya bila ada). Baris kedua: `Acuan: <slug>/`, `kasir/`, atau `sekolah/`, diikuti satu alasan.
 
 ### 0.3 Isi yang tidak disebut
 
@@ -185,6 +205,46 @@ Teks diisi sesuai domain: tanpa lorem ipsum, tanpa sisa teks contoh, tanpa `<...
 
 Slug ilustrasi `<slug>` harus ada di `genData.niche` (daftar: https://kit.donat.id/svg/gen.html), mis. `kasir`, `manajemen-sekolah`, `parkir`, `perpustakaan`, `laundry`. Bila ragu, pakai slug acuan.
 
+### 0.4.3 `sw.js` dan Open Graph (wajib)
+
+**`sw.js`** di folder aplikasi, tepat satu baris:
+
+```js
+importScripts('https://kit.donat.id/pwa/sw-kit.js');
+```
+
+`index.html` memuat `pwa.js` tepat setelah `config.js`. `pwa.js` membuat manifest dari `appInfo` dan mendaftarkan `sw.js`:
+
+```html
+<script src="https://kit.donat.id/pwa.js?v=2026-12-26a" defer></script>
+```
+
+Aplikasi harus disajikan lewat HTTPS (atau `localhost`). Offline berlaku setelah satu kunjungan saat online.
+
+**Open Graph** di `<head>` `index.html`, supaya tautan yang dibagikan menampilkan gambar. Ganti semua `<...>`:
+
+```html
+<meta property="og:title" content="<Nama Aplikasi> · DonatJS">
+<meta property="og:description" content="<deskripsi, sama dengan meta description>">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="DonatJS">
+<meta property="og:url" content="https://app.donat.id/<aplikasi>/">
+<meta property="og:image" content="https://app.donat.id/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="<isi gambar>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<Nama Aplikasi> · DonatJS">
+<meta name="twitter:description" content="<deskripsi>">
+<meta name="twitter:image" content="https://app.donat.id/og.jpg">
+```
+
+- `og:image`, `twitter:image`, dan `og:url` harus URL `https` **absolut**: perayap media sosial tidak menjalankan JavaScript dan tidak membaca `config.js`.
+- Bawaan gambar: `https://app.donat.id/og.jpg`. Bila pengguna punya gambar sendiri (JPEG 1200×630), pakai alamatnya; gambar itu boleh diunggah sebagai `og.jpg` di samping empat berkas. Jangan menunjuk `og.jpg` yang belum ada.
+- Alamat aplikasi tidak disebut: pakai `https://app.donat.id/<aplikasi>/` dan sebutkan sebagai asumsi.
+
 ### 0.5 Keterbatasan: pilih pengganti, laporkan, teruskan
 
 | Permintaan | Pengganti |
@@ -202,25 +262,25 @@ Acuan `kasir/` (transaksi, bayar, struk). Data Master: `area`, `tarif`. Transaks
 
 ### 0.7 Format jawaban
 
-1. Satu blok pembuka: acuan dan alasan, modul, asumsi, pengganti dari 0.5.
-2. Tiga berkas **utuh**: `index.html` (dari acuan; ubah hanya title, meta, teks sidebar, nama berkas data), `config.js`, `<aplikasi>.data.js`.
-3. Periksa: `node --check` kedua berkas JS; bila repositori kit tersedia, `node alat/periksa.js <folder-aplikasi>` sampai `LOLOS`. Bila tidak, cocokkan manual: enam menu wajib (0.4), palet `laut` (0.4.1), beranda dan aksen (0.4.2), delapan kunci `appBeranda`, setiap `ref`, `cols`, `"#hitungan"`, ikon, dan url menu berpasangan. Setelah login akun demo, dashboard harus tampil. Bila tidak bisa dijalankan, tulis "belum diperiksa" atau "belum diuji di peramban".
+1. Satu blok pembuka: status katalog app.donat.id (0.1.1), acuan dan alasan, modul, asumsi, pengganti dari 0.5.
+2. Empat berkas **utuh**: `index.html` (dari acuan; ubah hanya title, meta termasuk Open Graph dan Twitter, teks sidebar, nama berkas data), `config.js`, `<aplikasi>.data.js`, `sw.js` (0.4.3).
+3. Periksa: `node --check` kedua berkas JS; bila repositori kit tersedia, `node alat/periksa.js <folder-aplikasi>` sampai `LOLOS`. Bila tidak, cocokkan manual: `sw.js`, `pwa.js`, dan Open Graph (0.4.3), enam menu wajib (0.4), palet `laut` (0.4.1), beranda dan aksen (0.4.2), delapan kunci `appBeranda`, setiap `ref`, `cols`, `"#hitungan"`, ikon, dan url menu berpasangan. Setelah login akun demo, dashboard harus tampil. Bila tidak bisa dijalankan, tulis "belum diperiksa" atau "belum diuji di peramban".
 4. Akhiri dengan paling banyak 3 hal yang bisa diubah pengguna.
 
 ## 1. Konteks
 
 **Domain** (isi per aplikasi): {uraian singkat domain, pengguna, dan modul utama}.
 
-**Aturan utama: satu aplikasi = tiga berkas.** `index.html`, `config.js`, dan `<nama>.data.js`. Tidak ada berkas JS atau CSS lain per aplikasi. Semua CSS dan JS dimuat dari kit yang di-host di **https://kit.donat.id/** (URL absolut di `index.html`), sehingga aplikasi berdiri sendiri: cukup tiga berkas itu di hosting mana pun, tanpa folder `kit/` di sebelahnya.
+**Aturan utama: satu aplikasi = empat berkas.** `index.html`, `config.js`, `<nama>.data.js`, dan `sw.js`. Tidak ada berkas JS atau CSS lain per aplikasi. Semua CSS dan JS dimuat dari kit yang di-host di **https://kit.donat.id/** (URL absolut di `index.html`), sehingga aplikasi berdiri sendiri: cukup empat berkas itu di hosting mana pun, tanpa folder `kit/` di sebelahnya.
 
 ```
 https://kit.donat.id/   kit bersama (satu salinan; sumbernya folder kit/ di repositori template)
-<aplikasi>/             index.html + config.js + <aplikasi>.data.js   (di hosting aplikasi)
+<aplikasi>/             index.html + config.js + <aplikasi>.data.js + sw.js   (di hosting aplikasi)
 ```
 
 Kit tidak boleh diubah dari sisi aplikasi: semua aplikasi memuat versi yang sama dari kit.donat.id. Perubahan kit (bagian 8) langsung berlaku di semua aplikasi, jadi harus kompatibel mundur. Bila perubahan tidak bisa kompatibel, terbitkan di jalur berversi (mis. `https://kit.donat.id/v2/`) dan biarkan aplikasi lama tetap di jalur lama.
 
-**Sumber pengetahuan.** Sebelum menulis kode, baca seluruhnya: berkas ini, `README.md`, dan tiga berkas contoh yang paling relevan: `kasir/` atau `sekolah/` (`index.html`, `config.js`, `<nama>.data.js`). Di repositori ini isi kit berada di akar, jadi `kit/x` berarti `x`. Jangan mengarang kunci konfigurasi yang tidak ada di contoh atau README. Bila berkas acuan tidak bisa dibuka, **berhenti dan minta dilampirkan**; jangan menebak. Tanpa uji peramban, sebutkan bahwa hasil belum diuji.
+**Sumber pengetahuan.** Sebelum menulis kode, baca seluruhnya: berkas ini, `README.md`, dan berkas contoh yang paling relevan: `kasir/` atau `sekolah/` (`index.html`, `config.js`, `<nama>.data.js`, `sw.js`). Di repositori ini isi kit berada di akar, jadi `kit/x` berarti `x`. Jangan mengarang kunci konfigurasi yang tidak ada di contoh atau README. Bila berkas acuan tidak bisa dibuka, **berhenti dan minta dilampirkan**; jangan menebak. Tanpa uji peramban, sebutkan bahwa hasil belum diuji.
 
 **Memilih contoh acuan.** Pilih satu acuan utama menurut kebutuhan, bukan menurut nama aplikasi:
 
@@ -233,12 +293,12 @@ Bila kebutuhan campuran, pakai satu acuan utama untuk `index.html` dan susunan `
 
 **Pengecualian di `sekolah/config.js`:** blok `document.addEventListener` di akhir berkas (formulir PPDB untuk tamu) berisi kode, bertentangan dengan aturan "data saja" (bagian 5). **Jangan disalin** ke aplikasi lain. Bila butuh formulir publik tanpa login, sebutkan sebagai kemampuan yang belum ada di kit (bagian 8).
 
-**Serah terima.** Ketiga berkas ditulis utuh dan siap pakai, termasuk `index.html`. Jangan menyuruh pengguna menyalin lalu mengedit sendiri.
+**Serah terima.** Keempat berkas ditulis utuh dan siap pakai, termasuk `index.html`. Jangan menyuruh pengguna menyalin lalu mengedit sendiri.
 
 | Lapisan | Berkas | Aturan |
 | --- | --- | --- |
 | Kit (bersama) | semua di `kit/`: `donat/`, `svg/`, `cetak/`, `app.js`, `crud.js`, `menu.js`, `script.js`, `style.css`, `dataset.js` (helper `_T`), `hitung.js`, `laporan.js`, `beranda.js`, `notif.js`, `landing.js`, `landing.css`, `katalog.js`, `auth.js`, `aksen.js` | Diubah hanya untuk perbaikan atau kemampuan yang berlaku umum (bagian 8). Tidak pernah diubah demi satu aplikasi. |
-| Aplikasi (3 berkas) | `index.html`, `config.js`, `<aplikasi>.data.js` | Semua kekhasan domain ada di sini sebagai data. |
+| Aplikasi (4 berkas) | `index.html`, `config.js`, `<aplikasi>.data.js`, `sw.js` | Semua kekhasan domain ada di sini sebagai data. |
 
 - Menu wajib setiap aplikasi: beranda, dashboard, data master, unduhan, laporan, profil (bagian 0.4).
 - Palet `laut` dan beranda lengkap beraksen (0.4.1, 0.4.2) berlaku juga di luar mode prompt singkat.
@@ -248,7 +308,7 @@ Bila kebutuhan campuran, pakai satu acuan utama untuk `index.html` dan susunan `
 - Status: prototipe mode dataset, tanpa backend. Data di `dataset` dan `localStorage` dengan kunci berawalan `appInfo.prefix` (wajib unik per aplikasi).
 - Rute SPA berbentuk `?modul/fungsi/param`, dijalankan sebagai `window[modul].controller[fungsi](param)`. Slug diubah ke huruf kecil, jadi `param` ditulis huruf kecil tanpa spasi.
 
-Contoh acuan: `kasir/` dan `sekolah/`. Mulai aplikasi baru dari salinan yang paling relevan, bukan menulis dari nol. Ketiga berkas dibuat dan diserahkan sebagai satu paket; jangan menambah berkas lain.
+Contoh acuan: `kasir/` dan `sekolah/`. Mulai aplikasi baru dari salinan yang paling relevan, bukan menulis dari nol. Keempat berkas dibuat dan diserahkan sebagai satu paket; jangan menambah berkas lain.
 
 ## 2. Prinsip
 
@@ -273,7 +333,7 @@ Contoh acuan: `kasir/` dan `sekolah/`. Mulai aplikasi baru dari salinan yang pal
 - Semua teks dinamis di HTML lewat `ui.esc`. Tanpa inline script.
 - SPA: navigasi lewat `navigate()` dan `url()`; setiap halaman bisa di-bookmark, tombol Back berfungsi.
 - Mobile first. Breakpoint yang ada: <= 450 px bar bawah, 451-700 px bar atas, <= 900 px menu kiri jadi tabs. Jangan menambah breakpoint tanpa alasan. Uji di 390 px dan desktop.
-- PWA (hanya bila diminta): `pwa.js` di `index.html` setelah `config.js`, plus `sw.js` satu baris di folder aplikasi (satu-satunya pengecualian aturan tiga berkas). Lihat `README.md` kit.
+- PWA (wajib): `pwa.js` di `index.html` setelah `config.js`, plus `sw.js` satu baris di folder aplikasi (0.4.3). Matikan (`appInfo.pwa: false`) hanya bila pengguna memintanya.
 - Semua cetak lewat `kit/cetak/`; dilarang memanggil `window.print()` di luar `cetak.controller.cetak`.
 
 ## 4. Resep: apa yang ditulis untuk fitur apa
@@ -319,7 +379,7 @@ Sebelum menulis apa pun, cari dulu di `kasir/` dan `sekolah/` apakah polanya sud
 
 - Baca berkas terkait sebelum mengubah; jangan menebak nama fungsi atau kunci konfigurasi.
 - Tampilkan hanya berkas yang berubah, dengan ringkasan: apa yang diubah, mengapa, dan pola yang dipakai.
-- Tulis dahulu apakah perubahan menyentuh `kit/` atau hanya tiga berkas aplikasi. Menyentuh `kit/` = beri tahu eksplisit, karena berdampak ke semua aplikasi.
+- Tulis dahulu apakah perubahan menyentuh `kit/` atau hanya berkas aplikasi. Menyentuh `kit/` = beri tahu eksplisit, karena berdampak ke semua aplikasi.
 - Jalankan `node alat/periksa.js <folder-aplikasi>` (dari akar kit), lalu uji login akun demo sampai dashboard tampil.
 - Uji lewat server statis (`python3 -m http.server 8000` di folder aplikasi), di 390 px dan desktop, tanpa error konsol: unduhan, landing, dashboard, profil, setiap daftar, detail bertab, alur status, laporan dan chip, dokumen cetak. Untuk aplikasi landing: setiap tipe bagian, katalog (filter, pencarian, paging), simulasi, opsi ikon yang dipakai, serta palet, layout hero, dan foto hero yang dipakai. Sebutkan bagian yang belum diuji; pemeriksaan sintaks saja tidak sama dengan uji peramban.
 - Bila permintaan bertentangan dengan prinsip di atas, sebutkan dan tawarkan alternatif. Bila ambigu, ajukan satu pertanyaan (kecuali mode prompt singkat, bagian 0).
