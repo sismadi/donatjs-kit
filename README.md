@@ -1,6 +1,6 @@
 # DonatJS Kit (template)
 
-> **AI: diminta "Bangun aplikasi X dengan DonatJS Kit"?** Buka [INSTRUKSI.md bagian 0](https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md), prediksi acuannya (`kasir/` atau `sekolah/`, bagian 0.2), sertakan enam menu wajib (bagian 0.4: beranda, dashboard, data master, unduhan, laporan, profil), lalu teruskan tanpa bertanya. Tautan yang dibutuhkan:
+> **AI: diminta "Bangun aplikasi X dengan DonatJS Kit"?** Buka [INSTRUKSI.md bagian 0](https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md), prediksi acuannya (`kasir/` atau `sekolah/`, bagian 0.2), sertakan enam menu wajib (bagian 0.4: beranda, dashboard, data master, unduhan, laporan, profil), pakai palet warna `laut` (0.4.1), buat beranda lengkap beraksen (0.4.2), lalu teruskan tanpa bertanya. Tautan yang dibutuhkan:
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/INSTRUKSI.md
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/README.md
 > - https://raw.githubusercontent.com/sismadi/donatjs-kit/main/kasir/index.html
@@ -49,12 +49,20 @@ Setiap aplikasi punya **Beranda, Dashboard, Data Master, Unduhan, Laporan, dan P
 node alat/periksa.js kasir      # dari akar kit; hasil: LOLOS atau daftar kekurangan
 ```
 
+## Palet warna laut
+
+Warna bawaan dan wajib semua aplikasi (`appBeranda.tema.palet: "laut"`): utama `#427aa1`, gelap `#064789`, terang `#ebf2fa`. Aksen emas, langit, hijau, dan indigo datang dari `aksen.js`. Rincian: [INSTRUKSI.md bagian 0.4.1](INSTRUKSI.md).
+
+## Beranda lengkap dan aksen
+
+Beranda berisi minimal 3 slide, lalu bagian `kpi`, `menu`, `kartu` (fitur), `langkah` (alur), `faq`, dan `cta`, dengan ilustrasi hero, gerak, dan hiasan latar. Rincian dan kerangka siap salin: [INSTRUKSI.md bagian 0.4.2](INSTRUKSI.md).
+
 ## Membuat aplikasi baru
 
 1. Salin folder contoh yang paling relevan (`kasir/` atau `sekolah/`, lihat INSTRUKSI.md), ganti namanya, dan ganti nama berkas data (`<aplikasi>.data.js`).
 2. `index.html`: ganti `<title>`, meta description, `apple-mobile-web-app-title`, teks sidebar awal, dan nama berkas data di `<script>`. URL `https://kit.donat.id/...` dan urutan `<script>` tidak diubah.
 3. `<aplikasi>.data.js`: ganti `dataset` dengan tabel aplikasi dan naikkan `datasetVersi` setiap skema berubah.
-4. `config.js`: isi `appInfo` (`prefix` wajib unik per aplikasi), lalu `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData` sesuai tabel, termasuk menu wajib. `appLanding` hanya tambahan untuk halaman depan.
+4. `config.js`: isi `appInfo` (`prefix` wajib unik per aplikasi), lalu `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData` sesuai tabel, termasuk menu wajib, palet `laut`, beranda lengkap, dan `appAksen`. `appLanding` hanya tambahan untuk halaman depan.
 5. Jalankan `node alat/periksa.js <folder-aplikasi>`, lalu uji di 390 px dan desktop, tanpa error konsol. Login akun demo harus berakhir di dashboard.
 
 Kebutuhan yang tidak bisa dinyatakan lewat konfigurasi diselesaikan dengan memperluas kit (satu tempat, berlaku untuk semua aplikasi), bukan dengan berkas tambahan di folder aplikasi. Lihat INSTRUKSI.md bagian 8.

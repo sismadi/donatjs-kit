@@ -47,6 +47,8 @@ Hal yang disebut pengguna selalu menang. Sisanya:
 | Modul | menu wajib (0.4), lalu 2 sampai 3 master/transaksi inti, 1 dokumen cetak, 1 sampai 2 laporan. Jangan menambah katalog, LMS, atau antrian bila tidak diperlukan. |
 | Alur status | satu alur pada transaksi utama, 2 sampai 3 langkah |
 | Akses | beranda tanpa login, selain itu harus login (lihat 0.4) |
+| Warna | palet `laut` (0.4.1); ganti hanya bila pengguna menyebut palet lain |
+| Beranda | lengkap dan beraksen (0.4.2) |
 | Organisasi, kota | "Contoh <Domain>", kota dikosongkan atau "Kota Contoh" |
 | Data | 2 record per tabel, `prefix` unik |
 
@@ -56,7 +58,7 @@ Hal yang disebut pengguna selalu menang. Sisanya:
 
 | Menu | `menuData.nav` | `menuData.rute` | Pendukung | `slot` |
 | --- | --- | --- | --- | --- |
-| Beranda | `url: "beranda"` | `beranda/beranda/1` | `appBeranda.slides` | 1 |
+| Beranda | `url: "beranda"` | `beranda/beranda/1` | `appBeranda.slides` + `bagian` (0.4.2) | 1 |
 | Data Master | grup (`url: ""`), minimal 1 anak | `m_xxx/m_xxx/1` | tabel master domain + `appModul` | 2 |
 | Dashboard | `url: "dashboard"` | `beranda/dashboard/1` | `appBeranda` lengkap (lihat bawah) | 3 |
 | Unduhan | `url: "m_unduhan-m_unduhan"` | `m_unduhan/m_unduhan/1` | tabel `unduhan` + `appModul.m_unduhan` dengan `kartu` | 4 |
@@ -85,9 +87,35 @@ var appAkses = {
 // di dalam appModul
 "m_unduhan": {"tb":"unduhan","judul":"Unduhan","sub":"Berkas yang bisa diunduh","kartu":{"berkas":"berkas","teks":"uraian","kelompok":"kelompok","kelola":["petugas"]}}
 
+var appAksenPalet = {"laut": {}};
+var appAksen = {
+  "warna": {},
+  "ilustrasi": {"benda": "aksen", "latar": ["var(--pColor)", "var(--pDarkColor)"], "lapisan": 1, "bulat": false, "kilau": true},
+  "latar": [
+    {"pada": "body", "gen": "b-don", "ukuran": 380, "posisi": {"kanan": -120, "atas": -120}, "opasitas": 0.14, "putar": 160},
+    {"pada": ".lp-slider", "gen": "b-don", "ukuran": 230, "posisi": {"kanan": -70, "atas": -70}, "opasitas": 0.4, "depan": true},
+    {"pada": ".card.aksen", "gen": ["b-gra", "b-don", "b-pie"], "ukuran": 40, "posisi": {"kanan": 14, "bawah": 8}, "opasitas": 0.55}
+  ]
+};
+
 var appBeranda = {
   "istilah": "<Transaksi>", "tunggu": "<status menunggu>", "tungguTeks": "<belum dibayar>",
-  "slides": [{"kelas":"v0","art":"<ikon>","judul":"<judul>","teks":"<teks>","tombol":[["Buka Dashboard","dashboard"],["Unduhan","m_unduhan-m_unduhan"]]}],
+  "tema": {"palet": "laut", "font": "sans", "sudut": "bulat", "kartu": "bayangan"},
+  "hero": {"layout": "foto", "gen": "<slug>/0/scene", "gelap": 0.6, "tinggi": 460, "tinggiPonsel": 560},
+  "gerak": {"hero": "geser", "kartu": "angkat"},
+  "slides": [
+    {"kelas":"v0","gen":"<slug>/1/scene","art":"<ikon>","judul":"<nama aplikasi>","teks":"<manfaat utama>","tombol":[["Buka Dashboard","dashboard"],["Unduhan","m_unduhan-m_unduhan"]]},
+    {"kelas":"v1","gen":"<slug>/2/scene","art":"<ikon>","pill":"<Transaksi>","judul":"<alur utama>","teks":"Saat ini {tunggu} <transaksi> <menunggu>.","tombol":[["<Transaksi>","m_<transaksi>-m_<transaksi>"],["Laporan","lap-<nama>"]]},
+    {"kelas":"v2","gen":"<slug>/3/scene","art":"chart","pill":"Laporan","judul":"<judul laporan>","teks":"<{tabel} = banyak baris>","tombol":[["Laporan","lap-<nama>"],["<Master>","m_<master>-m_<master>"]]}
+  ],
+  "bagian": [
+    {"tipe":"kpi"},
+    {"tipe":"menu","id":"layanan","eyebrow":"Layanan","judul":"<judul>","teks":"<teks>"},
+    {"tipe":"kartu","id":"fitur","eyebrow":"Fitur","judul":"<judul>","kolom":3,"item":[{"ikon":"database","judul":"<fitur 1>","teks":"<teks>"},{"ikon":"check","judul":"<fitur 2>","teks":"<teks>"},{"ikon":"chart","judul":"<fitur 3>","teks":"<teks>"}]},
+    {"tipe":"langkah","id":"alur","eyebrow":"Alur","judul":"<judul>","teks":"<teks>","langkah":[["<langkah 1>","<teks>"],["<langkah 2>","<teks>"],["<langkah 3>","<teks>"]]},
+    {"tipe":"faq","id":"tanya","eyebrow":"FAQ","judul":"Pertanyaan umum","item":[["<tanya 1>","<jawab>"],["<tanya 2>","<jawab>"],["<tanya 3>","<jawab>"]]},
+    {"tipe":"cta","id":"mulai","nav":"Mulai","ikon":"donat","judul":"<ajakan>","teks":"<teks>","tombol":[["Buka Dashboard","dashboard"],["Unduhan","m_unduhan-m_unduhan"]]}
+  ],
   "kpi": [{"nama":"<Jumlah ...>","icon":"database","tb":"<tabel>"}],
   "kpi2": [{"nama":"<Belum ...>","icon":"bel","tunggu":1}],
   "bar": {"judul":"<... per ...>","tb":"<tabel>","per":"<kolom ref>","jumlah":"<kolom atau #hitungan>","bagi":1000,"satuan":"ribu"},
@@ -118,6 +146,45 @@ Di berkas data, tabel `pengguna` (`nama|email|peran:option:petugas,pelanggan|sta
 
 `appInfo.login: true`. Jangan hanya menulis `bebas`: tanpa `aturan` aplikasi galat. Acuan `sekolah/` memakai nama peran `admin` dan `siswa`; sesuaikan, termasuk `kelola`. Akun yang mendaftar sendiri mendapat peran `bawaan` tanpa menu `dashboard`, sehingga setelah login diarahkan ke beranda: itu disengaja. Akun demo harus masuk ke dashboard. Sebutkan bahwa login ini hanya demo, bukan keamanan.
 
+### 0.4.1 Palet warna laut (wajib)
+
+Semua aplikasi memakai palet `laut`, yaitu warna bawaan `:root` di `style.css`:
+
+| Peran | Variabel | Warna |
+| --- | --- | --- |
+| Utama | `--pColor` | `#427aa1` |
+| Gelap (sidebar, ujung gradien) | `--pDarkColor` | `#064789` |
+| Terang (latar lembut) | `--pLightColor` | `#ebf2fa` |
+
+- `config.js`: `appBeranda.tema.palet: "laut"`, dan `appLanding.tema.palet: "laut"` bila ada landing. Peran yang menimpa `tema` juga `laut`.
+- `index.html`: `theme-color` dan `msapplication-TileColor` = `#064789`.
+- Nilai hex di tabel hanya untuk rujukan dan meta `index.html`. Di `config.js` pakai `var(--pColor)`, `var(--pDarkColor)`, `var(--pLightColor)` (bagian 9). Warna status (`appInfo.warna`) boleh tetap hex.
+- Palet lain hanya bila pengguna menyebutnya; periksa dengan `node alat/periksa.js <folder> --palet=<nama>`.
+
+### 0.4.2 Beranda lengkap dan beraksen (wajib)
+
+**Konten.** `appBeranda.slides` minimal 3, dan `appBeranda.bagian` ditulis eksplisit dengan urutan:
+
+| `tipe` | Isi | Minimal |
+| --- | --- | --- |
+| `kpi` | angka dari data hidup (`appBeranda.kpi`) | 4 KPI |
+| `menu` | kartu kelompok menu yang bisa diklik | otomatis |
+| `kartu` | fitur unggulan | 3 item |
+| `langkah` | alur kerja utama | 3 langkah |
+| `faq` | pertanyaan umum | 3 pasang |
+| `cta` | ajakan dengan tombol | 1 |
+
+Teks diisi sesuai domain: tanpa lorem ipsum, tanpa sisa teks contoh, tanpa `<...>`, dan tidak menjanjikan kemampuan di luar kit (0.5). Peran `tamu` melihat beranda ini; bila `appBeranda.peran.tamu` menimpa `slides` atau `bagian`, aturan yang sama berlaku.
+
+**Aksen.** Keempatnya wajib:
+
+1. `index.html` memuat `landing.css`, `svg/gen.data.js`, `svg/gen.js`, `landing.js` (sebelum `beranda.js`), dan `aksen.js` (paling akhir), seperti acuan.
+2. `appAksenPalet.laut: {}` dan `appAksen.warna: {}`: warna aksen bawaan (emas, langit, hijau, indigo) di atas biru laut.
+3. `appAksen.latar`: hiasan di `body`, `.lp-slider`, dan `.card.aksen`.
+4. `appBeranda.hero.gen` terisi dan `appBeranda.gerak` dipakai.
+
+Slug ilustrasi `<slug>` harus ada di `genData.niche` (daftar: https://kit.donat.id/svg/gen.html), mis. `kasir`, `manajemen-sekolah`, `parkir`, `perpustakaan`, `laundry`. Bila ragu, pakai slug acuan.
+
 ### 0.5 Keterbatasan: pilih pengganti, laporkan, teruskan
 
 | Permintaan | Pengganti |
@@ -137,7 +204,7 @@ Acuan `kasir/` (transaksi, bayar, struk). Data Master: `area`, `tarif`. Transaks
 
 1. Satu blok pembuka: acuan dan alasan, modul, asumsi, pengganti dari 0.5.
 2. Tiga berkas **utuh**: `index.html` (dari acuan; ubah hanya title, meta, teks sidebar, nama berkas data), `config.js`, `<aplikasi>.data.js`.
-3. Periksa: `node --check` kedua berkas JS; bila repositori kit tersedia, `node alat/periksa.js <folder-aplikasi>` sampai `LOLOS`. Bila tidak, cocokkan manual: enam menu wajib (0.4), delapan kunci `appBeranda`, setiap `ref`, `cols`, `"#hitungan"`, ikon, dan url menu berpasangan. Setelah login akun demo, dashboard harus tampil. Bila tidak bisa dijalankan, tulis "belum diperiksa" atau "belum diuji di peramban".
+3. Periksa: `node --check` kedua berkas JS; bila repositori kit tersedia, `node alat/periksa.js <folder-aplikasi>` sampai `LOLOS`. Bila tidak, cocokkan manual: enam menu wajib (0.4), palet `laut` (0.4.1), beranda dan aksen (0.4.2), delapan kunci `appBeranda`, setiap `ref`, `cols`, `"#hitungan"`, ikon, dan url menu berpasangan. Setelah login akun demo, dashboard harus tampil. Bila tidak bisa dijalankan, tulis "belum diperiksa" atau "belum diuji di peramban".
 4. Akhiri dengan paling banyak 3 hal yang bisa diubah pengguna.
 
 ## 1. Konteks
@@ -174,6 +241,7 @@ Bila kebutuhan campuran, pakai satu acuan utama untuk `index.html` dan susunan `
 | Aplikasi (3 berkas) | `index.html`, `config.js`, `<aplikasi>.data.js` | Semua kekhasan domain ada di sini sebagai data. |
 
 - Menu wajib setiap aplikasi: beranda, dashboard, data master, unduhan, laporan, profil (bagian 0.4).
+- Palet `laut` dan beranda lengkap beraksen (0.4.1, 0.4.2) berlaku juga di luar mode prompt singkat.
 - `index.html`: hanya berbeda dari aplikasi lain pada `<title>`, meta, teks sidebar awal, dan nama berkas data. URL `https://kit.donat.id/...` dan urutan `<script>` dan `<link>` mengikuti contoh acuan yang dipilih dan jangan diubah.
 - `<aplikasi>.data.js`: `datasetVersi` dan `dataset` (tabel lewat `_T`). Naikkan `datasetVersi` setiap skema berubah.
 - `config.js`: `appInfo`, `appModul`, `appHitung`, `appCetak`, `appLaporan`, `appBeranda`, `menuData`; aplikasi landing memakai `appInfo` dan `appLanding`; kasir katalog menambah `appKatalog`; aksen warna memakai `appAksen` dan `appAksenPalet`. Data saja, tanpa fungsi (bagian 5). Format lengkap ada di `kit/README.md`.
@@ -307,6 +375,8 @@ Perubahan kit ditulis di satu tempat; semua aplikasi memakainya. `donat/`, `ceta
 Pilih lapisan terkecil yang cukup. Contoh: opsi ikon kartu landing (ukuran, warna, animasi) cukup diselesaikan di mesin `lp` (`app.js`) dan `landing.css` karena `svg.js` sudah menerima ukuran, warna, dan animasi lewat `data-src`; opasitas dan rotasi lewat variabel CSS (`--ikonOpa`, `--ikonPutar`) karena `donat.css` memaksanya dengan `!important`. komponen `ui`, `svg.js`, dan `donat.css` tidak disentuh. Contoh lain: tema landing. Palet dipasang di `body` (bukan pembungkus landing) karena `svg.js` membaca warna ikon dari `getComputedStyle(document.body)`; font, sudut, dan kartu cukup atribut pada `.lp-solo` dan aturan di `landing.css`.
 
 ## 9. Tema warna
+
+Palet aplikasi: `laut` (bagian 0.4.1).
 
 - Semua warna lewat variabel tema di `:root` pada `style.css`: `--pColor`, `--pLightColor`, `--pDarkColor`, `--pTextColor`, `--pButtonColor`, `--pPage`, `--gInput`, turunan `--pCard`, `--pBorder`, `--pMuted`, `--pShadow`, dan `--aksi-*`.
 - Tema bisa diganti saat aplikasi berjalan (`d.controller.color` menulis variabel lewat `d.setcss`). Karena itu dilarang menulis kode hex baru di CSS maupun JS.

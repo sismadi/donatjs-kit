@@ -1,8 +1,9 @@
 // periksa.js - pemeriksaan sebelum serah terima (alat pemelihara kit, tidak dimuat aplikasi).
-// Pakai: node alat/periksa.js <folder-aplikasi>   (dijalankan dari akar kit)
+// Pakai: node alat/periksa.js <folder-aplikasi> [--palet=<nama>]   (dijalankan dari akar kit)
 // Memeriksa menu wajib, kunci appBeranda, akses, rute, tabel, kolom, dan hitungan. Bukan pengganti uji peramban.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const dir = process.argv[2];
+const PALET = (process.argv.find(a => a.startsWith('--palet=')) || '--palet=laut').slice(8);
 if (!dir) { console.error('Pakai: node alat/periksa.js <folder-aplikasi>'); process.exit(2); }
 
 const salah = [], cek = (ok, pesan) => { if (!ok) { salah.push(pesan); } return !!ok; };
@@ -68,6 +69,26 @@ peran.forEach(p => {
     if (b.bar) { kol(b.bar.tb, b.bar.per, di + '.bar'); kol(b.bar.tb, b.bar.jumlah, di + '.bar'); }
     if (b.terbaru) { kol(b.terbaru.tb, b.terbaru.tgl, di + '.terbaru'); b.terbaru.kolom.forEach(x => kol(b.terbaru.tb, x, di + '.terbaru')); }
 });
+
+// palet, beranda lengkap, dan aksen (INSTRUKSI 0.4.1 dan 0.4.2)
+const WAJIB = { kartu: 'item', langkah: 'langkah', faq: 'item' };
+[''].concat(B.peran && B.peran.tamu ? ['tamu'] : []).forEach(p => {
+    const b = Object.assign({}, B, (B.peran || {})[p]), di = 'beranda' + (p ? ' (peran ' + p + ')' : '');
+    cek((b.tema || {}).palet === PALET, di + ': tema.palet harus "' + PALET + '"');
+    cek((b.slides || []).length >= 3, di + ': slides minimal 3');
+    ['kpi', 'menu', 'kartu', 'langkah', 'faq', 'cta'].forEach(t => {
+        const x = (b.bagian || []).find(y => y.tipe === t);
+        if (cek(x, di + ': bagian "' + t + '" tidak ada') && WAJIB[t]) { cek((x[WAJIB[t]] || []).length >= 3, di + ': bagian "' + t + '" minimal 3 isi'); }
+    });
+    cek((b.kpi || []).length >= 4, di + ': kpi minimal 4');
+    cek(b.hero && b.hero.gen, di + ': hero.gen tidak ada');
+    cek(b.gerak, di + ': gerak tidak ada');
+});
+cek(c.appAksen && (c.appAksen.latar || []).length, 'appAksen.latar tidak ada');
+cek(c.appAksenPalet && c.appAksenPalet[PALET], 'appAksenPalet.' + PALET + ' tidak ada');
+const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+['landing.css', 'svg/gen.data.js', 'svg/gen.js', 'landing.js', 'aksen.js'].forEach(f => cek(html.includes('/' + f), 'index.html tidak memuat ' + f));
+if (PALET === 'laut') { cek(/name="theme-color" content="#064789"/i.test(html), 'index.html: theme-color harus #064789'); }
 
 // akses
 if (appInfo.login) {

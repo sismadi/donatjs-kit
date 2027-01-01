@@ -592,6 +592,18 @@ var appLaporan = {
   "rombel": {"judul": "Siswa per Kelas", "sub": "Banyak siswa tiap kelas", "tb": "siswa", "per": "kelas_id", "kolom": [["Siswa"]], "chip": "status"}
 };
 
+// aksen warna dan latar hiasan (aksen.js); warna kosong = bawaan palet laut
+var appAksenPalet = {"laut": {}};
+var appAksen = {
+  "warna": {},
+  "ilustrasi": {"benda": "aksen", "latar": ["var(--pColor)", "var(--pDarkColor)"], "lapisan": 1, "bulat": false, "kilau": true},
+  "latar": [
+    {"pada": "body", "gen": "b-don", "ukuran": 380, "posisi": {"kanan": -120, "atas": -120}, "opasitas": 0.14, "putar": 160},
+    {"pada": ".lp-slider", "gen": "b-don", "ukuran": 230, "posisi": {"kanan": -70, "atas": -70}, "opasitas": 0.4, "depan": true},
+    {"pada": ".card.aksen", "gen": ["b-gra", "b-don", "b-pie"], "ukuran": 40, "posisi": {"kanan": 14, "bawah": 8}, "opasitas": 0.55}
+  ]
+};
+
 var appBeranda = {
   "peran": {
     "tamu": {
@@ -1021,6 +1033,7 @@ var appBeranda = {
       "judul": "Kelompok menu",
       "teks": "Pilih kelompok untuk membuka halaman pertamanya; halaman lain ada di menu kiri."
     },
+    {"tipe": "kartu", "id": "fitur", "eyebrow": "Fitur", "judul": "Yang bisa dikerjakan", "kolom": 3, "item": [{"ikon": "edu", "judul": "Data akademik", "teks": "Siswa, guru, kelas, dan jadwal dalam satu tempat."}, {"ikon": "check", "judul": "Absensi dan nilai", "teks": "Dicatat langsung dari data siswa."}, {"ikon": "struk", "judul": "SPP dan kwitansi", "teks": "Tagihan, pelunasan, dan cetak kwitansi."}]},
     {
       "tipe": "langkah",
       "id": "alur",
@@ -1046,6 +1059,7 @@ var appBeranda = {
         ]
       ]
     },
+    {"tipe": "faq", "id": "tanya", "eyebrow": "FAQ", "judul": "Pertanyaan umum", "item": [["Data disimpan di mana?", "Di peramban perangkat ini (localStorage). Data tidak disinkronkan ke perangkat lain."], ["Apa yang bisa dilihat tamu?", "Halaman yang terbuka tanpa login; halaman lain perlu masuk."], ["Apakah login ini aman?", "Login hanya untuk demo dan prototipe, bukan pengaman data sungguhan."]]},
     {
       "tipe": "cta",
       "id": "mulai",

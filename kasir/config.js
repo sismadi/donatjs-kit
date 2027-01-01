@@ -86,10 +86,10 @@ var appAksenPalet = {
   emas:   { biru: "var(--pColor)", navy: "var(--pDarkColor)", emas: "#f7d58b", langit: "#5fb3c9", hijau: "#6a9e5b", indigo: "#6b5b95" }
 };
 var appAksen = {
-  // lapisan: false = tanpa lapisan gelap transparan di atas hero; bulat: false = tanpa bulatan transparan besar yang menerangkan latar.
+  // lapisan: 1 = lapisan gelap di atas hero tetap dipakai agar teks terbaca; bulat: false = tanpa bulatan transparan besar yang menerangkan latar.
   // warna dasar hero (latar ilustrasi) mengikuti tema (appBeranda.tema.palet), sama dengan sidebar dan .lp-cta: --pColor ke --pDarkColor.
   // warna aksen mengikuti palet aktif (appBeranda.tema.palet): isinya dipilih dari appAksenPalet di bawah dan dipasang setelah appBeranda didefinisikan.
-  ilustrasi: { benda: "aksen", latar: ["var(--pColor)", "var(--pDarkColor)"], lapisan: false, bulat: false, kilau: true },
+  ilustrasi: { benda: "aksen", latar: ["var(--pColor)", "var(--pDarkColor)"], lapisan: 1, bulat: false, kilau: true },
   // latar dari gen.js: pada = "body" atau selector; gen = "b-xxx" (prop) atau "slug/varian/mode" (scene); gen berupa daftar = bergilir per elemen
   // manual lengkap: README-latar.md
   latar: [
@@ -118,6 +118,14 @@ var appBeranda = {
     {"kelas":"v0","gen":"kasir/1/scene","art":"cart","judul":"Kasir Toko","teks":"Catat penjualan, cetak struk, dan pantau omzet dari satu aplikasi.","tombol":[["Buka Dashboard","dashboard"],["Daftar Produk","m_produk-m_produk"]]},
     {"kelas":"v1","gen":"kasir/2/scene","art":"struk","pill":"Penjualan","judul":"Dari draft sampai selesai","teks":"Buat penjualan, catat pembayaran, lalu selesaikan. Saat ini {tunggu} penjualan belum dibayar.","tombol":[["Penjualan","m_penjualan-m_penjualan"],["Penjualan per Bulan","lap-bulanan"]]},
     {"kelas":"v2","gen":"kasir/3/scene","art":"laporan","pill":"Laporan","judul":"Laporan siap cetak","teks":"{produk} produk dalam {kategori} kategori. Rekap dibaca dari data yang sama.","tombol":[["Rekap Produk","lap-rekap"],["Kategori","m_kategori-m_kategori"]]}
+  ],
+  "bagian": [
+    {"tipe": "kpi"},
+    {"tipe": "menu", "id": "layanan", "eyebrow": "Layanan", "judul": "Kelompok menu", "teks": "Pilih kelompok untuk membuka halamannya."},
+    {"tipe": "kartu", "id": "fitur", "eyebrow": "Fitur", "judul": "Yang bisa dikerjakan", "kolom": 3, "item": [{"ikon": "cart", "judul": "Katalog dan keranjang", "teks": "Pilih produk lalu bayar Tunai atau QRIS."}, {"ikon": "struk", "judul": "Struk dan nota", "teks": "Cetak langsung dari data penjualan."}, {"ikon": "chart", "judul": "Laporan", "teks": "Rekap produk dan penjualan per bulan."}]},
+    {"tipe": "langkah", "id": "alur", "eyebrow": "Alur", "judul": "Satu alur dari produk ke laporan", "teks": "Setiap penjualan dicatat sekali, lalu dipakai struk, laporan, dan dashboard.", "langkah": [["Kategori dan Produk", "Daftar barang, harga, dan stok."], ["Penjualan", "Draft, dibayar, selesai."], ["Struk", "Cetak struk atau nota."], ["Laporan", "Rekap per bulan dan per kategori."]]},
+    {"tipe": "faq", "id": "tanya", "eyebrow": "FAQ", "judul": "Pertanyaan umum", "item": [["Data disimpan di mana?", "Di peramban perangkat ini (localStorage). Data tidak disinkronkan ke perangkat lain."], ["Apakah stok berkurang otomatis?", "Tidak. Stok diperbarui oleh petugas di halaman Produk."], ["Apakah login ini aman?", "Login hanya untuk demo dan prototipe, bukan pengaman data sungguhan."]]},
+    {"tipe": "cta", "id": "mulai", "nav": "Mulai", "ikon": "donat", "judul": "Mulai dari ringkasan penjualan", "teks": "Lihat angka terbaru atau ambil berkas yang disediakan.", "tombol": [["Buka Dashboard", "dashboard"], ["Unduhan", "m_unduhan-m_unduhan"]]}
   ],
   "kpi": [
     {"nama":"Jumlah Produk","icon":"database","tb":"produk"},

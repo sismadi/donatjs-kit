@@ -23,6 +23,8 @@ DOMAIN
 - Pengguna: [admin sekolah, guru]
 - Modul: [siswa, guru, kelas, mapel, jadwal, absensi, nilai, SPP]
 - Menu wajib (selalu ada): Beranda, Dashboard, Data Master, Unduhan, Laporan, Profil (INSTRUKSI.md bagian 0.4)
+- Warna: palet laut (bagian 0.4.1)
+- Beranda: minimal 3 slide + kpi, menu, fitur, alur, FAQ, ajakan, dengan aksen (bagian 0.4.2)
 - Alur status: [SPP: Belum Bayar > Lunas]
 - Dokumen cetak: [rapor, kwitansi SPP]
 - Laporan: [SPP per bulan, siswa per kelas]
@@ -37,6 +39,7 @@ HASIL: tepat 3 berkas lengkap dan siap pakai: index.html, config.js, [sekolah].d
 SEBELUM MENYERAHKAN, periksa dan laporkan hasilnya:
 - node --check untuk config.js dan [sekolah].data.js
 - setiap ref, cols, "#hitungan", dan url menu punya pasangan
+- palet laut dipakai; beranda lengkap dan aksen aktif
 - enam menu wajib ada, dan appBeranda memuat istilah, tunggu, tungguTeks, slides, kpi, kpi2, bar, terbaru
 - bila repositori kit tersedia: node alat/periksa.js <folder-aplikasi> = LOLOS
 - login akun demo berakhir di dashboard
@@ -47,7 +50,7 @@ Kebutuhan yang tidak didukung kit (mis. rata-rata nilai, login sungguhan) sebutk
 
 ## Versi minimal
 
-Cukup satu baris. AI mengikuti INSTRUKSI.md bagian 0: memprediksi acuan, menyertakan menu wajib, menyebut asumsi, lalu meneruskan.
+Cukup satu baris. AI mengikuti INSTRUKSI.md bagian 0: memprediksi acuan, menyertakan menu wajib, palet laut, beranda lengkap beraksen, menyebut asumsi, lalu meneruskan.
 
 ```
 Bangun aplikasi parkir dengan DonatJS Kit: https://github.com/sismadi/donatjs-kit
