@@ -202,14 +202,16 @@ function startWebVitals(report) {
 }
 
 // ================= PEMAKAIAN DI DONATJS KIT =================
-// ?vitals=1 atau #vitals : tampilkan panel angka (untuk pengembang)
+// #vitals atau localStorage vitals=1 : tampilkan panel (jangan pakai ?query, dipakai router)
 // appInfo.vitalsUrl      : (opsional) alamat penerima data lapangan
 
 (() => {
   const url = typeof appInfo !== 'undefined' ? appInfo.vitalsUrl : '';
-  const show =
-    new URLSearchParams(location.search).has('vitals') ||
-    location.hash === '#vitals';
+  let saved = false;
+  try {
+    saved = localStorage.getItem('vitals') === '1';
+  } catch {}
+  const show = saved || location.hash === '#vitals';
 
   const read = startWebVitals((metric) => {
     if (url) {
@@ -220,6 +222,7 @@ function startWebVitals(report) {
     }
   });
 
+  console.info('vitals.js v3 aktif, panel:', show);
   if (!show) return;
 
   const box = document.createElement('div');
@@ -227,11 +230,13 @@ function startWebVitals(report) {
     'position:fixed;right:8px;bottom:72px;z-index:9999;padding:6px 10px;' +
     'background:#111;color:#fff;font:12px monospace;border-radius:6px;' +
     'pointer-events:none';
-  document.body.appendChild(box);
+  // Dipasang di <html>: tetap ada meski <body> belum siap atau dirender ulang
+  document.documentElement.appendChild(box);
 
   const colors = { good: '#4ade80', 'needs-improvement': '#facc15', poor: '#f87171' };
 
   setInterval(() => {
+    if (!box.isConnected) document.documentElement.appendChild(box);
     box.replaceChildren(
       ...Object.entries(read()).map(([name, value]) => {
         const row = document.createElement('div');
