@@ -222,32 +222,49 @@ function startWebVitals(report) {
     }
   });
 
-  console.info('vitals.js v3 aktif, panel:', show);
+  console.info('vitals.js v4 aktif, panel:', show);
   if (!show) return;
 
+  // Warna mengikuti variabel tema kit (style.css), dengan cadangan
+  const css = document.createElement('style');
+  css.textContent = `
+    .wv-box{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));
+      z-index:9999;min-width:140px;padding:8px 12px;pointer-events:none;
+      font-family:inherit;font-size:12px;line-height:1.7;
+      background:var(--gInput,#fff);color:var(--pDarkColor,#064789);
+      border:1px solid var(--pBorder,#dde7ef);border-top:3px solid var(--pColor,#427aa1);
+      border-radius:12px;box-shadow:0 6px 20px var(--pShadow,rgba(6,71,137,.25))}
+    .wv-row{display:flex;justify-content:space-between;gap:16px}
+    .wv-row b{font-variant-numeric:tabular-nums}
+    .wv-good b{color:var(--aksi-add,#2e7d32)}
+    .wv-needs-improvement b{color:#a16207}
+    .wv-poor b{color:var(--aksi-delete,#d9534f)}
+  `;
+  document.documentElement.appendChild(css);
+
   const box = document.createElement('div');
-  box.style.cssText =
-    'position:fixed;right:8px;bottom:72px;z-index:9999;padding:6px 10px;' +
-    'background:#111;color:#fff;font:12px monospace;border-radius:6px;' +
-    'pointer-events:none';
-  // Dipasang di <html>: tetap ada meski <body> belum siap atau dirender ulang
+  box.className = 'wv-box';
   document.documentElement.appendChild(box);
 
-  const colors = { good: '#4ade80', 'needs-improvement': '#facc15', poor: '#f87171' };
-
   setInterval(() => {
-    if (!box.isConnected) document.documentElement.appendChild(box);
+    // Pindah ke <body> begitu siap, agar font dan tema ikut diwarisi
+    const host = document.body || document.documentElement;
+    if (box.parentNode !== host) host.appendChild(box);
+
     box.replaceChildren(
       ...Object.entries(read()).map(([name, value]) => {
         const row = document.createElement('div');
-        if (value === undefined) {
-          row.textContent = name + ': -';
-        } else {
-          row.textContent =
-            name + ': ' +
-            (name === 'CLS' ? value.toFixed(3) : Math.round(value) + ' ms');
-          row.style.color = colors[rate(name, value)];
+        const label = document.createElement('span');
+        const number = document.createElement('b');
+        row.className = 'wv-row';
+        label.textContent = name;
+        number.textContent = '-';
+        if (value !== undefined) {
+          number.textContent =
+            name === 'CLS' ? value.toFixed(3) : Math.round(value) + ' ms';
+          row.classList.add('wv-' + rate(name, value));
         }
+        row.append(label, number);
         return row;
       })
     );
